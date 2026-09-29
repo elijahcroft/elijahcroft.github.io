@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Résumé of Elijah Croft, software engineer. CS + Philosophy at Cal State Fullerton.">
+    <meta name="author" content="Elijah Croft">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://elijahcroft.com/resume/">
+    <meta property="og:title" content="Elijah Croft — Résumé">
+    <meta property="og:image" content="https://elijahcroft.com/media/og.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="canonical" href="https://elijahcroft.com/resume/">
+
+    <title>Résumé · Elijah Croft</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../style.css">
+    <style>
+      /* Web copy of Ej_resume.pdf (built from ~/data/resume MAX-1page); keep the two in sync. */
+      .bar {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        border-bottom: 1px solid var(--line);
+        background: color-mix(in srgb, var(--bg) 86%, transparent);
+        -webkit-backdrop-filter: blur(12px);
+        backdrop-filter: blur(12px);
+      }
+
+      .bar-in, .cv { max-width: 760px; margin: 0 auto; padding: 0 20px; }
+
+      .bar-in { display: flex; justify-content: space-between; align-items: center; height: 64px; }
+
+      .back { font-size: 14px; color: var(--quiet); transition: color .15s; }
+
+      .back:hover { color: var(--fg); }
+
+      .links a.primary:hover .ic { transform: translateY(1px); }
+
+      .cv { padding-top: 56px; padding-bottom: 96px; }
+
+      .cv-hd h1 { margin: 0 0 14px; font-size: 40px; font-weight: 500; letter-spacing: -0.04em; line-height: 1; }
+
+      .cv-contact { display: flex; flex-wrap: wrap; gap: 4px 0; font: 12.5px/1.6 var(--mono); color: var(--muted); }
+
+      .cv-contact a { color: var(--link); transition: color .15s; }
+
+      .cv-contact a:hover { color: #fff; }
+
+      .cv-contact .sep { margin: 0 10px; color: var(--faint); }
+
+      .cv section { margin-top: 48px; }
+
+      .cv h2 {
+        margin: 0 0 4px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid var(--line);
+        font: 500 10.5px/1.4 var(--mono);
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+
+      .entry { padding: 20px 0; border-bottom: 1px solid var(--line); }
+
+      .entry:last-child { border-bottom: 0; }
+
+      .cv-row { display: flex; justify-content: space-between; align-items: baseline; gap: 4px 24px; }
+
+      .cv-row + .cv-row { margin-top: 2px; }
+
+      .title { font-size: 16px; font-weight: 500; letter-spacing: -0.01em; color: var(--fg); }
+
+      .cv-meta { font-size: 14px; color: var(--text); }
+
+      .when, .where { flex-shrink: 0; font: 12px/1.6 var(--mono); color: var(--muted); }
+
+      .stack, .award { font-size: 13.5px; color: var(--muted); }
+
+      .award { color: #c9a45c; }
+
+      .pipe { margin: 0 8px; color: var(--faint); }
+
+      .link { font-size: 13.5px; color: var(--link); border-bottom: 1px solid var(--edge); transition: color .15s, border-color .15s; }
+
+      .link:hover { color: #fff; border-color: var(--muted); }
+
+      .entry ul { margin: 12px 0 0; padding: 0 0 0 18px; display: grid; gap: 8px; }
+
+      .entry li { font-size: 15px; line-height: 1.6; color: var(--text); }
+
+      .entry li::marker { color: var(--faint); }
+
+      .entry b { font-weight: 500; color: #d6d6dc; }
+
+      .skills { display: grid; gap: 12px; padding-top: 20px; font-size: 15px; line-height: 1.6; color: var(--text); }
+
+      .skills b { display: block; font: 500 10.5px/1.4 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+
+      @media (min-width: 640px) {
+        .cv { padding-top: 80px; }
+        .cv-hd h1 { font-size: 48px; }
+        .skills div { display: grid; grid-template-columns: 150px minmax(0, 1fr); column-gap: 16px; align-items: baseline; }
+      }
+
+      /* phones: dates drop under the title */
+      @media (max-width: 639px) {
+        .cv-row { flex-direction: column; }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="bar">
+      <div class="bar-in">
+        <a class="back" href="/">← Elijah Croft</a>
+        <nav class="links">
+          <a class="primary" href="/Ej_resume.pdf" download="Elijah_Croft_Resume.pdf">Download PDF <svg class="ic" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 1.5V7M2.5 4.8L5 7.3L7.5 4.8M2 8.8H8"/></svg></a>
+        </nav>
+      </div>
+    </div>
+
+    <main class="cv">
+      <header class="cv-hd">
+        <h1>Elijah Croft</h1>
+        <div class="cv-contact"><a href="mailto:elijahcroft49@csu.fullerton.edu">elijahcroft49@csu.fullerton.edu</a><span class="sep">·</span><a href="https://www.linkedin.com/in/elijah-croft-1199212b5/" target="_blank" rel="noopener noreferrer">LinkedIn</a><span class="sep">·</span><a href="https://github.com/elijahcroft" target="_blank" rel="noopener noreferrer">GitHub</a></div>
+      </header>
+
+
+<section><h2>Education</h2>
+<div class="entry"><div class="cv-row"><div class="title">California State University, Fullerton</div><div class="where">Fullerton, CA</div></div><div class="cv-row"><div class="cv-meta">B.S. Computer Science &amp; B.A. Philosophy (Double Major)</div><div class="when">Expected May 2028</div></div>
+<ul>
+<li>Undergraduate research in AI ethics; presented a panel on fairness, accountability, and bias in algorithmic decision-making.</li></ul></div></section>
+
+
+<section><h2>Experience</h2>
+<div class="entry"><div class="cv-row"><div class="title">Software Engineer (Contract)</div><div class="when">May 2025 &ndash; Present</div></div><div class="cv-row"><div class="cv-meta">2E4ME</div><div class="where">Newport Beach, CA</div></div>
+<ul>
+<li>Shipped the full-stack scheduling platform now coordinating <b>20+ instructors and 70+ students</b>, retiring a manual spreadsheet process that cost staff hours every term; React 19 + TypeScript on an Express REST API.</li>
+<li>Built the scheduling core as an <b>OptaPlanner</b> constraint solver, resolving availability, room capacity, and enrollment into conflict-free timetables in seconds, on multi-tenant infrastructure secured with <b>Google OAuth 2.0 SSO</b>.</li></ul></div>
+<div class="entry"><div class="cv-row"><div class="title">Robotics Coach &amp; Programming Instructor</div><div class="when">Mar 2025 &ndash; Present</div></div><div class="cv-row"><div class="cv-meta">Magikid Robotics Lab</div><div class="where">Tustin, CA</div></div>
+<ul>
+<li>Led a team of 10 to two <b>VEX AI World Championship</b> finishes (18th and 8th against international fields) and a first-place win at the VEX AI International Open at UC Berkeley, owning code review and autonomous strategy.</li>
+<li>Drove the autonomous stack: a <b>Markov Decision Process</b> policy cutting path-planning errors <b>80%</b>, fed by <b>YOLOv11</b> detection.</li></ul></div></section>
+
+
+<section><h2>Projects</h2>
+<div class="entry"><div class="cv-row"><div><span class="title">Mini Motorways Route Optimizer</span><span class="pipe">|</span><span class="stack">Python, NumPy, Pillow</span><span class="pipe">|</span><a class="link" href="https://github.com/elijahcroft/mini_motorways_optimization" target="_blank" rel="noopener noreferrer">GitHub</a></div><div class="when">2026</div></div>
+<ul>
+<li>Modeled house-to-store assignment as a <b>min-cost flow</b> (successive shortest paths, Johnson potentials) under per-store capacity caps, building the cost matrix in <i>S</i> Dijkstra sweeps instead of <i>H</i>&times;<i>S</i> &mdash; provably optimal, not greedy.</li>
+<li>Routed roads with a <b>Steiner-forest heuristic</b> over free existing tarmac, then rip-up-and-reroute and reassignment passes to a fixed point: <b>42&ndash;84% fewer road tiles</b>, traffic-shaded so chokepoints surface; a screenshot-to-board vision pipeline re-plans the live game.</li></ul></div>
+<div class="entry"><div class="cv-row"><div><span class="title">Agent Poker &mdash; LLM Agents Under Imperfect Information</span><span class="pipe">|</span><span class="stack">Python, unittest &mdash; no runtime dependencies</span><span class="pipe">|</span><a class="link" href="https://github.com/elijahcroft/agent-poker" target="_blank" rel="noopener noreferrer">GitHub</a></div><div class="when">2026</div></div>
+<ul>
+<li>Reproducible harness for LLM agents under imperfect information: no-limit <b>Hold'em</b> with side pots, plus Kuhn poker for its exact equilibrium.</li>
+<li>Scored policies by <b>exact best-response search</b> over the game tree, not simulation; <b>182 tests</b>.</li></ul></div>
+<div class="entry"><div class="cv-row"><div><span class="title">evosim &mdash; Individual-Based Evolution Simulator</span><span class="pipe">|</span><span class="stack">Python, NumPy, pytest</span></div><div class="when">2026</div></div>
+<ul>
+<li>Wrote a <b>7,700-line agent-based simulation</b> in which each organism is a discrete individual with a diploid genome, resolving energy, foraging, predation, and reproduction per tick across a world of depth-attenuated light, thermal gradients, and nutrients.</li>
+<li>Detected speciation automatically and recorded full phylogeny; runs reproduce bit-for-bit from <i>(config, seed)</i> under <b>19 test modules</b>.</li></ul></div>
+<div class="entry"><div class="cv-row"><div><span class="title">DormDash &mdash; Autonomous Dorm Delivery Robot</span><span class="pipe">|</span><span class="stack">C, Python, Zephyr RTOS, ROS2, Raspberry Pi 5, Zenoh, CAD</span><span class="pipe">|</span><a class="link" href="https://github.com/elijahcroft/DormDash" target="_blank" rel="noopener noreferrer">GitHub</a></div><div class="when">Fall 2025</div></div>
+<ul>
+<li>Autonomous hallway delivery robot: a <b>ROS2</b> graph on a Raspberry Pi 5 over <b>Zephyr RTOS</b> firmware in C, closed-loop <b>PID</b> motor control.</li>
+<li>Bridged MCU and Pi over <b>Zenoh</b>, designed the 12V Li-ion power path and CAD chassis, and shipped a Next.js delivery queue.</li></ul></div>
+<div class="entry"><div class="cv-row"><div><span class="title">Headless Session Monitor &amp; Alert Service</span><span class="pipe">|</span><span class="stack">Python, Playwright, GraphQL, Raspberry Pi, systemd</span></div><div class="when">Jul 2026</div></div>
+<ul>
+<li>Reverse-engineered a private <b>GraphQL</b> API from live traffic; a <b>systemd</b> unit on a Pi 4 polls it and pushes mobile alerts.</li></ul></div>
+<div class="entry"><div class="cv-row"><div><span class="title">IQDraw</span><span class="pipe">|</span><span class="stack">Python, GitHub Actions</span><span class="pipe">|</span><a class="link" href="https://github.com/elijahcroft/iqdraw" target="_blank" rel="noopener noreferrer">GitHub</a><span class="pipe">&middot;</span><a class="link" href="https://elijahcroft.github.io/iqdraw/" target="_blank" rel="noopener noreferrer">Docs</a></div><div class="when">Aug 2026</div></div>
+<ul>
+<li>Generated step-by-step VEX IQ build booklets from a text spec: parts at hole coordinates in, isometric step diagrams out.</li></ul></div>
+<div class="entry"><div class="cv-row"><div><span class="title">PPP Simulator</span><span class="pipe">|</span><span class="award">Best Use of ArcGIS, FullyHacks 2026</span><span class="pipe">|</span><span class="stack">Next.js, TypeScript, ArcGIS SDK</span><span class="pipe">|</span><a class="link" href="https://polutionpath.vercel.app/" target="_blank" rel="noopener noreferrer">Demo</a><span class="pipe">&middot;</span><a class="link" href="https://github.com/elijahcroft/FullyHacks2026" target="_blank" rel="noopener noreferrer">GitHub</a></div><div class="when">Apr 2026</div></div>
+<ul>
+<li>Browser ocean-drift simulator advecting spills through real <b>ArcGIS</b> ocean-current vector fields, with marine-hazard overlays.</li></ul></div>
+<div class="entry"><div class="cv-row"><div><span class="title">MixSafe</span><span class="pipe">|</span><span class="stack">Next.js, TypeScript, Tailwind CSS, Django</span><span class="pipe">|</span><a class="link" href="https://mixsafe.org" target="_blank" rel="noopener noreferrer">Live</a><span class="pipe">&middot;</span><a class="link" href="/mixsafe/">Design</a></div><div class="when">Oct 2024 &ndash; Present</div></div>
+<ul>
+<li>Built and deployed a harm-reduction platform serving <b>500+ weekly users</b> and ~2,000 monthly interactions, on a structured interaction database backing real-time lookup of substance combinations and their effects.</li>
+<li>Designed the launch campaign solo &mdash; logo system, <b>23 campus flyers</b>, and 12 rounds of press-ready stickers &mdash; each sheet carrying its own QR code, so every scan is attributable to the poster that earned it.</li></ul></div></section>
+
+
+<section><h2>Technical Skills</h2><div class="skills"><div><b>Languages:</b> Python, C++, TypeScript/JavaScript, Java, C, Scala, SQL</div><div><b>Frameworks:</b> React, Next.js, Node/Express, Django, Tailwind CSS, pytest</div><div><b>ML &amp; Modeling:</b> NumPy, YOLOv11, Markov Decision Processes, agent-based simulation, combinatorial optimization</div><div><b>Systems &amp; Embedded:</b> ROS2, LiDAR SLAM &amp; localization, Raspberry Pi 4/5, Jetson Orin Nano, Li-ion power &amp; BMS, CAD, VEX V5/IQ</div><div><b>Tools:</b> Git, Docker, Linux, Bash, Make, GitHub Actions, Playwright, REST &amp; GraphQL APIs</div></div></section>
+    </main>
+  </body>
+</html>
