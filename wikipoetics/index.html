@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <title>Wiki Poetics</title>
-<meta name="description" content="An endless, random stream of real Wikipedia photos with their real captions, which read as small poems. A new one every 30 seconds.">
+<meta name="description" content="An endless, random stream of real Wikipedia photos with their real captions, which read as small poems. A new one every 10 seconds.">
 <link rel="canonical" href="https://elijahcroft.com/wikipoetics/">
 <meta property="og:title" content="Wiki Poetics">
-<meta property="og:description" content="Real Wikipedia photos and captions, one every 30 seconds, forever.">
+<meta property="og:description" content="Real Wikipedia photos and captions, one every 10 seconds, forever.">
 <meta name="theme-color" content="#f8f9fa">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -20,7 +20,7 @@
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,"Helvetica Neue",Arial,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #stage{position:fixed;inset:0;cursor:pointer;touch-action:none}
-.slide{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;opacity:0;transition:opacity 1.8s ease;pointer-events:none;
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;opacity:0;transition:opacity 1.2s ease;pointer-events:none;
 padding:calc(env(safe-area-inset-top) + 20px) calc(env(safe-area-inset-right) + 16px) calc(env(safe-area-inset-bottom) + 68px) calc(env(safe-area-inset-left) + 16px)}
 .slide.on{opacity:1;pointer-events:auto}
 .view{position:relative;flex:1 1 0;min-height:0;align-self:stretch;overflow:hidden;outline:1px solid var(--rule)}
@@ -48,7 +48,7 @@ footer svg{display:block;margin:auto}
 </footer>
 <script>
 {
-const STAY = 30000;                       // how long each photo stays, in ms
+const STAY = 10000;                       // how long each photo stays, in ms
 const $ = id => document.getElementById(id), slides = [...document.querySelectorAll('.slide')];
 const PAUSE = 'M5 3h3.5v14H5zM11.5 3H15v14h-3.5z', PLAY = 'M5 3l12 7-12 7z';
 let order = [], at = -1, front = 0, timer = 0, paused = false, turn = 0;
@@ -155,7 +155,7 @@ function caption(el, p) {
     return e;
   }));
 }
-// The photo fills its frame, and drifts slowly from one end to the other, so that all of it is seen.
+// The photo fills its frame, and drifts slowly from one end to the other, but never faster than is restful: a very wide one shows its middle.
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 function drift(slide, from) {
   const p = slide.photo; if (!p) return;
@@ -163,7 +163,8 @@ function drift(slide, from) {
   const k = Math.max(W / p.w, H / p.h), dx = W - p.w * k, dy = H - p.h * k, far = Math.random() < .5;
   img.style.width = p.w * k + 'px'; img.style.height = p.h * k + 'px';
   slide.move?.cancel();
-  const spot = f => `translate(${dx * f}px,${dy * f}px)`;
+  const calmest = d => Math.min(1, 420 / Math.max(1, -d)), at0 = (d, f) => d * (.5 + (f - .5) * calmest(d));
+  const spot = f => `translate(${at0(dx, f)}px,${at0(dy, f)}px)`;
   img.style.transform = spot(.5);
   if (calm.matches) return;
   slide.move = img.animate([{ transform: spot(far ? 1 : 0) }, { transform: spot(far ? 0 : 1) }], { duration: STAY + 2500, easing: 'cubic-bezier(.35,0,.65,1)', fill: 'both' });
