@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Wiki Poetics</title>
+<meta name="description" content="An endless, random stream of real Wikipedia photos with their real captions, which read as small poems. A new one every 30 seconds.">
+<link rel="canonical" href="https://elijahcroft.com/wikipoetics/">
+<meta property="og:title" content="Wiki Poetics">
+<meta property="og:description" content="Real Wikipedia photos and captions, one every 30 seconds, forever.">
+<meta name="theme-color" content="#f8f9fa">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Wiki Poetics">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="/favicon.svg">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{color-scheme:light;--bg:#f8f9fa;--ink:#202122;--gray:#54595d;--blue:#3366cc;--rule:#a2a9b1}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,"Helvetica Neue",Arial,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#stage{position:fixed;inset:0;cursor:pointer;touch-action:none}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;opacity:0;transition:opacity 1.8s ease;pointer-events:none;
+padding:calc(env(safe-area-inset-top) + 20px) calc(env(safe-area-inset-right) + 16px) calc(env(safe-area-inset-bottom) + 68px) calc(env(safe-area-inset-left) + 16px)}
+.slide.on{opacity:1;pointer-events:auto}
+.view{position:relative;flex:1 1 0;min-height:0;align-self:stretch;overflow:hidden;outline:1px solid var(--rule)}
+.view img{position:absolute;left:0;top:0;max-width:none;will-change:transform}
+.slide p a{color:var(--blue);text-decoration:none}
+.slide p{flex:none;margin:0;max-width:34ch;text-align:center;font-size:clamp(20px,5.4vw,30px);line-height:1.3;text-wrap:balance}
+footer{position:fixed;z-index:2;left:0;right:0;bottom:0;display:flex;align-items:center;gap:12px;padding:0 calc(env(safe-area-inset-right) + 16px) calc(env(safe-area-inset-bottom) + 8px) calc(env(safe-area-inset-left) + 16px);font-size:14px}
+footer a{color:var(--blue);font-weight:600;text-decoration:none;padding:12px 0;white-space:nowrap}
+#credit{flex:1;color:var(--gray);font-weight:400;overflow:hidden;text-overflow:ellipsis}
+footer button{flex:none;width:44px;height:44px;margin-right:-12px;padding:0;border:0;background:none;color:var(--gray);cursor:pointer}
+footer svg{display:block;margin:auto}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.slide{transition:none}}
+</style>
+</head>
+<body>
+<main id="stage" aria-live="polite">
+  <figure class="slide" style="margin:0"><div class="view"><img alt="" draggable="false"></div><p></p></figure>
+  <figure class="slide" style="margin:0"><div class="view"><img alt="" draggable="false"></div><p></p></figure>
+</main>
+<footer>
+  <a id="name" target="_blank" rel="noopener"></a>
+  <a id="credit" target="_blank" rel="noopener"></a>
+  <button id="pause" aria-label="Pause"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path id="mark" d="M5 3h3.5v14H5zM11.5 3H15v14h-3.5z"/></svg></button>
+</footer>
+<script>
+{
+const STAY = 30000;                       // how long each photo stays, in ms
+const $ = id => document.getElementById(id), slides = [...document.querySelectorAll('.slide')];
+const PAUSE = 'M5 3h3.5v14H5zM11.5 3H15v14h-3.5z', PLAY = 'M5 3l12 7-12 7z';
+let order = [], at = -1, front = 0, timer = 0, paused = false, turn = 0;
+
+const enc = s => encodeURIComponent(s).replace(/-/g, '%2D').replace(/'/g, '%27');
+const plain = c => c.replace(/[\[\]]/g, '');
+const link = p => 'https://en.wikipedia.org/wiki/' + enc(p.t.replace(/ /g, '_')) + '#' + enc(p.a || '') + ':~:text=' + enc(plain(p.c));
+
+// Something to look at until the first photos have come, and if Wikipedia cannot be reached.
+const FIRST = [
+  {"t": "Bagme Bloma", "a": "Analysis", "c": "The poem sings the praises of the [birch].", "f": "Betula pendula 001.jpg", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Betula_pendula_001.jpg/960px-Betula_pendula_001.jpg", "w": 823, "h": 1100, "who": "Willow", "how": "CC BY 2.5"},
+  {"t": "Spider web", "a": "Low_gravity", "c": "The first web spun by the spider Arabella in orbit", "f": "Arabella web aboard second Skylab mission (cropped).jpg", "img": "https://upload.wikimedia.org/wikipedia/commons/8/83/Arabella_web_aboard_second_Skylab_mission_%28cropped%29.jpg", "w": 669, "h": 525, "who": "NASA astronauts", "how": "Public domain"},
+  {"t": "Hermit", "a": "Anglicanism", "c": "St. [Seraphim of Sarov] sharing his meal with a bear", "f": "Serafim and a bear.jpg", "img": "https://upload.wikimedia.org/wikipedia/commons/f/f9/Serafim_and_a_bear.jpg", "w": 429, "h": 450, "who": "Wikimedia Commons", "how": "Public domain"},
+  {"t": "Storm", "a": "Effects_on_human_society", "c": "A lightning strike during a desert storm at twilight", "f": "Desert Electric.jpg", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/Desert_Electric.jpg/960px-Desert_Electric.jpg", "w": 960, "h": 603, "who": "Jessie Eastland", "how": "CC BY-SA 4.0"},
+  {"t": "Hug", "a": "Cuddling", "c": "Two cats cuddling while asleep", "f": "Kitty Love.jpg", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c9/Kitty_Love.jpg/960px-Kitty_Love.jpg", "w": 960, "h": 720, "who": "Takuya Murakami from Kawasaki, Japan", "how": "CC BY 2.0"},
+  {"t": "Fairy ring", "a": "Oral_tradition_and_folklore", "c": "Fairy rings in moss in Iceland.", "f": "Fairy ring on Iceland.jpg", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/Fairy_ring_on_Iceland.jpg/960px-Fairy_ring_on_Iceland.jpg", "w": 960, "h": 643, "who": "Chmee2/Valtameri", "how": "CC BY 3.0"},
+  {"t": "Spider web", "a": "Uses", "c": "An ant finds itself entangled in the web of a spider.", "f": "In the Web.jpg", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f6/In_the_Web.jpg/960px-In_the_Web.jpg", "w": 960, "h": 1088, "who": "Kumar83", "how": "CC BY 3.0"},
+  {"t": "Feather", "a": "Coloration", "c": "A feather with no pigment", "f": "BWfeather.jpg", "img": "https://upload.wikimedia.org/wikipedia/commons/6/6b/BWfeather.jpg", "w": 406, "h": 615, "who": "Rita Ballantyne", "how": "Public Domain"},
+  {"t": "Taraxacum", "a": "Food_for_wildlife", "c": "[Red squirrel] eating a [common dandelion]", "f": "Dandelion salad (51169197162).jpg", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/54/Dandelion_salad_%2851169197162%29.jpg/960px-Dandelion_salad_%2851169197162%29.jpg", "w": 960, "h": 618, "who": "hedera.baltica from Wrocław, Poland", "how": "CC BY-SA 2.0"},
+  {"t": "Geoglyph", "a": "", "c": "Geoglyphs on [deforested] land in the Amazon rainforest", "f": "Fazenda Colorada.jpg", "img": "https://upload.wikimedia.org/wikipedia/commons/c/c6/Fazenda_Colorada.jpg", "w": 344, "h": 512, "who": "Sanna Saunaluoma", "how": "CC BY-SA 3.0"},
+  {"t": "Clootie well", "a": "Locations", "c": "Cloths tied to a tree near Madron Well in Cornwall", "f": "Clouties near madron well.jpg", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Clouties_near_madron_well.jpg/960px-Clouties_near_madron_well.jpg", "w": 733, "h": 1100, "who": "Jim Champion", "how": "CC BY-SA 4.0"},
+  {"t": "Climate of Mars", "a": "Repeating_northern_annular_cloud", "c": "Hubble view of the colossal polar cloud on Mars", "f": "Mars cyclone.jpg", "img": "https://upload.wikimedia.org/wikipedia/commons/d/de/Mars_cyclone.jpg", "w": 420, "h": 256, "who": "NASA", "how": "Public domain"}
+];
+// Where the stream starts from: plain things, whose articles are full of small scenes. It also wanders off to articles like them.
+const THINGS = "Ant|Moth|Bee|Beetle|Dragonfly|Firefly|Grasshopper|Cricket (insect)|Spider web|Snail|Slug|Earthworm|Frog|Toad|Newt|Turtle|Lizard|Bat|Mouse|Hedgehog|Squirrel|Rabbit|Hare|Fox|Badger|Deer|Moose|Goat|Sheep|Donkey|Horse|Cattle|Pig|Dog|Kitten|Sea otter|Walrus|Seal|Whale|Dolphin|Octopus|Squid|Jellyfish|Starfish|Seahorse|Crab|Hermit crab|Oyster|Seashell|Eel|Salmon|Owl|Crow|Heron|Swan|Duck|Goose|Penguin|Pelican|Pigeon|Swallow|Hummingbird|Woodpecker|Feather|Nest|Bird migration|Bird bath|Birch|Oak|Willow|Pine|Maple|Driftwood|Moss|Lichen|Mushroom|Fern|Dandelion|Thistle|Clover|Sunflower|Poppy|Rose|Water lily|Seed|Leaf|Autumn|Winter|Frost|Icicle|Snow|Snowman|Snowflake|Fog|Dew|Rain|Rainbow|Puddle|Cloud|Lightning|Wind|Tumbleweed|Dune|Sun dog|Moon|Sunset|Twilight|Night|Shadow|Eclipse|Comet|Meteorite|Aurora|Tide|Tide pool|Wave|Beach|Beachcombing|Pond|Lake|River|Waterfall|Spring (hydrology)|Well|Cave|Island|Lighthouse|Ferry|Rowing|Canoe|Anchor|Shipwreck|Bridge|Stairs|Ladder|Door|Window|Mirror|Candle|Lantern|Fireplace|Chimney|Attic|Bench (furniture)|Chair|Bed|Umbrella|Shoe|Glove|Hat|Button|Sewing|Quilt|Laundry|Clothes line|Teapot|Bread|Honey|Soup|Orchard|Garden|Scarecrow|Haystack|Windmill|Barn|Fence|Gate|Path|Desire path|Sleep in animals|Nap|Hug|Whispering|Handshake|Waving|Lullaby|Puppet|Kite|Swing (seat)|Seesaw|Marbles|Skipping rope|Snowball fight|Stone skipping|Ice skating|Hopscotch|Balloon|Hot air balloon|Bicycle|Train|Railway station|Letter (message)|Mail carrier|Library|Bell|Clock|Sundial|Statue|Ruins|Echo|Accordion|Violin|Piano|Telescope|Paper plane|Origami|Rock balancing|Cairn|Hermit|Corn dolly|Fairy ring|Maypole|Holy well|Labyrinth|Automaton|Witch's broom|Singing sand|Sacred grove|Astrolabe|Weather vane|Cabinet of curiosities|Runestone|Unicorn".split('|');
+const API = 'https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&';
+const TEXT = 'prop=revisions&rvprop=content&rvslots=main&';
+const HARSH = /\b(nud\w*|naked|sex\w*|mating|copulat\w*|breast\w*|genital\w*|penis|vulva|kill\w*|dead|death|corpse\w*|carcass\w*|wound\w*|injur\w*|blood\w*|execut\w*|slaughter\w*|butcher\w*|victim\w*|war|soldier\w*|troops|bomb\w*|guns?|rifles?|weapon\w*|massacre\w*|murder\w*|suicid\w*|nazi\w*|slave\w*|cancer|tumou?rs?|diseas\w*|infect\w*|surg\w*|dissect\w*|pole danc\w*|erotic\w*|parasit\w*|kiss\w*|swastika\w*)\b/i;
+const DULL = /\b(map|maps|chart|charts|diagram|graph|logo|stamp|poster|specimen|cross-section|micrograph|structure|sp|var|valves?|regulator|schematic|facade|elevation)\b/i;
+
+const read = async q => { const r = await fetch(API + q); if (!r.ok) throw new Error('HTTP ' + r.status); return (await r.json()).query?.pages ?? []; };
+const roll = n => Math.floor(Math.random() * n);
+const shuffled = list => { const a = [...list]; for (let i = a.length - 1; i > 0; i--) { const k = roll(i + 1); [a[i], a[k]] = [a[k], a[i]]; } return a; };
+const nameOf = f => { const n = f.replace(/^File:/, '').replace(/_/g, ' ').trim(); return n[0].toUpperCase() + n.slice(1); };
+// Plain words first: at least 3 in small letters, and more of them than names.
+const isPlain = c => { const w = plain(c).split(' ').slice(1), names = w.filter(x => /^[^a-z]/.test(x)).length; return w.length - names > 2 && names * 5 <= w.length * 2 && !HARSH.test(c) && !DULL.test(c); };
+
+// The captions of the photos in an article's source text, word for word. Links stay marked with [ ].
+function captionsOf(page) {
+  const text = String(page.revisions?.[0]?.slots?.main?.content ?? '').replace(/<ref[^>]*\/>|<ref[\s\S]*?<\/ref>|<!--[\s\S]*?-->/g, ''), out = [];
+  for (const m of text.matchAll(/\[\[(?:File|Image):/gi)) {
+    const head = [...text.slice(0, m.index).matchAll(/^(=+)\s*(.*?)\s*\1\s*$/gm)].pop()?.[2] ?? '', a = /[\[{<']{2}|</.test(head) ? '' : head.replace(/ /g, '_');
+    const parts = []; let depth = 0, from = m.index + 2, end = -1;
+    for (let i = m.index; i < Math.min(text.length, m.index + 900); i++) {
+      const two = text.slice(i, i + 2);
+      if (two === '[[' || two === '{{') { depth++; i++; } else if (two === ']]' || two === '}}') { depth--; i++; if (!depth) { end = i - 1; break; } } else if (text[i] === '|' && depth === 1) { parts.push(text.slice(from, i)); from = i + 1; }
+    }
+    if (end < 0) continue;
+    parts.push(text.slice(from, end));
+    const f = parts[0].replace(/^[^:]*:/, '').trim(), raw = parts[parts.length - 1].trim();
+    if (parts.length < 3 || !/\.jpe?g$/i.test(f) || !parts.some(p => /^\s*thumb/i.test(p)) || /^(thumb|left|right|center|upright|alt|\d+px)/i.test(raw) || /[{<]/.test(raw)) continue;
+    const c = raw.replace(/'{2,}/g, '').replace(/&nbsp;|\s+/g, ' ').replace(/\[\[([^\]]*)\]\]/g, (_, l) => '[' + l.split('|').pop() + ']'), s = plain(c);
+    if (s.length > 15 && s.length < 80 && s.split(' ').length > 3 && !/[\d():;"&]/.test(s)) out.push({ t: page.title, a, c, f });
+  }
+  return out.slice(0, 6);
+}
+
+// What this browser has shown already, so that it does not come back soon.
+let seen = [];
+try { seen = JSON.parse(localStorage.getItem('wikipoetics-seen')) || []; } catch (e) {}
+const saw = f => { seen.push(f); seen = seen.slice(-3000); try { localStorage.setItem('wikipoetics-seen', JSON.stringify(seen)); } catch (e) {} };
+
+// New photos at random: from 8 plain things, and from what is like 2 others.
+async function more() {
+  const deck = shuffled(THINGS);
+  const found = await Promise.allSettled([
+    ...[0, 4].map(i => read(TEXT + 'redirects=1&titles=' + deck.slice(i, i + 4).map(encodeURIComponent).join('%7C'))),
+    ...deck.slice(8, 10).map(x => read(TEXT + 'generator=search&gsrnamespace=0&gsrlimit=8&gsroffset=' + roll(200) + '&gsrsearch=morelike%3A' + encodeURIComponent(x))),
+  ]);
+  const good = found.filter(x => x.status === 'fulfilled');
+  if (!good.length) throw found[0].reason;
+  const old = new Set([...seen, ...order.map(p => p.f)]), all = new Map();
+  good.flatMap(x => x.value).flatMap(captionsOf).forEach(x => { const f = nameOf(x.f); if (isPlain(x.c) && !old.has(f)) all.set(f, x); });
+  const names = shuffled([...all.keys()]).slice(0, 40);
+  if (!names.length) return [];
+  // Only pictures from Wikimedia Commons, which are free to show, with their credit.
+  const info = await read('prop=imageinfo&iiprop=url%7Cextmetadata&iiurlwidth=960&iiextmetadatafilter=Artist%7CLicenseShortName&titles=' + names.map(f => encodeURIComponent('File:' + f)).join('%7C'));
+  const word = html => new DOMParser().parseFromString(html || '', 'text/html').body.textContent.replace(/\s+/g, ' ').trim();
+  return shuffled(info.map(p => {
+    const f = nameOf(p.title), x = all.get(f), d = p.imageinfo?.[0], tall = d?.thumbheight / d?.thumbwidth;
+    if (!x || p.imagerepository !== 'shared' || !/^https:\/\/(thumb|upload)\.wikimedia\.org\//.test(d?.thumburl) || !(tall > .35 && tall < 2.2)) return null;
+    const who = word(d.extmetadata?.Artist?.value);
+    return { ...x, f, img: d.thumburl.split('?')[0], w: d.thumbwidth, h: d.thumbheight, who: who && who.length < 80 ? who : 'Wikimedia Commons', how: word(d.extmetadata?.LicenseShortName?.value) };
+  }).filter(Boolean));
+}
+
+// Keeps a few photos waiting. When Wikipedia is busy, it asks again later, each time after a longer wait.
+let asking = false, rest = 0, wait1 = 15000;
+async function fill() {
+  if (asking || Date.now() < rest || order.length - at > 8) return;
+  asking = true;
+  try { const fresh = await more(); order.push(...fresh); wait1 = 15000; if (!fresh.length) rest = Date.now() + 5000; }
+  catch (e) { rest = Date.now() + wait1; wait1 = Math.min(wait1 * 2, 300000); }
+  asking = false;
+}
+
+// The caption, with the words that are links on Wikipedia in blue.
+function caption(el, p) {
+  const c = p.c;
+  el.replaceChildren(...c.split(/(\[[^\]]*\])/).filter(Boolean).map(s => {
+    const e = document.createElement(s[0] === '[' ? 'a' : 'span');
+    e.textContent = plain(s);
+    if (s[0] === '[') { e.href = link(p); e.target = '_blank'; e.rel = 'noopener'; }
+    return e;
+  }));
+}
+// The photo fills its frame, and drifts slowly from one end to the other, so that all of it is seen.
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+function drift(slide, from) {
+  const p = slide.photo; if (!p) return;
+  const img = slide.querySelector('img'), box = slide.querySelector('.view'), W = box.clientWidth, H = box.clientHeight;
+  const k = Math.max(W / p.w, H / p.h), dx = W - p.w * k, dy = H - p.h * k, far = Math.random() < .5;
+  img.style.width = p.w * k + 'px'; img.style.height = p.h * k + 'px';
+  slide.move?.cancel();
+  const spot = f => `translate(${dx * f}px,${dy * f}px)`;
+  img.style.transform = spot(.5);
+  if (calm.matches) return;
+  slide.move = img.animate([{ transform: spot(far ? 1 : 0) }, { transform: spot(far ? 0 : 1) }], { duration: STAY + 2500, easing: 'cubic-bezier(.35,0,.65,1)', fill: 'both' });
+  slide.move.currentTime = from; if (paused) slide.move.pause();
+}
+addEventListener('resize', () => drift(slides[front], slides[front].move?.currentTime || 0));
+const wait = () => { clearTimeout(timer); if (!paused) timer = setTimeout(() => go(1), STAY); };
+
+async function go(step) {
+  clearTimeout(timer);
+  const mine = ++turn;
+  at = Math.max(0, at + step);
+  if (at >= order.length) order.push(shuffled(order.length > 20 ? order.slice(0, -10) : FIRST).find(p => p !== order[at - 1]));   // nothing new has come: an older one
+  fill();
+  const p = order[at], back = slides[1 - front], img = back.querySelector('img');
+  back.style.transition = 'none'; back.classList.remove('on');
+  img.src = p.img; img.alt = plain(p.c); back.photo = p;
+  caption(back.querySelector('p'), p);
+  try { await img.decode(); } catch (e) { if (mine === turn) timer = setTimeout(() => go(1), 1500); return; }
+  if (mine !== turn) return;
+  drift(back, 0);
+  void back.offsetWidth; back.style.transition = '';
+  back.classList.add('on'); slides[front].classList.remove('on'); front = 1 - front;
+  $('name').textContent = p.t; $('name').href = link(p);
+  $('credit').textContent = [p.who, p.how].filter(Boolean).join(', '); $('credit').href = 'https://commons.wikimedia.org/wiki/File:' + enc(p.f.replace(/ /g, '_'));
+  if (step > 0) saw(p.f);
+  if (at + 1 < order.length) new Image().src = order[at + 1].img;
+  wait();
+}
+function toggle() { paused = !paused; $('mark').setAttribute('d', paused ? PLAY : PAUSE); $('pause').setAttribute('aria-label', paused ? 'Play' : 'Pause'); const m = slides[front].move; if (paused) { clearTimeout(timer); m?.pause(); } else { m?.play(); clearTimeout(timer); timer = setTimeout(() => go(1), Math.max(3000, STAY - (m?.currentTime || 0))); } }
+
+// The screen stays awake while a photo shows, where the browser allows it.
+let lock = null;
+const awake = async () => { try { if (!lock || lock.released) lock = await navigator.wakeLock.request('screen'); } catch (e) {} };
+
+let x0 = null;
+$('stage').addEventListener('pointerdown', e => { x0 = e.clientX; awake(); });
+$('stage').addEventListener('pointerup', e => { if (x0 === null || e.target.closest('a')) return; const d = e.clientX - x0; x0 = null; go(d > 50 ? -1 : 1); });
+$('stage').addEventListener('pointercancel', () => { x0 = null; });
+$('pause').addEventListener('click', toggle);
+addEventListener('keydown', e => { if (e.key === 'ArrowRight') go(1); else if (e.key === 'ArrowLeft') go(-1); else if (e.key === ' ' && e.target === document.body) { e.preventDefault(); toggle(); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden) clearTimeout(timer); else { awake(); wait(); } });
+
+order = shuffled(FIRST).slice(0, 2);
+go(1); awake();
+}
+</script>
+</body>
+</html>
