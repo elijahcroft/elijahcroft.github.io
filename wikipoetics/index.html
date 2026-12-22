@@ -126,7 +126,7 @@ async function more() {
   if (!names.length) return [];
   // Only pictures from Wikimedia Commons, which are free to show, with their credit.
   const info = await read('prop=imageinfo&iiprop=url%7Cextmetadata&iiurlwidth=960&iiextmetadatafilter=Artist%7CLicenseShortName&titles=' + names.map(f => encodeURIComponent('File:' + f)).join('%7C'));
-  const word = html => new DOMParser().parseFromString(html || '', 'text/html').body.textContent.replace(/\s+/g, ' ').trim();
+  const word = html => new DOMParser().parseFromString(html || '', 'text/html').body.textContent.replace(/\s+/g, ' ').trim().replace(/^(.{4,}?)\s*\1$/, '$1');   // Commons writes some names twice
   return shuffled(info.map(p => {
     const f = nameOf(p.title), x = all.get(f), d = p.imageinfo?.[0], tall = d?.thumbheight / d?.thumbwidth;
     if (!x || p.imagerepository !== 'shared' || !/^https:\/\/(thumb|upload)\.wikimedia\.org\//.test(d?.thumburl) || !(tall > .35 && tall < 2.2)) return null;
