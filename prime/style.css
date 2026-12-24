@@ -61,7 +61,9 @@ a.card:hover b{text-decoration-thickness:2px}
 .film picture{display:block;width:100%;height:100%;transition:filter .35s ease}
 .film video,.film img{display:block;width:100%;height:100%;object-fit:cover}
 /* the still picture is always there; the film fades in over it once it really plays (site.js) */
-.film video{position:absolute;inset:0;opacity:0;transition:opacity .3s,filter .35s ease}.film.run video{opacity:1}
+.film video{position:absolute;inset:0;opacity:0;transition:opacity .3s,filter .35s ease}.film.run video,.film video[poster]{opacity:1}
+/* films are off, or a phone is saving power: a play button on each picture (site.js) */
+.asks .film[data-film]::before{content:"";position:absolute;z-index:1;left:50%;top:50%;width:64px;height:64px;margin:-32px;border-radius:50%;background:#ffe5c2 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M25 19v26l21-13z' fill='%232a1b33'/%3E%3C/svg%3E")}
 @media(hover:hover){a:hover .film>*{filter:brightness(1.12)}}
 /* the light a film throws on the wall around it (site.js) */
 .lit{position:relative;display:block}

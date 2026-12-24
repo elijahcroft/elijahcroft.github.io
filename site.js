@@ -11,21 +11,35 @@
   addEventListener('scroll', () => { moved = performance.now(); }, { passive: true });
   const whenStill = window.whenStill = (fn) => { const wait = 160 - (performance.now() - moved); if (moved && wait > 0) setTimeout(whenStill, wait, fn); else fn(); };
 
-  const drop = (f) => { const v = f.video; if (!v) return; f.video = null; f.classList.remove('run'); v.pause(); v.removeAttribute('src'); v.load(); v.remove(); };
-  const start = (f) => {
-    let v = f.video;
-    if (!v) {
-      v = f.video = document.createElement('video');
-      v.muted = v.loop = v.playsInline = true; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.ariaHidden = 'true'; v.disableRemotePlayback = true;
-      v.addEventListener('playing', () => f.classList.add('run'), { once: true });
-      v.src = narrow ? f.dataset.small : f.dataset.film;
-      f.append(v);
-    }
-    if (v.paused) v.play().catch((e) => { if (e.name === 'NotAllowedError') { blocked = true; drop(f); } }); // an iPhone saving power says no: keep the picture and don't ask again
+  // A phone has one player that moves from film to film, so once it is allowed to play it stays allowed.
+  // Someone can have yesterday's page saved with today's script: there a film is a <video> in the page, and it is only told to play or pause.
+  const saved = (f) => f.tagName === 'VIDEO', show = (v) => v.closest('.film')?.classList.add('run');
+  const player = () => {
+    const v = document.createElement('video');
+    v.muted = v.loop = v.playsInline = true; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.ariaHidden = 'true';
+    v.addEventListener('playing', () => show(v));
+    v.addEventListener('error', () => { const f = v.film; if (!f || !v.getAttribute('src')) return; if (v.getAttribute('src') === f.dataset.small) { v.src = f.dataset.film; play(f); } else drop(f); }); // the small copy didn't load: use the big one
+    return v;
   };
-  const choose = () => {
+  let one = null;
+  const drop = (f) => {
+    const v = f.video; if (!v || saved(f)) return;
+    f.video = v.film = null; f.classList.remove('run'); v.pause(); v.removeAttribute('src'); v.load(); v.remove();
+  };
+  // Saving power, a phone says no until someone taps. Then each picture gets a play button, and the next tap starts the films. The same button shows when films are off.
+  const play = (f) => f.video.play().then(() => { if (blocked) { blocked = false; label(); } }, (e) => { if (e.name === 'NotAllowedError') { blocked = true; if (!saved(f)) drop(f); label(); } });
+  const start = (f) => {
+    if (saved(f)) f.video = f;
+    else if (!f.video) {
+      const v = touch ? one ??= player() : player();
+      if (v.film) drop(v.film);
+      f.video = v; v.film = f; v.src = narrow ? f.dataset.small : f.dataset.film; f.append(v);
+    }
+    if (f.video.paused) play(f);
+  };
+  const choose = (tapped) => {
     timer = 0;
-    let want = on && !blocked && !document.hidden ? [...seen].filter(([, part]) => part >= (touch ? .45 : .2)).map(([f]) => f) : [];
+    let want = on && (!blocked || tapped === true) && !document.hidden ? [...seen].filter(([, part]) => part >= (touch ? .45 : .2)).map(([f]) => f) : [];
     if (touch && want.length > 1) { // the one nearest the middle of the screen
       const off = (f) => { const r = f.getBoundingClientRect(); return Math.abs(r.top + r.height / 2 - innerHeight * .45); };
       want = [want.reduce((a, b) => (off(b) < off(a) ? b : a))];
@@ -41,14 +55,20 @@
   const far = new IntersectionObserver((es) => { for (const e of es) if (!e.isIntersecting) drop(e.target); }, { rootMargin: '150% 0px' });
   for (const f of films) { watch.observe(f); far.observe(f); }
   if (touch && films.length) addEventListener('scroll', soon, { passive: true });
-  document.addEventListener('visibilitychange', choose);
+  document.addEventListener('visibilitychange', () => choose());
   addEventListener('pageshow', (e) => { if (e.persisted) choose(); });
 
-  const label = () => { for (const b of buttons) { b.classList.toggle('stopped', !on); b.ariaLabel = b.title = on ? 'Pause films' : 'Play films'; } };
-  for (const b of buttons) b.addEventListener('click', () => {
-    on = !on; blocked = false; try { localStorage.setItem('films', on ? 'on' : 'off'); } catch {}
-    label(); choose();
-  });
+  const label = () => {
+    const going = on && !blocked;
+    for (const b of buttons) { b.classList.toggle('stopped', !going); b.ariaLabel = b.title = going ? 'Pause films' : 'Play films'; }
+    document.body.classList.toggle('asks', !going);
+  };
+  const turn = (yes) => { on = yes; try { localStorage.setItem('films', on ? 'on' : 'off'); } catch {} choose(true); label(); };
+  for (const b of buttons) b.addEventListener('click', () => turn(!(on && !blocked)));
+  // a click on a picture that shows a play button plays it instead of opening the project
+  for (const f of films) f.addEventListener('click', (e) => { if (!document.body.classList.contains('asks')) return; e.preventDefault(); e.stopPropagation(); turn(true); });
+  // and any other tap is enough when it was only the phone that said no
+  document.addEventListener('click', () => { if (on && blocked) choose(true); });
   label();
 
   // The trailer has sound, so it starts only when someone asks for it. Leaving it pauses it.
