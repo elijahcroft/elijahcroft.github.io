@@ -109,7 +109,7 @@
     for (const l of later) { const s = document.createElement('script'); s.src = l.href; s.async = false; document.body.append(s); }
   }, { rootMargin: '9999999px 0px 1800px' }).observe(small);
 
-  // After dark: the board plays the Sicilian when it comes into view. The cubes are in cube.js.
+  // After dark: the board plays the London when it comes into view. The cubes are in cube.js.
   const steps = (n, ms, fn) => { let i = 0, t = setTimeout(function next() { fn(i++); if (i < n) t = setTimeout(next, ms); }, ms); return () => clearTimeout(t); };
   const whenSeen = (el, play) => {
     if (calm) return;
@@ -121,11 +121,11 @@
 
   const board = document.getElementById('board');
   if (board) {
-    const glyph = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' }, line = ['e2e4', 'c7c5', 'g1f3', 'd7d6', 'd2d4', 'c5d4', 'f3d4', 'g8f6', 'b1c3'];
+    const glyph = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' }, line = ['d2d4', 'd7d5', 'c1f4', 'g8f6', 'g1f3', 'e7e6', 'e2e3'];
     const idx = (s) => (8 - s[1]) * 8 + 'abcdefgh'.indexOf(s[0]);
     let sq, last;
-    // drawn from Black's side
-    const draw = () => { board.innerHTML = sq.map((p, i) => `<i class="${((i >> 3) + i) % 2 ? 'dk' : 'lt'}${last.includes(i) ? ' hl' : ''}${p && p === p.toUpperCase() ? ' w' : ''}">${p ? glyph[p.toLowerCase()] + '\uFE0E' : ''}</i>`).reverse().join(''); };
+    // drawn from White's side
+    const draw = () => { board.innerHTML = sq.map((p, i) => `<i class="${((i >> 3) + i) % 2 ? 'dk' : 'lt'}${last.includes(i) ? ' hl' : ''}${p && p === p.toUpperCase() ? ' w' : ''}">${p ? glyph[p.toLowerCase()] + '\uFE0E' : ''}</i>`).join(''); };
     const reset = () => { sq = [...'rnbqkbnrpppppppp' + ' '.repeat(32) + 'PPPPPPPPRNBQKBNR'].map((c) => c.trim()); last = []; draw(); };
     const move = (k) => { const a = idx(line[k].slice(0, 2)), b = idx(line[k].slice(2)); sq[b] = sq[a]; sq[a] = ''; last = [a, b]; draw(); };
     // its pieces come from a font that is slow to open, so it waits until someone is near
