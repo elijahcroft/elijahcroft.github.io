@@ -11,7 +11,8 @@
   const whole = box.dataset.src ? fetch(box.dataset.src).then((r) => { if (!r.ok) throw 0; return r.text(); }) : Promise.resolve(box.textContent);
   whole.then((t) => {
     box.textContent = t.trim(); total = t.trim().length; show();
-    addEventListener('scroll', show, { passive: true });
+    let soon = 0; // about ten times a second is plenty for a counter
+    addEventListener('scroll', () => { soon ||= setTimeout(() => { soon = 0; show(); }, 90); }, { passive: true });
     new ResizeObserver(show).observe(box);
   }).catch(() => { where.textContent = 'The full number didn’t load. These are its first digits.'; });
 }

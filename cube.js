@@ -164,7 +164,7 @@ const CFOP = (() => {
 
   // Each turn is one letter, with a space between scrambles.
   const packed = SCRAMBLES.split(' '), scrambleOf = (n) => [...packed[n]].map((c) => { const v = c.charCodeAt(0) - 65; return 'URFDLB'[(v / 3) | 0] + ['', '2', "'"][v % 3]; });
-  const total = packed.length;
+  const total = packed.length, solution = (i) => READY[i]?.map(([name, ms]) => ({ name, ms: ms ? ms.split(' ') : [] })) ?? solve(scrambleOf(i).join(' '));
 
   // The small cube on the Rubik’s card
   const small = document.getElementById('cube');
@@ -172,7 +172,7 @@ const CFOP = (() => {
     const draw = picture(small, .195); let r = null, ms = 0, last = 0, seen = false;
     const setup = () => {
       const scr = scrambleOf(total - 1), mixed = [...scr, 'z2'].reduce(after, SOLVED);
-      r = reel([{ ms: 900 }, ...solve(scr.join(' ')).flatMap((s) => s.ms).map((m) => ({ m, ms: 260 })), { ms: 2600 }], mixed);
+      r = reel([{ ms: 900 }, ...solution(total - 1).flatMap((s) => s.ms).map((m) => ({ m, ms: 260 })), { ms: 2600 }], mixed);
     };
     const tick = (now) => { if (!seen) return; ms = (ms + Math.min(now - last, 100)) % r.long; last = now; show(draw, r, ms); requestAnimationFrame(tick); };
     draw(after(SOLVED, 'z2'));
@@ -204,7 +204,7 @@ const CFOP = (() => {
     const play = (yes) => { on = yes; if (on && now >= r.long) now = 0; button(); if (on) { last = performance.now(); requestAnimationFrame(tick); } };
     const load = (i) => {
       n = i; now = 0; done = -1;
-      const scr = scrambleOf(i), steps = solve(scr.join(' ')), half = (m) => (m[1] === '2' ? 1.35 : 1), all = steps.flatMap((s) => s.ms).reduce((s, m) => s + half(m), 0);
+      const scr = scrambleOf(i), steps = solution(i), half = (m) => (m[1] === '2' ? 1.35 : 1), all = steps.flatMap((s) => s.ms).reduce((s, m) => s + half(m), 0);
       const turns = [{ ms: 500 }, ...scr.map((m) => ({ m, ms: 105 })), { ms: 350 }, { m: 'z2', ms: 600 }, { ms: 500 }];
       const rows = [{ name: 'Scramble', ms: scr, k: 1 }];
       for (const s of steps) { rows.push({ ...s, k: turns.length }); for (const m of s.ms) turns.push({ m, ms: secs[i] * 1000 * half(m) / all }); }
@@ -235,7 +235,7 @@ const CFOP = (() => {
     root.querySelector('.picks').addEventListener('click', (e) => { const p = e.target.dataset.pick; if (p) watchSolve(p === 'best' ? best : p === 'last' ? total - 1 : Math.floor(Math.random() * total)); });
     // It gets ready a little before it is on screen, and starts by itself the first time.
     let first = true;
-    new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); if (n < 0) load(best); } }, { rootMargin: '900px' }).observe(big);
+    new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); whenStill(() => { if (n < 0) load(best); }); } }, { rootMargin: '900px' }).observe(big);
     new IntersectionObserver(([e]) => {
       seen = e.isIntersecting; if (!seen) return;
       if (n < 0) load(best);

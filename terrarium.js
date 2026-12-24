@@ -644,7 +644,7 @@ T.scene = (function () {
   let state = { seed: "terrarium", plants: [{ seed: "terrarium-0", growth: 0.55 }] };
 
   function resize() {
-    dpr = window.devicePixelRatio || 1;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
     W = canvas.clientWidth;
     H = canvas.clientHeight;
     canvas.width = Math.round(W * dpr);
@@ -770,6 +770,7 @@ T.scene = (function () {
     resize();
     draw();
     window.addEventListener("resize", () => {
+      if (canvas.clientWidth === W) return; // a phone's address bar sliding away is not a new size
       resize();
       draw();
     });
@@ -792,17 +793,19 @@ T.scene = (function () {
     const plants = () => [{ seed: 'reader-2', growth: grown }, { seed: 'reader-5', growth: Math.max(0.05, grown * 1.25 - 0.4) }];
     let drawn = 0, started = false, near = false;
     const show = () => {
-      if (!near || !jar.clientWidth) return;
-      if (!started) { started = true; T.scene.init(jar); }
+      if (!near) return;
+      if (!started) { started = true; drawn = grown; Object.assign(T.scene.state, { seed: 'elijah', plants: plants() }); T.scene.init(jar); }
       if (Math.abs(grown - drawn) > 0.012) { drawn = grown; T.scene.set({ seed: 'elijah', plants: plants() }); }
     };
-    addEventListener('scroll', () => {
-      if (!jar.clientWidth) return;
-      const page = document.documentElement, read = scrollY / Math.max(1, page.scrollHeight - innerHeight);
-      const next = Math.min(1, 0.1 + read * 1.15);
-      if (next > grown) { grown = next; try { localStorage.setItem('jar', grown.toFixed(3)); } catch {} }
+    // It grows when the page pauses, not on every step of the scroll.
+    const grow = () => {
+      const page = document.documentElement, next = Math.min(1, 0.1 + scrollY / Math.max(1, page.scrollHeight - innerHeight) * 1.15);
+      if (next > grown + 0.004 && jar.clientWidth) { grown = next; try { localStorage.setItem('jar', grown.toFixed(3)); } catch {} }
       show();
-    }, { passive: true });
-    new IntersectionObserver(([e]) => { near = e.isIntersecting; show(); }, { rootMargin: '300px' }).observe(jar);
+    };
+    let idle = 0;
+    addEventListener('scroll', () => { clearTimeout(idle); idle = setTimeout(grow, 140); }, { passive: true });
+    grow();
+    new IntersectionObserver(([e]) => { near = e.isIntersecting; if (near) whenStill(show); }, { rootMargin: '300px' }).observe(jar);
   }
 }
