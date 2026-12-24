@@ -24,14 +24,15 @@
 <p class="rep-by">Elijah Croft</p>
 <p class="rep-date">Tests run November 30 and December 1, 2026.</p>
 <section class="rep-abstract"><h2>Abstract</h2>
-<p>I added an idea, such as bread or snow, directly into AI language models while they were running, then asked if they noticed anything. In 840 tries with four models, none noticed the idea and named it. At its best setting, one model said yes in 20 of 40 tries, and in 0 of 50 tries with nothing planted. None of those 20 answers named the right idea.</p>
+<p>Anthropic’s work on introspection in AI made me want to see if models could audit their own experience. I added an idea, such as bread or snow, directly into AI language models while they were running, then asked if they noticed anything. In 840 tries with four models, none noticed the idea and named it. At its best setting, one model said yes in 20 of 40 tries, and in 0 of 50 tries with nothing planted. None of those 20 answers named the right idea.</p>
 <p>In a second test I told models that an idea was being planted when nothing was. They described its effect anyway in 197 of 200 tries, although they had been told that some tries would be fake. In these tests, what a model said about its inner state mostly followed what it was told, not what was done to it.</p></section>
 </header>
 <main class="rep-main">
 
 <section class="rep-sec"><h2><span>1</span>The question</h2><div class="rep-text">
-<p>When an AI model describes what is going on inside it, the answer is hard to check. Here it can be checked, because there is a record of what was put into the model.</p>
-<p>This repeats a small part of a 2025 study by Jack Lindsey at Anthropic [1]. In that study the best model, Claude Opus 4.1, noticed a planted idea and named it in about 20% of tries at the best setting. I used seven sizes of Qwen2.5 [2], a family of models that anyone can download.</p>
+<p>This was inspired by a 2025 paper from Anthropic, by Jack Lindsey [1]. It found that some models can sometimes notice what is going on inside them. If models have that kind of introspection, I wanted to see if they could use it to audit themselves: look at their own conscious experience, if they have one, and report it correctly.</p>
+<p>That is normally hard to check, because nobody else can see what a model is describing. Here it can be checked, because there is a record of what was put into the model.</p>
+<p>So I repeated a small part of the paper’s tests. In the paper, the best model, Claude Opus 4.1, noticed a planted idea and named it in about 20% of tries at the best setting. I used seven sizes of Qwen2.5 [2], a family of models that anyone can download.</p>
 </div></section>
 
 <section class="rep-sec"><h2><span>2</span>How an idea gets planted</h2><div class="rep-text">
