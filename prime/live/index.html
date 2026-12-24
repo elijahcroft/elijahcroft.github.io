@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'self' https://raw.githubusercontent.com/elijahcroft/elijahcroft.github.io/prime-live-data/data.json; base-uri 'none'; form-action 'none'">
+<title>Prime search, live</title>
+<style>
+:root{
+ color-scheme:dark;
+ --plane:#0b0d10; --surface:#14171c; --raised:#1c2027; --line:rgba(255,255,255,.09); --grid:#262b33; --axis:#3a414b;
+ --ink:#eef0f2; --ink2:#a3abb5; --ink3:#7f8791;
+ --home:#e76624; --google:#00a888; --runpod:#338ced; --gold:#ffd166;
+ --sans:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;
+ --mono:"Cascadia Mono",Consolas,ui-monospace,monospace;
+ --mcols:60px minmax(110px,168px) minmax(190px,1fr) 56px 64px 64px 82px 84px minmax(150px,240px);
+}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--plane);color:var(--ink);font:15px/1.4 var(--sans);overflow:hidden auto}
+h1,h2,h3,p,ul,ol,dl,dd{margin:0;padding:0}
+[hidden]{display:none!important}
+#app{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:12px;height:100vh;min-height:940px;padding:14px 16px 16px}
+body.explain #app{grid-template-columns:minmax(0,1fr) clamp(410px,25.5vw,500px)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:13px 16px}
+.lab{font-size:13px;color:var(--ink2);font-weight:400}
+.sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px;flex:none}
+
+/* top line */
+#top{grid-column:1;display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding:0 4px}
+#top h1{font:600 25px/1.15 var(--sans);letter-spacing:-.01em}
+#formula{color:var(--ink2);font-size:14px;margin-top:3px}
+#formula sup{font-size:.72em}
+#back{display:none;color:var(--ink2);font-size:13px;text-decoration:none;margin-bottom:5px}
+#back::before{content:"\2190\00a0"}
+#back:hover,#back:focus-visible{color:var(--ink);text-decoration:underline;outline:none}
+#snapNote{display:none;color:var(--ink2);font-size:13.5px;margin-top:4px}
+#snapNote.stale{color:var(--ink);border:1px solid #f18a59;border-radius:9px;padding:7px 11px;margin-top:8px}
+body.hosted #back{display:inline-block}
+body.hosted #snapNote{display:block}
+#status{display:flex;align-items:center;gap:14px;white-space:nowrap}
+#pill{font:600 12.5px/1 var(--sans);letter-spacing:.06em;padding:6px 11px 6px 9px;border-radius:99px;border:1px solid var(--axis);color:var(--ink)}
+#pill::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#53c556;margin-right:7px}
+#pill.replay::before{background:var(--ink2)}
+#pill.lost::before{background:#f18a59}
+#clock{font:600 25px/1 var(--sans);font-variant-numeric:tabular-nums}
+#elapsed{color:var(--ink2);font-size:14px}
+#keys{display:flex;gap:6px}
+#keys button{font:13px/1 var(--sans);color:var(--ink2);background:none;border:1px solid var(--line);border-radius:8px;padding:6px 9px;cursor:pointer}
+#keys button:hover,#keys button:focus-visible{color:var(--ink);border-color:var(--axis);outline:none}
+#keys kbd{font:600 12px/1 var(--sans);color:var(--ink);margin-right:5px}
+body.nohints #keys{display:none}
+
+main{grid-column:1;display:flex;flex-direction:column;gap:12px;min-height:0}
+
+/* headline figures */
+#tiles{display:grid;grid-template-columns:.95fr 1.3fr 1.25fr 1.15fr;gap:12px}
+.tile{min-height:148px;display:flex;flex-direction:column}
+.hero{font:600 60px/1 var(--sans);letter-spacing:-.02em;margin-top:6px}
+.big{font:600 40px/1 var(--sans);letter-spacing:-.01em}
+.sub{color:var(--ink2);font-size:13.5px;margin-top:auto}
+#tChance .mid{display:flex;gap:14px;align-items:stretch;flex:1;margin-top:6px}
+#tChance .txt{display:flex;flex-direction:column;flex:none;width:46%}
+#curveBox{flex:1;position:relative}
+#curveBox canvas,.plot canvas,.mcells canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#odds{list-style:none;display:flex;flex-direction:column;justify-content:space-evenly;flex:1;margin-top:4px}
+#odds li{display:grid;grid-template-columns:minmax(120px,176px) minmax(30px,1fr) 46px;gap:10px;align-items:center;font-size:13.5px}
+#odds .bar{height:8px;border-radius:4px;background:rgba(238,240,242,.13);overflow:hidden}
+#odds .bar i{display:block;height:100%;border-radius:4px;background:var(--ink);transform-origin:left;transform:scaleX(var(--p,0))}
+#odds b{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+#odds span{color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#money{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 26px;margin-top:6px}
+#money .v{font:600 32px/1.1 var(--sans)}
+#money .k{color:var(--ink2);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tMoney .sub{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:auto}
+#tMoney .sub+.sub{margin-top:1px}
+
+/* the find */
+#found{border-color:var(--gold);background:linear-gradient(100deg,rgba(255,209,102,.2),rgba(255,209,102,.05) 60%),var(--surface);min-height:148px;display:grid;grid-template-columns:auto minmax(0,1.15fr) minmax(0,1fr);gap:6px 34px;align-items:center}
+#found h2{font:700 64px/1 var(--sans);color:var(--gold);letter-spacing:.01em}
+#found .c{font:600 40px/1.1 var(--sans)}
+#found .c small{font:400 14.5px/1.35 var(--sans);color:var(--ink2);display:block;margin-top:5px}
+#found .c small+small{margin-top:1px}
+#found ol{list-style:none;display:flex;gap:8px;font-size:13.5px;color:var(--ink)}
+#found ol li{flex:1;border:1px solid rgba(255,209,102,.45);border-radius:9px;padding:7px 9px;line-height:1.3}
+#found ol li small{display:block;color:var(--ink2);font-size:12.5px}
+#simTag{grid-column:1 / -1;font:700 13px/1 var(--sans);letter-spacing:.09em;color:#0b0d10;background:repeating-linear-gradient(135deg,var(--gold) 0 14px,#f0b94a 14px 28px);border-radius:7px;padding:7px 12px;justify-self:start}
+body.found{background:radial-gradient(1200px 500px at 30% -10%,rgba(255,209,102,.16),transparent 70%),var(--plane)}
+body.found #pill{color:#0b0d10;background:var(--gold);border-color:var(--gold)}
+body.found #pill::before{background:#0b0d10}
+body.found #top h1{color:var(--gold)}
+
+/* machines */
+#machines{padding-bottom:9px}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:18px;margin-bottom:5px}
+.head h2{font:600 16px/1.3 var(--sans);white-space:nowrap}
+.head .note{color:var(--ink2);font-size:13px;text-align:right}
+.head .note b{color:var(--ink);font-weight:600}
+.keyline{display:flex;gap:16px;align-items:center;color:var(--ink2);font-size:12.5px;flex-wrap:wrap;justify-content:flex-end}
+.keyline span{display:inline-flex;align-items:center;white-space:nowrap}
+.ks{display:inline-block;width:26px;height:11px;border-radius:3px;margin-right:6px;position:relative;overflow:hidden;background:rgba(51,140,237,.17)}
+.ks::after{content:"";position:absolute;inset:0 40% 0 0;background:var(--runpod)}
+.ks.e::after{background:rgba(51,140,237,.42);border-right:2px solid var(--runpod)}
+.ks.o{background:rgba(255,255,255,.07)}.ks.o::after{display:none}
+.mrow{display:grid;grid-template-columns:var(--mcols);column-gap:12px;align-items:center;height:28px;font-size:13.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mrow.h{height:20px;font-size:12px;color:var(--ink3)}
+.mrow>*{overflow:hidden;text-overflow:ellipsis}
+.mname{font-weight:600;display:flex;align-items:center}
+.mwhere,.dim{color:var(--ink2)}
+.num{text-align:right}
+.mcells{position:relative;height:20px;align-self:center}
+.mstatus{color:var(--ink2)}
+.mrow.off{opacity:.38}
+.mrow.ended .mname,.mrow.ended .num{color:var(--ink2)}
+.mrow.finder{background:rgba(255,209,102,.13);border-radius:7px;box-shadow:0 0 0 1px rgba(255,209,102,.6)}
+.mrow.finder .mname,.mrow.finder .mstatus{color:var(--gold)}
+@keyframes bump{from{color:#fff;text-shadow:0 0 10px rgba(255,255,255,.75)}to{text-shadow:none}}
+.bump{animation:bump 1.1s ease-out}
+
+/* charts and latest results */
+#lower{display:grid;grid-template-columns:minmax(0,1fr) clamp(330px,29%,420px);gap:12px;flex:1;min-height:392px}
+#charts{display:flex;flex-direction:column;min-height:0;padding-bottom:8px}
+#charts .head{margin-bottom:0}
+.legend{display:flex;gap:14px;align-items:center;color:var(--ink2);font-size:12.5px;flex-wrap:wrap;justify-content:flex-end}
+.legend span{display:inline-flex;align-items:center;white-space:nowrap}
+.legend .sw{margin-right:5px}
+.legend button{font:12.5px/1 var(--sans);color:var(--ink2);background:none;border:1px solid var(--line);border-radius:7px;padding:4px 8px;cursor:pointer}
+.legend button:hover,.legend button:focus-visible{color:var(--ink);border-color:var(--axis);outline:none}
+.plot{position:relative;min-height:0}
+#surgeBox{flex:2.05}
+#balBox{flex:1}
+#balHead{margin-top:2px}
+#tableBox{flex:1;overflow:auto;margin-top:8px}
+#tableBox table{border-collapse:collapse;width:100%;font-size:12.5px;font-variant-numeric:tabular-nums}
+#tableBox th,#tableBox td{text-align:right;padding:3px 7px;border-bottom:1px solid var(--grid);white-space:nowrap}
+#tableBox th{position:sticky;top:0;background:var(--surface);color:var(--ink2);font-weight:400}
+#tableBox th:first-child,#tableBox td:first-child{text-align:left}
+#latest{display:flex;flex-direction:column;min-height:0}
+#ticker{list-style:none;flex:1;overflow:hidden;font-size:13px;font-variant-numeric:tabular-nums}
+#ticker li{display:grid;grid-template-columns:60px 54px minmax(0,1fr) 46px;column-gap:8px;row-gap:0;align-items:baseline;padding:5px 0 6px;border-bottom:1px solid var(--grid);overflow:hidden}
+#ticker time{color:var(--ink2)}
+#ticker .who{font-weight:600;display:flex;align-items:center}
+#ticker .who .sw{width:8px;height:8px;margin-right:5px}
+#ticker .c{color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ticker .c i{font-style:normal;color:var(--ink2)}
+#ticker .d{color:var(--ink2);text-align:right}
+#ticker .r{grid-column:2 / -1;color:var(--ink3);font:11.5px/1.35 var(--mono);white-space:nowrap}
+#ticker .r b{font:12px/1.35 var(--sans);color:var(--ink2);font-weight:400;margin-right:8px}
+body.hosted #ticker li{grid-template-columns:40px 54px minmax(0,1fr) auto 44px;padding:6px 0 7px}
+#ticker .np{color:var(--ink2);white-space:nowrap}
+@keyframes slide{from{opacity:0;max-height:0;padding-top:0;padding-bottom:0}to{opacity:1;max-height:48px}}
+#ticker li.new{animation:slide .5s ease-out}
+#tip{position:fixed;z-index:9;pointer-events:none;background:var(--raised);border:1px solid var(--axis);border-radius:9px;padding:8px 11px;font-size:12.5px;box-shadow:0 8px 24px rgba(0,0,0,.5);max-width:300px;font-variant-numeric:tabular-nums}
+#tip .t{color:var(--ink2);margin-bottom:3px}
+#tip .row{display:flex;justify-content:space-between;gap:18px;align-items:center}
+#tip .row b{font-weight:600}
+#tip .row span{color:var(--ink2);display:inline-flex;align-items:center}
+#tip .key{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:6px}
+#tip .sum{border-bottom:1px solid var(--axis);padding-bottom:4px;margin-bottom:4px}
+
+/* the explanation */
+aside{grid-column:2;grid-row:1 / span 2;overflow:auto;padding:16px 18px 12px;display:flex;flex-direction:column;gap:12px;scrollbar-width:thin}
+body:not(.explain) aside{display:none}
+aside h2{font:600 19px/1.2 var(--sans)}
+aside section h3{font:600 14.5px/1.3 var(--sans);margin-bottom:3px;display:flex;align-items:baseline;gap:8px}
+aside section h3 i{font:600 11.5px/1 var(--sans);color:var(--ink3);border:1px solid var(--axis);border-radius:50%;width:19px;height:19px;display:inline-grid;place-items:center;flex:none;font-style:normal;transform:translateY(-1px)}
+aside p{color:#c9ced4;font-size:14px;line-height:1.45}
+aside p+p{margin-top:5px}
+aside b{color:var(--ink);font-weight:600}
+.anat{display:flex;height:24px;border-radius:5px;overflow:hidden;gap:2px;margin:6px 0 2px}
+.anat i{display:block}
+.anat .m{flex:70;background:#8a94a0}
+.anat .cn{flex:none;width:7px;background:var(--ink)}
+.anat .z{flex:30;background:repeating-linear-gradient(90deg,#2a3038 0 2px,#1e232a 2px 7px)}
+.anat .one{flex:none;width:4px;background:var(--ink)}
+.anatk{display:flex;font-size:12px;color:var(--ink2);gap:2px;margin-bottom:5px}
+.anatk span:nth-child(1){flex:70}.anatk span:nth-child(2){flex:30;text-align:right}
+.flow{display:flex;gap:5px;align-items:stretch;margin:6px 0 4px;font-size:12px;line-height:1.25}
+.flow div{flex:1;border:1px solid var(--axis);border-radius:8px;padding:5px 7px;color:var(--ink)}
+.flow div small{display:block;color:var(--ink2);font-size:11.5px}
+.flow em{font-style:normal;color:var(--ink3);align-self:center;flex:none}
+#problem{color:var(--ink);font-size:14px;border:1px solid #f18a59;border-radius:9px;padding:8px 12px}
+
+@media (max-width:1500px){
+ body{overflow:auto}
+ #app,body.explain #app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto;height:auto;min-height:0}
+ aside{grid-column:1;grid-row:auto;overflow:visible;display:block;columns:2 380px;column-gap:30px}
+ aside h2{column-span:all;margin-bottom:10px}
+ aside section{break-inside:avoid;margin-bottom:12px}
+ #lower{flex:none;height:430px}
+}
+@media (max-width:1240px){
+ #tiles{grid-template-columns:1fr 1fr}
+ #top{flex-direction:column;align-items:flex-start;gap:8px}
+ :root{--mcols:56px minmax(150px,1fr) 52px 60px 60px minmax(120px,170px)}
+ .mrow>:nth-child(2),.mrow>:nth-child(7),.mrow>:nth-child(8){display:none}
+ #lower{grid-template-columns:1fr;height:auto}
+ #charts{height:440px}
+ #latest{height:330px}
+ #found{grid-template-columns:1fr}
+ .head{flex-wrap:wrap;row-gap:4px}
+ .head h2{white-space:normal}
+ .keyline,.legend{justify-content:flex-start;gap:5px 14px}
+ #status{flex-wrap:wrap;row-gap:8px}
+}
+@media (max-width:720px){
+ #tiles{grid-template-columns:1fr}
+ :root{--mcols:50px minmax(120px,1fr) 50px 56px}
+ .mrow>:nth-child(6),.mrow>:nth-child(9){display:none}
+ .hero{font-size:48px}
+ #clock{font-size:20px}
+ body{overflow:hidden auto}
+ #keys{flex-basis:100%}
+ .tile{min-height:0}
+ .tile .sub{margin-top:10px}
+ #tMoney .sub+.sub{margin-top:1px}
+ #tChance .mid{min-height:96px}
+}
+@media (max-width:480px){
+ #app{padding:10px 10px 14px;gap:10px}
+ main{gap:10px}
+ .card{padding:12px}
+ #top{padding:0 2px}
+ #top h1{font-size:20px}
+ #formula{font-size:13px}
+ #keys button{padding:8px 10px}
+ :root{--mcols:58px minmax(0,1fr) 46px}
+ .mrow{column-gap:9px}
+ .mrow>:nth-child(5){display:none}
+ .hero{font-size:44px}
+ .big{font-size:34px}
+ #odds{gap:7px}
+ #odds li{grid-template-columns:minmax(0,172px) minmax(24px,1fr) 42px}
+ #clock{font-size:18px}
+ #tMoney .sub{white-space:normal}
+ #charts{height:400px}
+ #latest{height:300px}
+ #found h2{font-size:44px}
+ #found .c{font-size:28px}
+ #found ol{flex-direction:column}
+ aside{padding:14px 13px 10px}
+ .flow{flex-wrap:wrap}
+ .flow div{flex:1 1 40%}
+ .flow em{display:none}
+}
+@media (prefers-reduced-motion:reduce){.bump,#ticker li.new{animation:none}}
+</style>
+</head>
+<body class="explain">
+<div id="app">
+ <header id="top">
+  <div>
+   <a id="back" href="/prime/">PoeticPrime</a>
+   <h1 id="title">Searching for a prime number that holds a language model</h1>
+   <p id="formula">Trying counters until one makes the number prime.</p>
+   <p id="snapNote" role="status"></p>
+  </div>
+  <div id="status">
+   <div id="keys">
+    <button id="bReplay" title="Play the whole run again, sped up"><kbd>R</kbd>replay</button>
+    <button id="bLive" title="Back to the present"><kbd>L</kbd>live</button>
+    <button id="bExplain" title="Show or hide the explanation"><kbd>E</kbd>explanation</button>
+   </div>
+   <span id="elapsed"></span>
+   <span id="clock">--:--:--</span>
+   <span id="pill">CONNECTING</span>
+  </div>
+ </header>
+
+ <main>
+  <p id="problem" hidden></p>
+  <section id="found" class="card" hidden>
+   <div id="simTag" hidden>SIMULATION. THIS IS NOT A REAL FIND.</div>
+   <h2>FOUND</h2>
+   <div class="c"><span id="fC"></span><small id="fWho"></small><small id="fLuck"></small></div>
+   <div>
+    <p class="lab" style="margin-bottom:6px">What happens next</p>
+    <ol>
+     <li>Proof<small id="fProof"></small></li>
+     <li>Independent check<small id="fCheck"></small></li>
+     <li>Read the model back<small>out of the prime, and run it</small></li>
+    </ol>
+   </div>
+  </section>
+
+  <section id="tiles">
+   <div class="card tile" id="tTests">
+    <p class="lab">Tests done</p>
+    <p class="hero" id="nTests">–</p>
+    <p class="sub" id="nSub">&nbsp;</p>
+   </div>
+   <div class="card tile" id="tChance">
+    <p class="lab">Chance a search like this has found its prime by now</p>
+    <div class="mid">
+     <div class="txt"><p class="big" id="nChance">–</p><p class="sub" id="chanceSub">&nbsp;</p></div>
+     <div id="curveBox"><canvas id="curve" role="img" aria-label="Chance of a find against number of tests"></canvas></div>
+    </div>
+   </div>
+   <div class="card tile" id="tOdds">
+    <p class="lab" id="oddsLab">Odds from here, if no prime has turned up yet</p>
+    <ul id="odds"></ul>
+   </div>
+   <div class="card tile" id="tMoney">
+    <p class="lab">Money</p>
+    <div id="money">
+     <span class="v" id="mRate">–</span><span class="v" id="mBal">–</span>
+     <span class="k">an hour, RunPod</span><span class="k" id="mBalK">RunPod balance</span>
+    </div>
+    <p class="sub" id="mSub">&nbsp;</p>
+    <p class="sub" id="mSub2">Google Cloud: free trial credit · Home PC: free</p>
+   </div>
+  </section>
+
+  <section id="machines" class="card">
+   <div class="head">
+    <h2>The machines <span class="lab" id="procs"></span></h2>
+    <div class="keyline">
+     <span>Each bar is one processor on one test.</span>
+     <span><i class="ks"></i>from the results</span>
+     <span><i class="ks e"></i>estimate: result not copied home yet</span>
+     <span><i class="ks o"></i>ended, or not started</span>
+    </div>
+   </div>
+   <div class="mrow h"><div>name</div><div>where</div><div>processors, each on one test</div><div class="num">tests</div><div class="num">min a test</div><div class="num">an hour</div><div class="num">cost</div><div class="num">copied home</div><div>runs</div></div>
+   <div id="rows"></div>
+  </section>
+
+  <section id="lower">
+   <div class="card" id="charts">
+    <div class="head">
+     <h2>Tests an hour, by machine</h2>
+     <div class="legend">
+      <span><i class="sw" style="background:var(--home)"></i>home PC</span>
+      <span><i class="sw" style="background:var(--google)"></i>Google Cloud, free trial</span>
+      <span><i class="sw" style="background:var(--runpod)"></i>RunPod, rented</span>
+      <span id="legNote">paler: estimate · faint: planned</span>
+      <button id="bTable" aria-pressed="false">table</button>
+     </div>
+    </div>
+    <div class="plot" id="surgeBox"><canvas id="surge" role="img" aria-label="Tests finished per hour through the run, stacked by machine"></canvas></div>
+    <div class="head" id="balHead">
+     <h2>RunPod balance <span class="lab">dots are readings; the line between them follows the hourly prices</span></h2>
+    </div>
+    <div class="plot" id="balBox"><canvas id="bal" role="img" aria-label="RunPod balance in dollars through the run"></canvas></div>
+    <div id="tableBox" hidden></div>
+   </div>
+   <div class="card" id="latest">
+    <div class="head"><h2>Latest results</h2><div class="note" id="latestNote"></div></div>
+    <ul id="ticker"></ul>
+   </div>
+  </section>
+ </main>
+
+ <aside class="card" id="explain">
+  <h2>What is going on here</h2>
+  <section>
+   <h3><i>1</i>The idea</h3>
+   <p>An art and math project: hide a small working language model inside a prime number, then prove that the number is prime. A prime can't be edited. Change one digit and it is no longer the same model, and almost certainly no longer prime.</p>
+   <p>Three earlier primes from this project are public: 10,247, 26,950 and 94,978 digits.</p>
+  </section>
+  <section>
+   <h3><i>2</i>The number</h3>
+   <div class="anat" role="img" aria-label="The number in binary: the packed model, the counter, a block of zeros, and a final 1"><i class="m"></i><i class="cn"></i><i class="z"></i><i class="one"></i></div>
+   <div class="anatk"><span>the packed model, then the counter (white)</span><span>zeros, then a 1</span></div>
+   <p>Written in binary, the number is the packed model (<b data-k="program_bytes">70,041</b> bytes), then a <span data-k="counter_bits">32</span>-bit counter, then a block of zeros that ends in a 1. That is <b data-k="bits">800,525</b> bits, or <b data-k="digits">240,983</b> digits. Only the counter changes from one try to the next.</p>
+   <p>The model is a fine-tuned copy of the “daughter”, a small poetry model trained by OpenAI's agents. The number is the model, so no digit of it is shown here.</p>
+  </section>
+  <section>
+   <h3><i>3</i>One test</h3>
+   <p>One test takes one counter and runs a Fermat test on its number with the program PRST: a single long calculation, 4 to 8 minutes on one processor. It nearly always ends “not prime” and leaves a 16-character remainder. Each bar in the list of machines is one processor on one test.</p>
+  </section>
+  <section>
+   <h3><i>4</i>Why it is luck</h3>
+   <div class="flow"><div><b data-k="counters_sieved">11,207,140</b><small>counters to start with</small></div><em>→</em><div><b data-k="survivors">455,383</b><small>left after the sieve</small></div><em>→</em><div><b>1 in <span data-k="expected_tests">11,275</span></b><small>of those is prime</small></div></div>
+   <p>A sieve threw out every counter whose number has a small factor. Nobody can tell which of the rest is prime without testing it, so <span data-k="expected_tests">11,275</span> tests is only the average. The chance of a find within n tests is 1 − e<sup>−n/<span data-k="expected_tests">11,275</span></sup>, and one search in ten takes more than 2.3 times the average.</p>
+  </section>
+  <section>
+   <h3><i>5</i>Why many machines</h3>
+   <p>Tests don't depend on each other, so every machine takes its own share of the counters. Here that is a home PC, one Google Cloud machine on free trial credit, and RunPod machines rented at $0.03 per processor per hour. RunPod allows <span data-k="runpod_processor_limit">64</span> processors at once, and the search uses all of them until the machines delete themselves at their set times.</p>
+  </section>
+  <section>
+   <h3><i>6</i>After a find</h3>
+   <div class="flow"><div><b>a find</b><small>a probable prime</small></div><em>→</em><div><b>proof</b><small>about <span data-k="proof_hours">2</span> hours</small></div><em>→</em><div><b>second check</b><small>about <span data-k="check_hours">1</span> hour</small></div><em>→</em><div><b>the model</b><small>read back, and run</small></div></div>
+   <p>A test that does not end “not prime” gives a probable prime. Then come a proof on the home PC, an independent check with separate code, and last the model is read back out of the prime and run.</p>
+  </section>
+ </aside>
+</div>
+<div id="tip" hidden></div>
+
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const Q = new URLSearchParams(location.search);
+// ---------- where the data comes from. On this PC the page asks its own server (/data). Opened from anywhere
+// else it is the hosted copy, and reads one fixed public file: a snapshot of the search, written every few minutes.
+// The address is fixed here on purpose: nothing in the page's own address can change it.
+const DATA_URL = 'https://raw.githubusercontent.com/elijahcroft/elijahcroft.github.io/prime-live-data/data.json';
+const HOSTED = location.protocol !== 'file:' && !['127.0.0.1', 'localhost', '[::1]'].includes(location.hostname);
+const FETCH_EVERY = 120, PAUSED_AFTER = 1800;      // hosted: seconds between fetches; a snapshot older than this means updates have paused
+const cssv = getComputedStyle(document.documentElement), V = n => cssv.getPropertyValue(n).trim();
+const C = {surface: V('--surface'), grid: V('--grid'), axis: V('--axis'), ink: V('--ink'), ink2: V('--ink2'), ink3: V('--ink3'),
+           gold: V('--gold'), home: V('--home'), google: V('--google'), runpod: V('--runpod')};
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const F = (px, w) => `${w || 400} ${px}px "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif`;
+const fmt = n => Math.round(n).toLocaleString('en-US');
+const pct = p => (p * 100 < 9.95 ? (p * 100).toFixed(1) : String(Math.round(p * 100))) + '%';
+const usd = v => '$' + v.toFixed(2);
+const pad = n => String(n).padStart(2, '0');
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const set = (e, s) => { if (e._t !== s) { e._t = s; e.textContent = s; } };
+const median = a => { if (!a.length) return 0; const b = a.slice().sort((x, y) => x - y), k = b.length >> 1; return b.length % 2 ? b[k] : (b[k - 1] + b[k]) / 2; };
+const upper = (a, v) => { let lo = 0, hi = a.length; while (lo < hi) { const mid = (lo + hi) >> 1; if (a[mid] <= v) lo = mid + 1; else hi = mid; } return lo; };   // how many are <= v
+
+// ---------- the clock. Every time on the page is the search PC's local time, taken from the data.
+// The hosted copy shows the search as it stood when its snapshot was written, so its "now" is that moment.
+let skew = 0, tzMin = -new Date().getTimezoneOffset(), snap = null;
+const serverNow = () => snap ? snap.at : Date.now() / 1000 + skew;
+const loc = t => new Date((t + tzMin * 60) * 1000);
+const hm = t => { const d = loc(t); return pad(d.getUTCHours()) + ':' + pad(d.getUTCMinutes()); };
+const hms = t => hm(t) + ':' + pad(loc(t).getUTCSeconds());
+const dayOf = t => Math.floor((t + tzMin * 60) / 86400);
+const dm = t => { const d = loc(t); return d.getUTCDate() + ' ' + MON[d.getUTCMonth()]; };
+const when = (t, ref) => dayOf(t) === dayOf(ref) ? hm(t) : dm(t) + ' ' + hm(t);
+const ago = s => s < 90 ? 'just now' : span(s) + ' ago';
+const span = s => s < 90 ? Math.round(s) + ' s' : s < 5400 ? Math.round(s / 60) + ' min' : s < 172800 ? Math.floor(s / 3600) + ' h ' + pad(Math.floor(s % 3600 / 60)) + ' min' : (s / 86400).toFixed(1) + ' days';
+
+// ---------- what the server sent
+let cfg = null, cfgV = -1, E = 1, copyEvery = 300;
+const M = new Map(); let names = [], stackM = [];
+let all = [], allFin = [];                 // every finished test, oldest first
+let repeats = 0, found = null, balance = [], balLine = [], loaded = false, lost = false;
+let arrivals = [];                         // results that reached this PC while the page was open, for the list
+let mode = 'live', rp = null, view = {T: 0, now: 0, live: true, speed: 1};
+const dirty = {charts: true, text: true, table: true}, last = {charts: 0, text: 0, tick: 0, draw: 0};
+const simulate = !HOSTED && Q.get('simulate') === 'find';     // the made-up find is for this PC only
+
+function applyConfig(c) {
+  cfg = c; E = c.search.expected_tests;
+  const old = new Map(M); M.clear(); names = c.machines.map(m => m.name);
+  const box = $('rows'); box.textContent = '';
+  for (const mc of c.machines) {
+    const m = old.get(mc.name) || {tests: [], lanes: [], fin: [], gen: -1, newest: null, first: null, typ: 300, copied: null, watch: null, waiting: true};
+    m.cfg = mc; while (m.lanes.length < mc.slots) m.lanes.push({tests: [], typ: 300, flash: -1e9});
+    const row = el('div', 'mrow'), name = el('div', 'mname'), sw = el('i', 'sw'), cells = el('div', 'mcells'), cv = document.createElement('canvas');
+    sw.style.background = C[mc.group]; name.append(sw, document.createTextNode(mc.name)); cells.append(cv);
+    cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', `${mc.slots} processors of ${mc.name}, each on one test`);
+    const e = {row, tests: el('div', 'num'), mins: el('div', 'num'), rate: el('div', 'num'), copied: el('div', 'num dim'), status: el('div', 'mstatus')};
+    row.append(name, el('div', 'mwhere', mc.label + (mc.where ? ' · ' + mc.where : '')), cells, e.tests, e.mins, e.rate, el('div', 'num dim', mc.cost), e.copied, e.status);
+    box.append(row); m.el = e; m.cv = canvasOf(cv, cells);
+    M.set(mc.name, m);
+  }
+  // the chart stacks the machines that stay longest at the bottom, so the ones that leave peel off the top
+  const rank = g => g === 'home' ? 0 : g === 'google' ? 1 : 2;
+  stackM = [...M.values()].sort((a, b) => rank(a.cfg.group) - rank(b.cfg.group) || (b.cfg.end === null ? Infinity : b.cfg.end) - (a.cfg.end === null ? Infinity : a.cfg.end));
+  const s = c.search;
+  for (const n of document.querySelectorAll('[data-k]')) if (typeof s[n.dataset.k] === 'number') n.textContent = fmt(s[n.dataset.k]);
+  if (s.counter_bits && s.zero_bits && s.digits) {
+    const f = $('formula'); f.textContent = '';
+    const sup = t => { const e = el('sup', null, String(t)); return e; };
+    f.append('N = (D·2', sup(s.counter_bits), ' + c)·2', sup(s.zero_bits), ' + 1, a number of ' + fmt(s.digits) + ' digits. D is the model. The search tries counters c until one makes N prime.');
+  }
+  $('fProof').textContent = 'on the home PC, about ' + s.proof_hours + ' hours';
+  $('fCheck').textContent = 'separate code, about ' + s.check_hours + ' hour';
+}
+
+function unpack(d) {                                             // the public file keeps each machine's tests as short columns
+  for (const s of Object.values(d.machines)) {
+    const rows = [], other = new Map(s.s || []); let fin = 0;
+    for (let i = 0; i < s.c.length; i++) {
+      fin += s.f[i]; const sec = s.d[i] / 10;
+      rows.push([s.c[i], '', sec, fin, Math.max(0, Math.min(255, s.l[i] | 0)), other.has(i) ? other.get(i) / 10 : sec]);
+    }
+    s.rows = rows; s.from = 0; s.gen = d.written; s.waiting = false;
+  }
+  d.cfg_v = JSON.stringify(d.cfg);
+  return d;
+}
+function ingest(d) {
+  if (HOSTED) snap = {at: d.now, written: d.written, zone: typeof d.zone === 'string' ? d.zone : ''};
+  else skew = d.now - Date.now() / 1000;
+  if (typeof d.utc_offset_min === 'number') tzMin = d.utc_offset_min;
+  const p = $('problem'); p.hidden = !d.problem; if (d.problem) p.textContent = d.problem;
+  if (!d.cfg) return;
+  copyEvery = d.copy_every || 300;
+  const first = !loaded; let fresh = 0, cfgChanged = false;
+  if (d.cfg_v !== cfgV) { applyConfig(d.cfg); cfgV = d.cfg_v; cfgChanged = true; }
+  const t0 = performance.now();
+  for (const name of names) {
+    const s = d.machines[name], m = M.get(name); if (!s) continue;
+    if (s.gen !== m.gen || s.from !== m.tests.length) {            // out of step with the server: take this machine again from the top
+      m.tests = []; for (const L of m.lanes) L.tests = [];
+      if (s.from !== 0) { m.gen = -1; fresh++; continue; }
+      m.gen = s.gen; fresh++;
+    }
+    const news = !first && !cfgChanged && s.from > 0 && s.rows.length <= 3 * m.cfg.slots;
+    if (!first && s.rows.length && !news) $('ticker')._replay = true;       // a whole file at once: show the list afresh
+    for (const r of s.rows) {
+      while (m.lanes.length <= r[4]) m.lanes.push({tests: [], typ: 300, flash: -1e9});
+      const L = m.lanes[r[4]], t = {s: r[3] - r[5], e: r[3], c: r[0], res: r[1], d: r[5], m, lane: r[4]};
+      L.tests.push(t); m.tests.push(t); fresh++;
+      if (news) { arrivals.push(t); m.bumped = t0; if (m.cfg.live_file) L.flash = t0; }
+    }
+    m.copied = s.copied; m.watch = s.watch; m.waiting = s.waiting;
+  }
+  arrivals.sort((a, b) => a.e - b.e); if (arrivals.length > 80) arrivals.splice(0, arrivals.length - 60);
+  const balChanged = JSON.stringify(d.balance) !== JSON.stringify(balance);
+  balance = d.balance || []; found = d.found || null; repeats = d.repeats || 0;
+  if (fresh || first || cfgChanged || balChanged) derive();
+  loaded = true; dirty.text = true;
+}
+
+let X0 = 0, X1 = 1, NB = 0, yMax = 100, yStep = 20, tFirst = 0, labelT = 0, balMax = 30;
+const BW = 300;                              // the chart counts tests in five-minute steps
+function derive() {
+  const now = serverNow();
+  all = [];
+  for (const m of M.values()) {
+    m.fin = m.tests.map(t => t.e).sort((a, b) => a - b);
+    m.newest = m.fin.length ? m.fin[m.fin.length - 1] : null;
+    m.first = m.tests.reduce((a, t) => Math.min(a, t.s), Infinity);
+    m.typ = median(m.tests.slice(-3 * m.cfg.slots).map(t => t.d)) || 300;
+    for (const L of m.lanes) L.typ = median(L.tests.slice(-5).map(t => t.d)) || m.typ;
+    for (const t of m.tests) all.push(t);
+  }
+  all.sort((a, b) => a.e - b.e); allFin = all.map(t => t.e);
+  // time axis: from the hour the first machine started to an hour after the last rented one ends (or after now)
+  const starts = cfg.machines.map(c => c.start), ends = cfg.machines.filter(c => c.group === 'runpod' && c.end !== null).map(c => c.end);
+  tFirst = Math.min(...starts); labelT = Math.max(...starts) + 3 * 3600;
+  const hour = t => Math.floor((t + tzMin * 60) / 3600) * 3600 - tzMin * 60;
+  X0 = hour(tFirst); X1 = hour(Math.max(ends.length ? Math.max(...ends) : 0, now) + 1800) + 3600; NB = Math.ceil((X1 - X0) / BW);
+  const add = (arr, a, b, perSecond) => {                       // spread work done between a and b over the steps it touches
+    if (!(b > a)) return;
+    for (let i = Math.max(0, Math.floor((a - X0) / BW)), n = Math.min(NB - 1, Math.floor((b - X0) / BW)); i <= n; i++) {
+      const lo = Math.max(a, X0 + i * BW), hi = Math.min(b, X0 + (i + 1) * BW);
+      if (hi > lo) arr[i] += (hi - lo) * perSecond * 3600 / BW;
+    }
+  };
+  let top = 0; const sum = new Float32Array(NB);
+  for (const m of M.values()) {
+    const c = m.cfg, rec = new Float32Array(NB), est = new Float32Array(NB), plan = new Float32Array(NB);
+    for (const t of m.tests) add(rec, t.s, t.e, 1 / (t.e - t.s));
+    const alive = now >= c.start && (c.end === null || now < c.end);
+    let solid = Infinity;
+    if (alive) {
+      for (const L of m.lanes) {                                 // tests still running, or finished but not copied home yet
+        const a = L.tests; if (!a.length) continue;
+        const e0 = a[a.length - 1].e;
+        if (now - e0 > staleAfter(m, L)) continue;
+        add(est, e0, now, 1 / L.typ); solid = Math.min(solid, e0);
+      }
+      add(plan, now, c.end === null ? X1 : Math.min(c.end, X1), rateAt(m, now) / 3600);
+    }
+    m.solid = solid === Infinity ? (alive ? now : Math.min(now, c.end === null ? now : c.end)) : solid;
+    m.rec = rec; m.est = est; m.plan = plan;
+    for (let i = 0; i < NB; i++) sum[i] += rec[i] + est[i] + plan[i];
+  }
+  for (let i = 0; i < NB; i++) top = Math.max(top, sum[i]);
+  yStep = [10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 2500, 5000, 10000].find(s => top * 1.06 / s <= 6) || 20000;
+  yMax = Math.max(yStep, Math.ceil(top * 1.06 / yStep) * yStep);
+  // the balance, sampled every two minutes (and just before and after each top-up, so the jump stays sharp)
+  balLine = [];
+  if (balance.length) {
+    const ts = []; for (let t = tFirst; t <= X1; t += 120) ts.push(t);
+    for (const [t] of cfg.topups) ts.push(t - 1, t + 1);
+    for (const [t] of balance) ts.push(t);
+    ts.sort((a, b) => a - b);
+    for (const t of ts) { const b = balanceAt(t); balLine.push([t, b.usd]); }
+    balMax = Math.max(10, Math.ceil(Math.max(...balLine.map(p => p[1])) * 1.04 / 10) * 10);
+  }
+  dirty.charts = dirty.table = true;
+}
+
+// ---------- one processor at one moment
+const OFF = {k: 'off'}, DONE = {k: 'done'}, IDLE = {k: 'idle'}, STALE = {k: 'stale'};
+// how long a processor may go without a new result before the page stops guessing what it is doing
+const staleAfter = (m, L) => m.cfg.live_file ? 2.2 * L.typ + 120 : L.typ + 2 * copyEvery + 90;
+function laneState(m, L, T) {
+  const c = m.cfg;
+  if (T < c.start) return OFF;
+  const a = L.tests; let lo = 0, hi = a.length;
+  while (lo < hi) { const mid = (lo + hi) >> 1; if (a[mid].e <= T) lo = mid + 1; else hi = mid; }
+  if (lo < a.length) { const t = a[lo]; return t.s <= T ? {k: 'run', f: (T - t.s) / (t.e - t.s), prev: lo ? a[lo - 1].e : -1e12} : IDLE; }
+  if (c.end !== null && T >= c.end) return DONE;                 // the machine is gone
+  if (!a.length) return IDLE;                                    // rented, still setting up
+  const e0 = a[a.length - 1].e, dt = T - e0;
+  if (dt > staleAfter(m, L)) return STALE;
+  // past the newest result. This PC's own file is read as it is written, so the test began when the last one ended;
+  // a rented machine's file is up to five minutes old, so its processors are drawn as an estimate.
+  if (c.live_file) return {k: 'run', f: Math.min(.985, dt / L.typ), prev: e0};
+  const q = dt / L.typ; return {k: 'est', f: q - Math.floor(q), prev: e0};
+}
+function rateAt(m, T) {                                          // tests an hour, over the hour before T (or since it began)
+  const c = m.cfg;
+  if (T < c.start || (c.end !== null && T >= c.end) || !m.fin.length) return 0;
+  if (T - m.newest > (c.live_file ? 2.2 * m.typ + 120 : m.typ + 2 * copyEvery + 90)) return 0;
+  const ref = Math.min(T, m.newest), w = Math.min(3600, ref - m.first);
+  return w < 240 ? 0 : (upper(m.fin, ref) - upper(m.fin, ref - w)) * 3600 / w;
+}
+
+// ---------- money
+function spend(a, b) {                                           // list price of the rented machines between two times
+  let s = 0;
+  for (const c of cfg.machines) {
+    if (c.group !== 'runpod' || !c.usd_per_hour) continue;
+    const lo = Math.max(a, c.start), hi = Math.min(b, c.end === null ? b : c.end);
+    if (hi > lo) s += c.usd_per_hour * (hi - lo) / 3600;
+  }
+  return s;
+}
+const topped = (a, b) => cfg.topups.reduce((s, [t, v]) => s + (t > a && t <= b ? v : 0), 0);
+function balanceAt(T) {
+  const R = balance, n = R.length; if (!n) return null;
+  if (T <= R[0][0]) return {usd: Math.max(0, R[0][1] + spend(T, R[0][0]) - topped(T, R[0][0])), est: R[0][0] - T > 45};
+  if (T >= R[n - 1][0]) return {usd: Math.max(0, R[n - 1][1] - spend(R[n - 1][0], T) + topped(R[n - 1][0], T)), est: T - R[n - 1][0] > 45};
+  let i = 0; while (R[i + 1][0] <= T) i++;
+  const [ta, va] = R[i], [tb, vb] = R[i + 1], whole = spend(ta, tb), f = whole > 0 ? spend(ta, T) / whole : (T - ta) / (tb - ta);
+  return {usd: va + (vb - va) * f, est: Math.min(T - ta, tb - T) > 45};
+}
+
+// ---------- odds from here
+function oddsAhead(T) {
+  const act = [...M.values()].filter(m => T >= m.cfg.start && (m.cfg.end === null || T < m.cfg.end));
+  const rate = new Map(act.map(m => [m, rateAt(m, T)]));
+  let ends = [...new Set(act.filter(m => m.cfg.group === 'runpod' && m.cfg.end !== null).map(m => m.cfg.end))].sort((a, b) => a - b);
+  const lastEnd = ends.length ? ends[ends.length - 1] : null;
+  if (ends.length > 3) ends = [ends[0], ends[ends.length - 2], lastEnd];
+  const rows = ends.map(H => {
+    let n = 0;
+    for (const m of act) n += rate.get(m) * Math.max(0, Math.min(H, m.cfg.end === null ? H : m.cfg.end) - Math.min(T, m.newest === null ? T : m.newest)) / 3600;
+    return {label: 'by ' + when(H, T), p: 1 - Math.exp(-n / E)};
+  });
+  const stay = act.filter(m => m.cfg.end === null || lastEnd === null || m.cfg.end > lastEnd + 3600);
+  const r = stay.reduce((s, m) => s + rate.get(m), 0);
+  if (stay.length) {
+    const who = [...new Set(stay.map(m => m.cfg.group === 'home' ? 'PC' : m.cfg.group === 'google' ? 'Google' : 'RunPod'))].join(' + ');
+    rows.push({label: (lastEnd === null ? 'each day, ' : 'each day after, ') + who, p: 1 - Math.exp(-r * 24 / E), per: r});
+  }
+  return rows;
+}
+
+// ---------- canvases
+if (!CanvasRenderingContext2D.prototype.roundRect)                // browsers from before 2022: square corners instead
+  CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h) { this.rect(x, y, w, h); };
+const canvases = [];
+const RO = new ResizeObserver(() => { for (const c of canvases) fit(c); dirty.charts = true; last.draw = 0; });
+function canvasOf(cv, box) { const c = {el: cv, box, g: cv.getContext('2d'), w: 0, h: 0}; canvases.push(c); RO.observe(box); fit(c); return c; }
+function fit(c) {
+  const w = c.box.clientWidth, h = c.box.clientHeight, k = Math.min(2, devicePixelRatio || 1);
+  if (!w || !h) { c.w = c.h = 0; return; }
+  if (c.el.width !== Math.round(w * k) || c.el.height !== Math.round(h * k)) { c.el.width = Math.round(w * k); c.el.height = Math.round(h * k); }
+  c.w = w; c.h = h; c.g.setTransform(k, 0, 0, k, 0, 0);
+}
+const CV = {surge: canvasOf($('surge'), $('surgeBox')), bal: canvasOf($('bal'), $('balBox')), curve: canvasOf($('curve'), $('curveBox'))};
+
+function drawCells(ts) {
+  const {T, live, speed} = view, fast = !live && speed > 150;
+  for (const m of M.values()) {
+    const cv = m.cv; if (!cv.w || !cv.el.isConnected) continue;
+    const g = cv.g, n = m.cfg.slots, gap = cv.w < 124 ? 2 : cv.w < 172 ? 3 : 4, cw = Math.max(3, Math.min(34, (cv.w - 15 * gap) / 16)), ch = cv.h, hue = C[m.cfg.group];
+    const finder = found && found.machine === m.cfg.name && T >= found.at ? found.lane : -1;
+    g.clearRect(0, 0, cv.w, ch);
+    for (let i = 0; i < n; i++) {
+      const x = i * (cw + gap), L = m.lanes[i], st = laneState(m, L, T);
+      g.beginPath(); g.roundRect(x, 0, cw, ch, Math.min(4, cw / 2));
+      if (i === finder) {
+        const p = calm ? 1 : .8 + .2 * Math.sin(ts / 420);
+        g.fillStyle = C.gold; g.globalAlpha = p; g.shadowColor = C.gold; g.shadowBlur = 14; g.fill(); g.shadowBlur = 0; g.globalAlpha = 1; continue;
+      }
+      if (st.k === 'off' || st.k === 'done' || st.k === 'stale') { g.fillStyle = st.k === 'off' ? 'rgba(255,255,255,.035)' : 'rgba(255,255,255,.075)'; g.fill(); continue; }
+      g.globalAlpha = fast && st.k !== 'idle' ? .34 : .17; g.fillStyle = hue; g.fill(); g.globalAlpha = 1;
+      if (st.k === 'idle') continue;
+      g.save(); g.clip();
+      const fw = fast && calm ? cw : Math.max(2, cw * st.f), beat = calm || !live || HOSTED ? .5 : .5 + .5 * Math.sin(ts / 700 + i * .9);
+      g.fillStyle = hue;
+      if (st.k === 'est') { g.globalAlpha = .42; g.fillRect(x, 0, fw, ch); g.globalAlpha = .65 + .35 * beat; g.fillRect(x + fw - 2, 0, 2, ch); }
+      else { g.globalAlpha = fast ? .8 : 1; g.fillRect(x, 0, fw, ch); g.fillStyle = '#fff'; g.globalAlpha = .12 + .22 * beat; g.fillRect(x + fw - 2, 0, 2, ch); }
+      // a test just ended on this processor ("not prime"): a short flash, then the next one starts
+      const age = live ? ts - L.flash : speed <= 120 ? (T - st.prev) / speed * 1000 : 1e9;
+      if (age >= 0 && age < 700 && !calm) { g.globalAlpha = .7 * (1 - age / 700); g.fillStyle = '#fff'; g.fillRect(x, 0, cw, ch); }
+      g.restore(); g.globalAlpha = 1;
+    }
+  }
+}
+
+// ---------- the numbers and words
+function texts() {
+  const {T, now, live} = view;
+  set($('clock'), hms(T));
+  const still = HOSTED && live;                                  // the hosted copy at rest: a snapshot, not the present
+  const age = snap ? Math.max(0, Date.now() / 1000 - snap.written) : 0, paused = HOSTED && age > PAUSED_AFTER;
+  set($('elapsed'), still ? 'as of' : T > tFirst ? 'running ' + span(T - tFirst) : 'about to start');
+  const pill = $('pill');
+  const state = found && T >= found.at ? 'FOUND' : !HOSTED && lost ? 'NO ANSWER FROM THE SERVER' : !live ? 'REPLAY ' + fmt(view.speed) + '×'
+    : !HOSTED ? 'LIVE' : paused ? 'UPDATES PAUSED' : 'UPDATED ' + ago(age).toUpperCase();
+  set(pill, state); pill.className = HOSTED ? (paused ? 'lost' : 'replay') : lost ? 'lost' : live ? '' : 'replay';
+  if (HOSTED && snap) {
+    const off = tzMin / 60, zone = (snap.zone ? snap.zone + ' time' : 'the search PC\'s time') + ' (UTC' + (off < 0 ? '−' : '+') + Math.abs(off) + ')';
+    const note = $('snapNote'), real = Date.now() / 1000;
+    set(note, paused ? `Updates have paused since ${when(snap.written, real)} (${ago(age)}). This is the search as it stood then. Times are ${zone}.`
+                     : `Updated ${when(snap.written, real)}, ${ago(age)}. A new snapshot comes every few minutes. Times are ${zone}.`);
+    const cls = paused ? 'stale' : ''; if (note.className !== cls) note.className = cls;
+  }
+  let n = 0, rate = 0, procs = 0, rprocs = 0, dollars = 0, waiting = [];
+  for (const m of M.values()) {
+    const c = m.cfg, e = m.el, k = live ? m.tests.length : upper(m.fin, T);
+    const on = T >= c.start && (c.end === null || T < c.end), r = on ? rateAt(m, T) : 0;
+    n += k; rate += r;
+    if (on) { procs += c.slots; if (c.group === 'runpod') { rprocs += c.slots; dollars += c.usd_per_hour; } }
+    if (m.waiting) waiting.push(c.name);
+    set(e.tests, T < c.start ? '' : fmt(k));
+    const recent = k ? median(m.tests.slice(Math.max(0, k - Math.min(12, c.slots)), k).map(t => t.d)) : 0;   // tests are in order of finishing
+    set(e.mins, recent ? (recent / 60).toFixed(recent < 6000 ? 1 : 0) : '');
+    set(e.rate, r ? fmt(r) : '');
+    set(e.copied, !on || !live ? '' : c.live_file ? 'as it happens' : m.copied ? hm(m.copied) : '');
+    const stale = on && m.newest !== null && T - m.newest > m.typ + 2 * copyEvery + 90;
+    let s;
+    if (T < c.start) s = 'joins ' + when(c.start, T);
+    else if (!on) s = 'ended ' + (c.about ? 'about ' : '') + when(c.end, T) + (c.ended_note ? ' · ' + c.ended_note : '');
+    else if (stale) s = 'no results since ' + when(m.newest, T);
+    else if (c.end === null) s = 'until a prime is found';
+    else s = 'until ' + when(c.end, T) + (c.end - T < 86400 && !still ? ' · ' + span(c.end - T) + ' left' : '');
+    if (found && found.machine === c.name && T >= found.at) s = 'found it';
+    set(e.status, s);
+    const cls = 'mrow' + (T < c.start ? ' off' : !on ? ' ended' : '') + (found && found.machine === c.name && T >= found.at ? ' finder' : '');
+    if (e.row.className !== cls) e.row.className = cls;
+    if (live && m.bumped && m.bumped !== e.bumped) { e.bumped = m.bumped; e.tests.classList.remove('bump'); void e.tests.offsetWidth; e.tests.classList.add('bump'); }
+  }
+  const lim = cfg.search.runpod_processor_limit;
+  set($('procs'), procs ? `${procs} processors at work · RunPod ${rprocs} of the ${lim} it allows at once` : '');
+  // headline figures
+  const tests = $('nTests'), was = tests._t; set(tests, fmt(n));
+  if (live && was && was !== tests._t && was !== '–') { tests.classList.remove('bump'); void tests.offsetWidth; tests.classList.add('bump'); }
+  const isFound = found && T >= found.at;
+  set($('nSub'), (isFound ? '' : HOSTED ? 'no prime by ' + hm(T) + ' · ' : 'no prime yet · ') + (rate ? 'about ' + fmt(Math.round(rate / 10) * 10) + ' an hour' : 'starting up') + (live && waiting.length ? ' · still reading ' + waiting.join(', ') : ''));
+  const p = 1 - Math.exp(-(n - (live ? repeats : 0)) / E);
+  set($('nChance'), pct(p));
+  set($('chanceSub'), `${Math.round(p * 100)} searches in 100 would be over by ${fmt(n)} tests. The average is ${fmt(E)}.`);
+  const rows = oddsAhead(T), ul = $('odds');
+  set($('oddsLab'), still ? 'Odds from ' + hm(T) + ' on, if no prime has turned up' : live ? 'Odds from here, if no prime has turned up yet' : 'Odds from ' + hm(T) + ', as the machines stood then');
+  while (ul.children.length > rows.length) ul.lastChild.remove();
+  while (ul.children.length < rows.length) { const li = el('li'); li.append(el('span'), el('div', 'bar'), el('b')); li.children[1].append(el('i')); ul.append(li); }
+  rows.forEach((r, i) => { const li = ul.children[i]; set(li.children[0], r.label); li.title = r.label; li.children[1].firstChild.style.setProperty('--p', r.p.toFixed(3)); set(li.children[2], pct(r.p)); });
+  // money
+  set($('mRate'), usd(dollars));
+  const b = balance.length ? balanceAt(T) : null, ends = cfg.machines.filter(c => c.group === 'runpod' && c.end !== null).map(c => c.end), lastEnd = ends.length ? Math.max(...ends) : null;
+  set($('mBal'), b ? usd(b.usd) : '–');
+  set($('mBalK'), b ? (b.est ? 'RunPod balance, estimate' : 'RunPod balance, just read') : 'RunPod balance: no reading');
+  const read = balance.filter(r => r[0] <= T + 45).pop();
+  let sub = read ? `read ${usd(read[1])} at ${when(read[0], T)}` : '';
+  if (b && lastEnd !== null && T < lastEnd) sub += (sub ? ' · ' : '') + `about ${usd(balanceAt(lastEnd).usd)} left at ${when(lastEnd, T)}`;
+  set($('mSub'), sub || 'no balance reading yet');
+  // the find
+  const fb = $('found'); document.body.classList.toggle('found', !!isFound); fb.hidden = !isFound; $('tiles').hidden = !!isFound;
+  if (isFound) {
+    const fm = M.get(found.machine);
+    set($('fC'), found.c === null ? 'counter not read yet' : 'c = ' + fmt(found.c));
+    set($('fWho'), `makes N a probable prime. Found ${fm ? 'by ' + found.machine + ' (' + fm.cfg.label + (fm.cfg.where ? ', ' + fm.cfg.where : '') + ')' : ''} at ${when(found.at, T)}.`);
+    set($('fLuck'), `${fmt(n)} tests so far; the average search takes ${fmt(E)}. ${Math.round(p * 100)} searches in 100 are over by this many.`);
+    $('simTag').hidden = !found.simulated;
+  }
+  document.title = isFound ? (found.simulated ? '(simulation) ' : '') + 'FOUND: c = ' + (found.c === null ? '?' : fmt(found.c)) : fmt(n) + ' tests · prime search' + (still ? ', as of ' + hm(T) : live ? ', live' : ', replay');
+  set($('latestNote'), still ? 'up to ' + hm(T) : live ? 'as they reach this PC' : 'at ' + hm(T));
+  dirty.text = false;
+}
+
+// ---------- latest results
+function tickerRow(t, fresh) {
+  const li = el('li', fresh ? 'new' : ''), who = el('span', 'who'), sw = el('i', 'sw'), c = el('span', 'c'), d = el('span', 'd', (t.d / 60).toFixed(1) + ' m');
+  sw.style.background = C[t.m.cfg.group]; who.append(sw, document.createTextNode(t.m.cfg.name));
+  c.append(el('i', null, 'c = '), document.createTextNode(fmt(t.c)));
+  if (HOSTED) {                                                   // the public file has no remainders: one line a result
+    const prime = !!found && found.machine === t.m.cfg.name && found.c === t.c;
+    li.append(el('time', null, hm(t.e)), who, c, el('span', 'np', prime ? 'PRIME' : 'not prime'), d);
+  } else {
+    const r = el('span', 'r');
+    r.append(el('b', null, t.res ? 'not prime' : 'PRIME'), document.createTextNode(t.res ? 'remainder ' + t.res : ''));
+    li.append(el('time', null, hms(t.e)), who, c, d, r);
+  }
+  li._t = t; return li;
+}
+function ticker(ts) {
+  const ul = $('ticker'), room = Math.max(1, Math.floor(ul.clientHeight / (HOSTED ? 33 : 47)));
+  if (!view.live || HOSTED) {                                     // replay, or the hosted copy: the newest results at that moment
+    if (ts - last.tick < 240) return; last.tick = ts; arrivals.length = 0;
+    const k = view.live ? all.length : upper(allFin, view.T), want = all.slice(Math.max(0, k - room), k).reverse();
+    if (want.length === ul.children.length && want.every((t, i) => ul.children[i]._t === t)) return;
+    ul.replaceChildren(...want.map(t => tickerRow(t, false)));
+    return;
+  }
+  if (!ul.children.length || ul._replay) { ul.replaceChildren(...all.slice(-room).reverse().map(t => tickerRow(t, false))); ul._replay = false; last.tick = ts; }
+  // live: results arrive in batches, every five minutes from each rented machine. Let them in one at a time.
+  if (arrivals.length && ts - last.tick > Math.max(600, Math.min(3500, 200000 / arrivals.length))) {
+    last.tick = ts; ul.prepend(tickerRow(arrivals.shift(), !calm));
+  }
+  while (ul.children.length > room) ul.lastChild.remove();
+}
+
+// ---------- the charts
+const plot = {};
+let hover = null;                                                 // {chart, t} or {chart:'curve', n}
+function axes(g, W, H, P, ticks, label) {
+  const y = v => P.t + P.h - v / P.max * P.h;
+  g.font = F(12); g.textBaseline = 'middle'; g.textAlign = 'right'; g.lineWidth = 1;
+  for (let v = 0; v <= P.max + 1e-9; v += ticks) {
+    const yy = Math.round(y(v)) + .5;
+    g.strokeStyle = v ? C.grid : C.axis; g.beginPath(); g.moveTo(P.l, yy); g.lineTo(W - P.r, yy); g.stroke();
+    g.fillStyle = C.ink2; g.fillText(label(v), P.l - 8, yy);
+  }
+  return y;
+}
+function timeAxis(g, P, x, H) {
+  const hours = (X1 - X0) / 3600, step = [1, 2, 3, 4, 6, 12, 24, 48].find(s => P.w / (hours / s) >= 62) || 96;
+  g.font = F(12); g.textBaseline = 'alphabetic'; g.textAlign = 'center'; g.fillStyle = C.ink2;
+  const h0 = Math.round((X0 + tzMin * 60) / 3600);
+  for (let h = Math.ceil(h0 / step) * step; h * 3600 - tzMin * 60 <= X1; h += step) {
+    const t = h * 3600 - tzMin * 60, xx = x(t);
+    g.fillText(h % 24 === 0 && hours > 24 ? dm(t) : hm(t), Math.max(P.l + 16, Math.min(P.l + P.w - 14, xx)), H - 5);
+    g.strokeStyle = C.axis; g.beginPath(); g.moveTo(Math.round(xx) + .5, P.t + P.h); g.lineTo(Math.round(xx) + .5, P.t + P.h + 4); g.stroke();
+  }
+}
+function drawSurge() {
+  const cv = CV.surge, g = cv.g, W = cv.w, H = cv.h; if (!W || !NB) return;
+  const {T, now, live} = view, P = {l: 46, r: 14, t: 36, b: 22, max: yMax}; P.w = W - P.l - P.r; P.h = H - P.t - P.b; plot.surge = P;
+  const x = t => P.l + (t - X0) / (X1 - X0) * P.w;
+  g.clearRect(0, 0, W, H);
+  const y = axes(g, W, H, P, yStep, fmt); timeAxis(g, P, x, H);
+  const xs = new Float32Array(NB); for (let i = 0; i < NB; i++) xs[i] = x(X0 + (i + .5) * BW);
+  let low = new Float32Array(NB);
+  for (const m of stackM) {
+    const top = new Float32Array(NB); let any = false;
+    for (let i = 0; i < NB; i++) { const v = m.rec[i] + m.est[i] + m.plan[i]; top[i] = low[i] + v; if (v > 0) any = true; }
+    m._low = low; m._top = top; low = top;
+    if (!any) continue;
+    const path = new Path2D(); path.moveTo(xs[0], y(top[0]));
+    for (let i = 1; i < NB; i++) path.lineTo(xs[i], y(top[i]));
+    for (let i = NB - 1; i >= 0; i--) path.lineTo(xs[i], y(m._low[i]));
+    path.closePath();
+    // full colour where every test is in the results; paler where tests are still running or not copied home;
+    // faint for what is planned. In a replay, everything to the right of the moving line is still to come.
+    const solid = Math.min(m.solid, now), segs = live
+      ? [[X0, solid, 1], [solid, now, .5], [now, X1, .17]]
+      : [[X0, Math.min(T, solid), 1], [solid, T, .5], [Math.max(T, X0), now, .2], [Math.max(now, T), X1, .1]];
+    for (const [a, b, alpha] of segs) {
+      if (!(b > a)) continue;
+      g.save(); g.beginPath(); g.rect(x(a), P.t - 2, x(b) - x(a), P.h + 3); g.clip();
+      g.globalAlpha = alpha; g.fillStyle = C[m.cfg.group]; g.fill(path); g.restore();
+    }
+  }
+  g.strokeStyle = C.surface; g.lineWidth = 2; g.lineJoin = 'round';          // a gap in the surface colour keeps the layers apart
+  for (const m of stackM) {
+    g.beginPath(); let pen = false;
+    for (let i = 0; i < NB; i++) {
+      const thick = m._top[i] - m._low[i] > .01 || (i + 1 < NB && m._top[i + 1] - m._low[i + 1] > .01) || (i && m._top[i - 1] - m._low[i - 1] > .01);
+      if (!thick) { pen = false; continue; }
+      if (pen) g.lineTo(xs[i], y(m._low[i])); else { g.moveTo(xs[i], y(m._low[i])); pen = true; }
+    }
+    g.stroke();
+  }
+  // names inside the layers that are thick enough to hold one
+  const until = Math.min(T, now);
+  if (labelT + 900 < until && labelT > X0) {
+    const i = Math.floor((labelT - X0) / BW); g.font = F(11.5, 600); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff';
+    for (const m of stackM) { const a = y(m._low[i]), b = y(m._top[i]); if (a - b >= 13.5) g.fillText(m.cfg.name, x(labelT), (a + b) / 2 + .5); }
+  }
+  // the planned part gets a dashed outline
+  if (now < X1) {
+    g.save(); g.beginPath(); g.rect(x(now), 0, W, H); g.clip();
+    g.strokeStyle = C.ink3; g.lineWidth = 1.5; g.setLineDash([6, 4]); g.beginPath();
+    for (let i = 0; i < NB; i++) i ? g.lineTo(xs[i], y(low[i]) - 1) : g.moveTo(xs[i], y(low[i]) - 1);
+    g.stroke(); g.restore();
+  }
+  // what happened when, along the top
+  const marks = [];
+  const joins = cfg.machines.map(c => c.start);
+  marks.push({t: Math.min(...joins), label: `machines join, ${hm(Math.min(...joins))} to ${hm(Math.max(...joins))}`});
+  for (const [t, label] of cfg.events) marks.push({t, label});
+  const leave = new Map();
+  for (const c of cfg.machines) if (c.end !== null && c.end > Math.max(...joins) && c.end <= X1) leave.set(c.end, (leave.get(c.end) || 0) + 1);
+  for (const [t, k] of [...leave].sort((a, b) => a[0] - b[0])) marks.push({t, label: `${k} leave ${hm(t)}`});
+  g.font = F(11.5); g.textBaseline = 'alphabetic'; const rowEnd = [-1e9, -1e9];
+  for (const mk of marks.sort((a, b) => a.t - b.t)) {
+    const xx = x(mk.t), w = g.measureText(mk.label).width; let lx = xx + 4, right = false;
+    if (lx + w > W - 2) { lx = xx - 4 - w; right = true; }
+    const row = lx > rowEnd[1] + 8 ? 1 : lx > rowEnd[0] + 8 ? 0 : -1; if (row < 0) continue;
+    rowEnd[row] = lx + w; const base = row ? P.t - 7 : P.t - 21, past = mk.t <= T;
+    g.fillStyle = past ? C.ink2 : C.ink3; g.textAlign = 'left'; g.fillText(mk.label, lx, base);
+    g.strokeStyle = C.axis; g.lineWidth = 1; g.beginPath(); g.moveTo(Math.round(xx) + .5, base - 9); g.lineTo(Math.round(xx) + .5, P.t + P.h); g.globalAlpha = .7; g.stroke(); g.globalAlpha = 1;
+  }
+  playhead(g, P, x, true);
+  if (hover && hover.t !== undefined) cross(g, P, x(hover.t));
+}
+function playhead(g, P, x, mark) {                                // the moving line: the moment the page is showing
+  const xx = Math.round(x(view.T)) + .5; if (xx < P.l || xx > P.l + P.w + 1) return;
+  g.strokeStyle = C.ink; g.lineWidth = 1.5; g.beginPath(); g.moveTo(xx, P.t - 2); g.lineTo(xx, P.t + P.h); g.stroke();
+  if (mark) { g.fillStyle = C.ink; g.beginPath(); g.moveTo(xx - 5, P.t - 8); g.lineTo(xx + 5, P.t - 8); g.lineTo(xx, P.t - 1); g.closePath(); g.fill(); }
+}
+function cross(g, P, xx) { xx = Math.round(xx) + .5; g.strokeStyle = C.ink2; g.lineWidth = 1; g.beginPath(); g.moveTo(xx, P.t); g.lineTo(xx, P.t + P.h); g.stroke(); }
+function drawBalance() {
+  const cv = CV.bal, g = cv.g, W = cv.w, H = cv.h; if (!W || !NB) return;
+  const {T, now, live} = view, P = {l: 46, r: 14, t: 8, b: 22, max: balMax}; P.w = W - P.l - P.r; P.h = H - P.t - P.b; plot.bal = P;
+  const x = t => P.l + (t - X0) / (X1 - X0) * P.w;
+  g.clearRect(0, 0, W, H);
+  const y = axes(g, W, H, P, balMax / (P.h < 70 ? 2 : balMax <= 30 ? 3 : 4), v => '$' + fmt(v)); timeAxis(g, P, x, H);
+  if (!balLine.length) { g.fillStyle = C.ink2; g.textAlign = 'left'; g.font = F(13); g.fillText('No balance reading yet.', P.l + 10, P.t + P.h / 2); return; }
+  const line = (a, b) => { g.beginPath(); let pen = false; for (const [t, v] of balLine) { if (t < a || t > b) continue; pen ? g.lineTo(x(t), y(v)) : g.moveTo(x(t), y(v)); pen = true; } return pen; };
+  const head = Math.min(T, now), at = t => { const b = balanceAt(t); return b ? b.usd : 0; };
+  // a wash under the part already spent
+  g.beginPath(); g.moveTo(x(tFirst), y(0)); for (const [t, v] of balLine) if (t <= head) g.lineTo(x(t), y(v)); g.lineTo(x(head), y(at(head))); g.lineTo(x(head), y(0)); g.closePath();
+  g.fillStyle = C.runpod; g.globalAlpha = .1; g.fill(); g.globalAlpha = 1;
+  g.strokeStyle = C.runpod; g.lineWidth = 2; g.lineJoin = g.lineCap = 'round';
+  if (line(tFirst, head)) { g.lineTo(x(head), y(at(head))); g.stroke(); }
+  if (!live && line(head, now)) { g.globalAlpha = .25; g.stroke(); g.globalAlpha = 1; }
+  if (line(now, X1)) { g.setLineDash([6, 4]); g.globalAlpha = live ? .8 : .3; g.stroke(); g.setLineDash([]); g.globalAlpha = 1; }   // from now on: a projection
+  for (const [t, v] of balance) {                                 // the readings
+    if (t > head + 45) continue;
+    g.beginPath(); g.arc(x(t), y(v), 6, 0, 7); g.fillStyle = C.surface; g.fill();
+    g.beginPath(); g.arc(x(t), y(v), 4, 0, 7); g.fillStyle = C.runpod; g.fill();
+  }
+  g.font = F(11.5); g.textBaseline = 'alphabetic';
+  for (const [t, v, about] of cfg.topups) if (t <= head) { g.fillStyle = C.ink2; g.textAlign = 'left'; g.fillText(`${about ? 'about ' : ''}$${fmt(v)} added`, x(t) + 8, y((at(t - 1) + at(t + 1)) / 2) + 4); }
+  const ends = cfg.machines.filter(c => c.group === 'runpod' && c.end !== null).map(c => c.end), lastEnd = ends.length ? Math.max(...ends) : null;
+  if (lastEnd !== null && lastEnd > now && live) { g.fillStyle = C.ink2; g.textAlign = 'right'; g.fillText(`about ${usd(at(lastEnd))} left`, Math.min(W - 4, x(lastEnd) + 30), y(at(lastEnd)) - 7); }
+  // the value at the moving line
+  const hv = at(head); g.font = F(12, 600); g.fillStyle = C.ink; const lbl = usd(hv), right = x(head) + 60 < P.l + P.w;
+  g.textAlign = right ? 'left' : 'right'; g.fillText(lbl, x(head) + (right ? 8 : -8), Math.max(P.t + 11, y(hv) - 7));
+  playhead(g, P, x, false);
+  if (hover && hover.t !== undefined) cross(g, P, x(hover.t));
+}
+function drawCurve() {
+  const cv = CV.curve, g = cv.g, W = cv.w, H = cv.h; if (!W || !loaded) return;
+  const P = {l: 2, r: 4, t: 8, b: 16}; P.w = W - P.l - P.r; P.h = H - P.t - P.b; plot.curve = P;
+  let n = 0; for (const m of M.values()) n += view.live ? m.tests.length : upper(m.fin, view.T);
+  const top = Math.max(3, Math.ceil(n / E + .6)) * E; P.top = top;
+  const x = v => P.l + v / top * P.w, y = p => P.t + P.h - p * P.h, f = v => 1 - Math.exp(-v / E);
+  g.clearRect(0, 0, W, H);
+  g.strokeStyle = C.axis; g.lineWidth = 1; g.beginPath(); g.moveTo(P.l, y(0) + .5); g.lineTo(W - P.r, y(0) + .5); g.stroke();
+  g.strokeStyle = C.grid; g.beginPath(); g.moveTo(P.l, y(1) + .5); g.lineTo(W - P.r, y(1) + .5); g.stroke();
+  const path = to => { g.beginPath(); g.moveTo(x(0), y(0)); for (let v = 0; v <= to; v += top / 120) g.lineTo(x(v), y(f(v))); g.lineTo(x(to), y(f(to))); };
+  path(n); g.lineTo(x(n), y(0)); g.closePath(); g.fillStyle = C.ink; g.globalAlpha = .1; g.fill(); g.globalAlpha = 1;
+  path(top); g.strokeStyle = C.ink3; g.lineWidth = 2; g.lineJoin = 'round'; g.stroke();
+  path(n); g.strokeStyle = C.ink; g.stroke();
+  // the average, as a dashed reference line with its name
+  g.strokeStyle = C.ink2; g.lineWidth = 1.5; g.setLineDash([6, 4]); g.beginPath(); g.moveTo(x(E), y(0)); g.lineTo(x(E), P.t); g.stroke(); g.setLineDash([]);
+  g.font = F(11.5); g.fillStyle = C.ink2; g.textBaseline = 'alphabetic';
+  g.textAlign = 'center'; g.fillText('average ' + fmt(E), Math.max(P.l + 42, x(E)), H - 3);
+  g.textAlign = 'right'; g.fillText(fmt(top) + ' tests', W - P.r, H - 3);
+  g.textAlign = 'left'; g.fillText('100%', P.l + 2, P.t + 12);
+  g.beginPath(); g.arc(x(n), y(f(n)), 7, 0, 7); g.fillStyle = C.surface; g.fill();
+  g.beginPath(); g.arc(x(n), y(f(n)), 5, 0, 7); g.fillStyle = C.ink; g.fill();
+  if (hover && hover.n !== undefined) { cross(g, P, x(hover.n)); g.beginPath(); g.arc(x(hover.n), y(f(hover.n)), 4, 0, 7); g.fillStyle = C.ink2; g.fill(); }
+}
+
+// ---------- hovering over a chart
+const tip = $('tip');
+function tipRow(key, name, value, cls) {
+  const r = el('div', 'row' + (cls ? ' ' + cls : '')), s = el('span');
+  if (key) { const k = el('i', 'key'); k.style.background = key; s.append(k); }
+  s.append(document.createTextNode(name)); r.append(s, el('b', null, value)); return r;
+}
+function showTip(ev) {
+  if (!hover) { tip.hidden = true; return; }
+  tip.textContent = '';
+  if (hover.n !== undefined) {
+    tip.append(el('div', 't', 'After ' + fmt(hover.n) + ' tests'), tipRow('', 'chance of a find by then', pct(1 - Math.exp(-hover.n / E))));
+  } else {
+    const t = hover.t, i = Math.max(0, Math.min(NB - 1, Math.floor((t - X0) / BW))), now = view.now;
+    tip.append(el('div', 't', when(t, now) + (t > now ? ' (planned)' : '')));
+    let sum = 0; const rows = [];
+    for (const m of stackM.slice().reverse()) { const v = m.rec[i] + m.est[i] + m.plan[i]; if (v < .5) continue; sum += v; rows.push(tipRow(C[m.cfg.group], m.cfg.name + ' · ' + (m.cfg.group === 'runpod' ? m.cfg.where : m.cfg.label), fmt(v))); }
+    tip.append(tipRow('', 'tests an hour', fmt(sum), 'sum'), ...rows);
+    const b = balance.length ? balanceAt(t) : null;
+    if (b) tip.append(tipRow(C.runpod, 'RunPod balance' + (t > now ? ' (projected)' : b.est ? ' (estimate)' : ' (reading)'), usd(b.usd)));
+  }
+  tip.hidden = false;
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  tip.style.left = Math.max(8, Math.min(innerWidth - w - 8, ev.clientX + (ev.clientX + w + 30 > innerWidth ? -w - 16 : 16))) + 'px';
+  tip.style.top = Math.max(8, Math.min(innerHeight - h - 8, ev.clientY - h - 12)) + 'px';
+}
+for (const id of ['surge', 'bal', 'curve']) {
+  const c = $(id);
+  c.addEventListener('pointermove', ev => {
+    const P = plot[id]; if (!P) return;
+    const r = c.getBoundingClientRect(), f = Math.max(0, Math.min(1, (ev.clientX - r.left - P.l) / P.w));
+    hover = id === 'curve' ? {n: Math.round(f * P.top / 25) * 25} : {t: X0 + (Math.floor(f * (X1 - X0) / BW) + .5) * BW};
+    dirty.charts = true; last.draw = 0; showTip(ev);
+  });
+  c.addEventListener('pointerleave', () => { hover = null; tip.hidden = true; dirty.charts = true; last.draw = 0; });
+}
+
+// ---------- the same figures as a table
+function table() {
+  const box = $('tableBox'); if (box.hidden || !dirty.table) return; dirty.table = false;
+  const now = serverNow(), t = el('table'), head = el('tr');
+  head.append(el('th', null, 'hour'), ...names.map(n => el('th', null, n)), el('th', null, 'all'), el('th', null, 'RunPod $ at the end'));
+  const thead = el('thead'); thead.append(head); const body = el('tbody');
+  for (let h = X0; h < Math.min(now, X1); h += 3600) {
+    const tr = el('tr'); let sum = 0; tr.append(el('td', null, hm(h) + ' to ' + (h + 3600 > now ? 'now' : hm(h + 3600))));
+    for (const n of names) { const m = M.get(n), k = upper(m.fin, h + 3600 - 1e-6) - upper(m.fin, h - 1e-6); sum += k; tr.append(el('td', null, k ? fmt(k) : '')); }
+    const b = balance.length ? balanceAt(Math.min(h + 3600, now)) : null;
+    tr.append(el('td', null, fmt(sum)), el('td', null, b ? usd(b.usd) + (b.est ? ' est.' : '') : ''));
+    body.append(tr);
+  }
+  t.append(el('caption', null, ''), thead, body); box.replaceChildren(t);
+}
+$('bTable').onclick = () => {
+  const box = $('tableBox'), on = box.hidden;
+  box.hidden = !on; for (const id of ['surgeBox', 'balBox', 'balHead', 'legNote']) $(id).hidden = on;
+  $('bTable').textContent = on ? 'chart' : 'table'; $('bTable').setAttribute('aria-pressed', String(on));
+  dirty.table = dirty.charts = true; last.draw = 0;
+};
+
+// ---------- the frame loop. Nothing is drawn while the tab is hidden.
+let ticking = false;
+function frame(ts) {
+  if (document.hidden) { ticking = false; return; }
+  requestAnimationFrame(frame);
+  if (!loaded) return;
+  const now = serverNow(); let T = now, live = true, speed = 1;
+  if (mode === 'replay') {
+    const p = (ts - rp.t0) / (rp.dur * 1000);
+    if (p >= 1) setMode('live'); else { T = rp.from + (now - rp.from) * Math.max(0, p); live = false; speed = (now - rp.from) / rp.dur; }
+  }
+  // live moves slowly: about 20 frames a second is plenty. The hosted copy at rest is a still picture: once a second, for its age.
+  if (live && ts - last.draw < (HOSTED && !found ? 1000 : 45) && !dirty.charts && !dirty.text) return;
+  last.draw = ts; view = {T, now, live, speed};
+  drawCells(ts);
+  if (!live || dirty.text || ts - last.text > 500) { texts(); last.text = ts; }
+  if (!live || dirty.charts || ts - last.charts > 15000) {
+    if (live && !HOSTED && ts - last.charts > 60000) derive();                             // keeps "now" and the estimates moving along
+    drawSurge(); drawBalance(); drawCurve(); table(); last.charts = ts; dirty.charts = false;
+  }
+  ticker(ts);
+}
+function wake() { if (!ticking && !document.hidden) { ticking = true; last.draw = 0; requestAnimationFrame(frame); } }
+function setMode(m) {
+  if (m === 'replay' && loaded) {
+    const dur = Math.max(5, Math.min(900, parseFloat(Q.get('replay')) || 60));
+    rp = {t0: performance.now(), from: tFirst - 150, dur}; mode = 'replay'; $('ticker')._replay = true;
+  } else { mode = 'live'; arrivals.length = 0; }
+  dirty.charts = dirty.text = true; last.draw = 0;
+}
+function setExplain(on) { document.body.classList.toggle('explain', on); dirty.charts = true; last.draw = 0; }
+
+// ---------- talking to the server
+let polling = null, wantReplay = Q.get('mode') === 'replay';
+async function poll() {
+  clearTimeout(polling);
+  if (document.hidden) return;
+  try {
+    if (HOSTED) {
+      const r = await fetch(DATA_URL, {cache: 'no-store', credentials: 'omit'});
+      if (!r.ok) throw new Error(r.status);
+      const d = await r.json();
+      if (!d || d.snapshot !== true || !(d.written > 0) || !d.cfg || !d.machines) throw new Error('not a snapshot');
+      if (!snap || d.written > snap.written) ingest(unpack(d));         // only ever forwards
+      dirty.text = true;
+    } else {
+      const have = names.map(n => { const m = M.get(n); return `${n}.${m.tests.length}.${Math.max(0, m.gen)}`; }).join('~');
+      const r = await fetch('/data?have=' + have + (simulate ? '&simulate=find' : ''), {cache: 'no-store'});
+      if (!r.ok) throw new Error(r.status);
+      ingest(await r.json()); lost = false;
+    }
+    if (wantReplay && loaded) { wantReplay = false; setMode('replay'); }
+  } catch (e) {
+    lost = true; dirty.text = true;
+    if (HOSTED && !loaded) {                                      // nothing to show yet; once there is, its age says the rest
+      const p = $('problem'); p.hidden = false; p.textContent = 'The data could not be loaded. The page tries again every two minutes.';
+      $('pill').textContent = 'NO DATA'; $('pill').className = 'lost';
+    }
+  }
+  polling = setTimeout(poll, HOSTED ? FETCH_EVERY * 1000 : 4000);
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { poll(); wake(); } });
+addEventListener('keydown', ev => {
+  if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
+  const k = ev.key.toLowerCase();
+  if (k === 'r') setMode('replay'); else if (k === 'l') setMode('live'); else if (k === 'e') setExplain(!document.body.classList.contains('explain')); else return;
+  ev.preventDefault();
+});
+$('bReplay').onclick = () => setMode('replay'); $('bLive').onclick = () => setMode('live');
+$('bExplain').onclick = () => setExplain(!document.body.classList.contains('explain'));
+if (Q.get('explain') === '0') setExplain(false);
+if (Q.get('hints') === '0') document.body.classList.add('nohints');
+if (HOSTED) { document.body.classList.add('hosted'); document.title = 'Prime search'; }
+if (location.protocol === 'file:') {
+  const p = $('problem'); p.hidden = false;
+  p.textContent = 'This page was opened as a file, so it has no data. Double-click "Open the live picture.bat" in this folder: it starts the small server this page needs and opens the page in your browser.';
+  $('pill').textContent = 'NO SERVER'; $('pill').className = 'lost';
+} else { poll(); wake(); }
+})();
+</script>
+</body>
+</html>
