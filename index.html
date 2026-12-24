@@ -1,453 +1,50 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Elijah Croft — teacher and software developer. CS + Philosophy at Cal State Fullerton. Schedulers, robot autonomy, route optimization and LLM agents.">
-    <meta name="keywords" content="Elijah Croft, developer, software engineer, portfolio">
-    <meta name="author" content="Elijah Croft">
-    <meta name="robots" content="index, follow">
-
-    <!-- Open Graph Tags -->
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="https://elijahcroft.com/">
-    <meta property="og:title" content="Elijah Croft">
-    <meta property="og:description" content="Teacher and software developer. CS + Philosophy at Cal State Fullerton. Schedulers, robot autonomy, route optimization and LLM agents.">
-    <meta property="og:image" content="https://elijahcroft.com/media/og.jpg">
-    <meta property="og:image:width" content="1200">
-    <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="Elijah Croft, teacher and software developer, next to a screenshot of MixSafe">
-
-    <!-- Twitter Card Tags -->
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:url" content="https://elijahcroft.com/">
-    <meta name="twitter:title" content="Elijah Croft">
-    <meta name="twitter:description" content="Teacher and software developer. CS + Philosophy at Cal State Fullerton. Schedulers, robot autonomy, route optimization and LLM agents.">
-    <meta name="twitter:image" content="https://elijahcroft.com/media/og.jpg">
-
-    <!-- Canonical URL -->
-    <link rel="canonical" href="https://elijahcroft.com/">
-    <link rel="sitemap" type="application/xml" href="/sitemap.xml">
-
-    <title>Elijah Croft</title>
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
-  </head>
-
-  <body>
-    <div class="page">
-
-      <!-- Pinned on desktop: who, links, a live index of the page, contact -->
-      <aside class="side">
-        <header class="hd">
-          <div class="me">
-            <h1>Elijah Croft</h1>
-            <p>Long Beach, CA</p>
-          </div>
-          <dl class="facts">
-            <div><dt>Studying</dt><dd>CS + Philosophy, Cal State Fullerton&nbsp;<span class="dim">’28</span></dd></div>
-            <div><dt>Working</dt><dd>Teacher, 2E4ME</dd></div>
-            <div><dt>Coached</dt><dd>VEX AI team <span class="dim">· 8th at Worlds</span></dd></div>
-          </dl>
-          <nav class="links">
-            <a href="https://github.com/elijahcroft" target="_blank" rel="noopener noreferrer">GitHub <svg class="ic" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 7L7 3M3.5 3H7V6.5"/></svg></a>
-            <a href="https://www.linkedin.com/in/elijah-croft-1199212b5/" target="_blank" rel="noopener noreferrer">LinkedIn <svg class="ic" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 7L7 3M3.5 3H7V6.5"/></svg></a>
-            <a class="primary" href="/resume/">Résumé <svg class="ic" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 5H8M5.5 2.5L8 5L5.5 7.5"/></svg></a>
-          </nav>
-        </header>
-
-        <nav class="toc" aria-label="On this page">
-          <p class="kicker">Selected work</p>
-          <a href="#mixsafe">MixSafe</a>
-          <a href="#motorways">Mini Motorways Optimizer</a>
-          <a href="#poker">Agent Poker</a>
-          <a href="#scheduler">2E4ME Scheduler</a>
-          <a href="#evosim">evosim</a>
-          <a href="#vex">VEX AI Autonomy</a>
-          <a href="#dormdash">DormDash</a>
-          <p class="kicker">More builds</p>
-          <a href="#robocode">RoboCode Sim</a>
-          <a href="#iqdraw">IQDraw</a>
-          <p class="kicker">Mathematics</p>
-          <a href="#sandwich">Breaks at 159</a>
-          <a href="#prime">PoeticPrime</a>
-          <p class="kicker">Personal</p>
-          <a href="#off">Things I like</a>
-        </nav>
-
-        <div class="side-foot">
-          <p class="kicker">Contact <span>© 2026</span></p>
-          <div class="mail">
-            <a href="mailto:elijahcroft49@csu.fullerton.edu">elijahcroft49@csu.fullerton.edu</a>
-            <button type="button" class="copy" data-copy="elijahcroft49@csu.fullerton.edu">Copy</button>
-          </div>
-        </div>
-      </aside>
-
-      <!-- Phones: section tabs that stay pinned while scrolling -->
-      <nav class="chips" aria-label="Sections">
-        <a href="#work">Work</a>
-        <a href="#more">More</a>
-        <a href="#math">Math</a>
-        <a href="#off">Likes</a>
-        <a href="#contact">Contact</a>
-      </nav>
-
-      <main class="main">
-        <section class="work" id="work">
-          <h2 class="label">Work</h2>
-
-          <!-- Lead: full width -->
-          <article class="p lead" id="mixsafe">
-            <a class="shot plate" style="--tint: #e0605e" href="https://mixsafe.org" target="_blank" rel="noopener noreferrer"><img src="media/mixsafe-app.webp" alt="MixSafe showing alcohol plus benzodiazepines rated Dangerous" width="1600" height="1000"></a>
-            <h3 class="p-t">MixSafe</h3>
-            <p class="meta">2024 – present · Next.js, TypeScript, Tailwind CSS</p>
-            <p class="d">Built and deployed a harm-reduction platform that checks drug combinations in real time against a structured interaction database. It has about 2,000 weekly users and runs 30,000 checks a month.</p>
-            <p class="d">Also designed the launch campaign solo: the logo system, 23 campus flyers and 12 sticker runs, each with its own QR code so every scan traces back to the poster that earned it.</p>
-            <div class="gos">
-              <a class="go" href="https://mixsafe.org" target="_blank" rel="noopener noreferrer">mixsafe.org <svg class="ic" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 7L7 3M3.5 3H7V6.5"/></svg></a>
-              <a class="go" href="/mixsafe/work/">Design work →</a>
-            </div>
-          </article>
-
-          <!-- Middle: two side by side -->
-          <div class="pair">
-            <article class="p mid" id="motorways">
-              <a class="shot plate" style="--tint: #e46a4e" href="https://github.com/elijahcroft/mini_motorways_optimization" target="_blank" rel="noopener noreferrer"><img src="media/minimotor.webp" alt="Mini Motorways Optimizer screenshot" width="640" height="400" loading="lazy"></a>
-              <h3 class="p-t">Mini Motorways Route Optimizer</h3>
-              <p class="meta">2026 · Python, NumPy, Pillow</p>
-              <p class="d">Solves the game's road network as an optimization problem: a min-cost flow assigns houses to stores optimally, and a Steiner-forest router uses 42–84% fewer road tiles. An overlay re-plans a live game straight from the screen.</p>
-              <a class="go" href="https://github.com/elijahcroft/mini_motorways_optimization" target="_blank" rel="noopener noreferrer">GitHub <svg class="ic" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 7L7 3M3.5 3H7V6.5"/></svg></a>
-            </article>
-
-            <article class="p mid" id="poker">
-              <a class="shot plate" style="--tint: #2f9b6a" href="https://github.com/elijahcroft/agent-poker" target="_blank" rel="noopener noreferrer"><img src="media/poker.webp" alt="Agent Poker screenshot" width="640" height="400" loading="lazy"></a>
-              <h3 class="p-t">Agent Poker</h3>
-              <p class="meta">2026 · Python, no runtime dependencies</p>
-              <p class="d">A reproducible harness for studying how LLM agents play poker under imperfect information. Policies are scored by exact best-response search, not simulation, and reordering prompts for caching cut model cost about 3x.</p>
-              <a class="go" href="https://github.com/elijahcroft/agent-poker" target="_blank" rel="noopener noreferrer">GitHub <svg class="ic" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 7L7 3M3.5 3H7V6.5"/></svg></a>
-            </article>
-          </div>
-
-          <!-- The rest: compact rows -->
-          <div class="rows">
-            <div class="row" id="scheduler">
-              <span class="thumb plate" style="--tint: #4c5fd0"><img src="media/scheduler.webp" alt="" width="640" height="400" loading="lazy"></span>
-              <div class="row-t"><h3>2E4ME Scheduling Platform</h3><p class="meta">2025 – present · Next.js, TypeScript, PostgreSQL</p><p class="d">Built the scheduling app for the school where I teach, with 20+ instructors and 70+ students. Its solver assigns students by ranked preference, class size and keep-apart rules.</p></div>
-            </div>
-            <div class="row" id="evosim">
-              <span class="thumb plate" style="--tint: #7fcf4f"><img src="media/evosim-panel.webp" alt="" width="640" height="400" loading="lazy"></span>
-              <div class="row-t"><h3>evosim</h3><p class="meta">2026 · Python, NumPy, pytest</p><p class="d">Agent-based evolution simulator where new species emerge on their own from diploid genomes and selection, reproducible bit-for-bit from a seed.</p></div>
-            </div>
-            <a class="row" id="vex" href="https://github.com/Biolude/VEXAIBread" target="_blank" rel="noopener noreferrer">
-              <span class="thumb plate" style="--tint: #3a8fe0"><img src="media/vex.webp" alt="" width="640" height="400" loading="lazy"></span>
-              <div class="row-t"><h3>VEX AI Autonomy <svg class="ic" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 7L7 3M3.5 3H7V6.5"/></svg></h3><p class="meta">Robotics Coach, Magikid Robotics Lab, 2025 – 2026 · YOLOv11, MDPs</p><p class="d">Coached a team of 10 to two World Championship finishes (18th, 8th) and first at the VEX AI International Open; led the autonomy stack that cut path-planning errors 80%.</p></div>
-            </a>
-            <a class="row" id="dormdash" href="https://github.com/elijahcroft/DormDash" target="_blank" rel="noopener noreferrer">
-              <span class="thumb plate" style="--tint: #8a8a92"></span>
-              <div class="row-t"><h3>DormDash <svg class="ic" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 7L7 3M3.5 3H7V6.5"/></svg></h3><p class="meta">Fall 2025 · C, ROS2, Zephyr RTOS, Raspberry Pi 5</p><p class="d">Autonomous hallway delivery robot: ROS2 on a Pi 5 over Zephyr firmware in C with PID motor control, plus the power system and CAD chassis.</p></div>
-            </a>
-          </div>
-
-        </section>
-
-        <section class="more" id="more">
-          <h2 class="label">More builds</h2>
-
-          <div class="rows">
-            <a class="row" id="robocode" href="/VexVrClone/" target="_blank" rel="noopener noreferrer">
-              <span class="thumb plate" style="--tint: #f08a3c"><img src="media/robocode.webp" alt="" width="640" height="400" loading="lazy"></span>
-              <div class="row-t"><h3>RoboCode Sim <svg class="ic" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 7L7 3M3.5 3H7V6.5"/></svg></h3><p class="meta">2026 · TypeScript, Three.js, Rapier, Pyodide</p><p class="d">A free robot simulator for classrooms. Students drive a 3D robot with blocks or real Python, right in the browser. It serves its own Python, so it can work on school networks that block outside sites.</p></div>
-            </a>
-            <a class="row" id="iqdraw" href="/iqdraw/" target="_blank" rel="noopener noreferrer">
-              <span class="thumb plate" style="--tint: #c9a45c"><img src="media/iqdraw.webp" alt="" width="640" height="400" loading="lazy"></span>
-              <div class="row-t"><h3>IQDraw <svg class="ic" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 7L7 3M3.5 3H7V6.5"/></svg></h3><p class="meta">2026 · Python, NumPy</p><p class="d">Turns a short text spec into a printable, step-by-step VEX IQ build booklet, with isometric drawings and a parts list for every step.</p></div>
-            </a>
-          </div>
-
-          <div class="idx" id="also">
-            <h3 class="k">Also</h3>
-            <ul>
-              <li><h4>Concept injection study</h4><span class="yr">2026</span><p>A small replication of Lindsey (2025) on four Qwen2.5 models: 1,392 trials on whether a model notices a thought planted in it. Some said yes; none met the strict test for naming it.</p></li>
-              <li><h4><a href="https://polutionpath.vercel.app/" target="_blank" rel="noopener noreferrer">PPP Simulator <svg class="ic" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 7L7 3M3.5 3H7V6.5"/></svg></a></h4><span class="yr">2026</span><p>Ocean pollution drift over real current data. Won Best Use of ArcGIS at FullyHacks 2026.</p></li>
-            </ul>
-          </div>
-        </section>
-
-        <section class="maths" id="math">
-          <h2 class="label">Mathematics</h2>
-
-          <div class="pair">
-            <article class="p mid" id="sandwich">
-              <a class="shot sum" href="https://oeis.org/A210479" target="_blank" rel="noopener noreferrer" aria-label="13338 to the power 159 is greater than 12540 to the power 160. Opens the conjecture on OEIS."><span aria-hidden="true">13338<sup>159</sup> <i>&gt;</i> 12540<sup>160</sup></span></a>
-              <h3 class="p-t">A conjecture that breaks at 159</h3>
-              <p class="meta">2026 · Number theory</p>
-              <p class="d">In 2013 Zhi-Wei Sun conjectured that, for one sequence of numbers, the n-th root of the n-th term always shrinks. It fails at n&nbsp;=&nbsp;159, because of the line above, and nowhere else in the first 2.7&nbsp;million terms.</p>
-              <a class="go" href="https://oeis.org/A210479" target="_blank" rel="noopener noreferrer">The conjecture <svg class="ic" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 7L7 3M3.5 3H7V6.5"/></svg></a>
-            </article>
-
-            <article class="p mid" id="prime">
-              <a class="shot digits" href="https://github.com/elijahcroft/PoeticPrime" target="_blank" rel="noopener noreferrer" aria-label="The first digits of the prime, and a line it wrote: the sea of the stars and love. Opens PoeticPrime on GitHub."><span class="run" aria-hidden="true">464147713242073753465535010957779259808788969024890073318746316767102281319010712872220348015681284906821216167065854187290493394598554999484040490167549980055633713940489262600980513247475385101372935366751074664626661468603725227199436708137700103192563118620223119463998315328986560229959628831156179197871561736017350774508369642623759404539123186548272689167932315879121168189563651848922315164098919562368273372816939815323915379454091554378899602517238765549959328004205805071985044949256920700496841832104985785762168625020669295168008377969792222165070550345464053469560587964313082753866372393832564200100634669644646465068057942724881951320732850702393002983250554767085780879644466716515899408906415870696798259583296716737932883761908436529449390268061487850787951712844855760853207555821807906267545652081844204071688077210300027852692086948874727860411136393504144217987060937343490880</span><q aria-hidden="true">the sea of the stars and love</q></a>
-              <h3 class="p-t">PoeticPrime</h3>
-              <p class="meta">2026 · Python, PyTorch, C++</p>
-              <p class="d">A proven prime, 94,978 digits long, that is also a program. Unzip the number and a tiny language model inside it writes verse after Walt Whitman. The line above is one of its own.</p>
-              <a class="go" href="https://github.com/elijahcroft/PoeticPrime" target="_blank" rel="noopener noreferrer">GitHub <svg class="ic" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 7L7 3M3.5 3H7V6.5"/></svg></a>
-            </article>
-          </div>
-
-          <div class="idx" id="proofs">
-            <h3 class="k">Two proofs</h3>
-            <ul>
-              <li><h4>Hiring when the best people say no</h4><span class="yr">2026</span><p>You interview people in random order, and the better they are, the more often they turn you down. The best plan is still to let some pass, then make an offer to each new best. <a href="https://www.jstage.jst.go.jp/article/jorsj/43/1/43_KJ00001201970/_article" target="_blank" rel="noopener noreferrer">Conjectured by Tamaki and Ohno in 2000</a>.</p></li>
-              <li><h4>The repairman’s route</h4><span class="yr">2026</span><p>Customers along one street each need a visit by chance, and the order is fixed in advance. Driving past someone to come back later is never the best order. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6445530/" target="_blank" rel="noopener noreferrer">Conjectured by van Ee and Sitters in 2018</a>.</p></li>
-            </ul>
-            <p class="note">Worked out with Claude. Both proofs are checked in Lean. I found no earlier report of these three results, and they haven’t been peer reviewed.</p>
-          </div>
-        </section>
-
-        <section class="off" id="off">
-          <h2 class="label">Things I like</h2>
-
-          <div class="ok">
-            <div class="ok-v" style="--tint: #c9a45c"><div class="board" id="board" role="img" aria-label="Chess board from Black’s side, playing the Open Sicilian up to 5. Nc3"></div></div>
-            <div class="ok-t">
-              <p class="k">Favorite opening</p>
-              <h3>The Sicilian</h3>
-              <p class="meta moves" id="moves"><span>1.e4</span> <span>c5</span> <span>2.Nf3</span> <span>d6</span> <span>3.d4</span> <span>cxd4</span> <span>4.Nxd4</span> <span>Nf6</span> <span>5.Nc3</span></p>
-            </div>
-          </div>
-
-          <div class="ok">
-            <div class="ok-v" style="--tint: #d57800"><img class="flag" src="media/flags/cy.svg" alt="Flag of Cyprus"></div>
-            <div class="ok-t">
-              <p class="k">Favorite capital</p>
-              <h3>Nicosia, Cyprus</h3>
-              <p class="meta">The last divided capital in Europe</p>
-            </div>
-          </div>
-
-          <div class="ok">
-            <div class="ok-v" style="--tint: #3b5fa8"><svg class="cube" id="cube" viewBox="-2.7 -3.1 5.4 6.2" data-scramble="R2 D' F2 U B2 L2 U' R2 F2 D B' L' U2 R F' D2 L B U' R2" role="img" aria-label="Rubik’s cube being solved from a scramble"></svg></div>
-            <div class="ok-t">
-              <p class="k">Personal best</p>
-              <h3>Rubik’s cube</h3>
-              <p class="meta">11.37 single · 15.16 avg</p>
-            </div>
-          </div>
-
-          <div class="reads">
-            <p class="k">Favorite reads</p>
-            <div class="books">
-              <a class="book" href="https://openlibrary.org/isbn/0465045219" target="_blank" rel="noopener noreferrer">
-                <span class="cover"><img src="media/books/mind-language-and-society.webp" alt="" loading="lazy"></span>
-                <b>Mind, Language and Society</b><span>John Searle</span>
-              </a>
-              <a class="book" href="https://en.wikipedia.org/wiki/Do_Androids_Dream_of_Electric_Sheep%3F" target="_blank" rel="noopener noreferrer">
-                <span class="cover"><img src="media/books/androids.webp" alt="" loading="lazy"></span>
-                <b>Do Androids Dream of Electric Sheep?</b><span>Philip K. Dick</span>
-              </a>
-              <a class="book" href="https://en.wikipedia.org/wiki/The_Trouble_with_Being_Born" target="_blank" rel="noopener noreferrer">
-                <span class="cover"><img src="media/books/trouble-with-being-born.webp" alt="" loading="lazy"></span>
-                <b>The Trouble with Being Born</b><span>E. M. Cioran</span>
-              </a>
-              <a class="book" href="https://en.wikipedia.org/wiki/Animal_Liberation_Now" target="_blank" rel="noopener noreferrer">
-                <span class="cover"><img src="media/books/animal-liberation-now.webp" alt="" loading="lazy"></span>
-                <b>Animal Liberation Now</b><span>Peter Singer</span>
-              </a>
-            </div>
-          </div>
-        </section>
-
-        <!-- Phones only: the sidebar's contact block lands at the bottom instead -->
-        <footer class="contact" id="contact">
-          <a class="big" href="mailto:elijahcroft49@csu.fullerton.edu">elijahcroft49@csu.fullerton.edu</a>
-          <div class="contact-row">
-            <button type="button" class="copy" data-copy="elijahcroft49@csu.fullerton.edu">Copy email</button>
-            <span class="mono">© 2026</span>
-          </div>
-        </footer>
-      </main>
-
-    </div>
-
-    <script>
-      // Highlight the section in view, in the sidebar index (desktop) and the pinned tabs (phones).
-      (function () {
-        var groups = [document.querySelectorAll('.toc a'), document.querySelectorAll('.chips a')].map(function (links) {
-          return Array.prototype.map.call(links, function (a) {
-            return { a: a, el: document.querySelector(a.hash) };
-          });
-        });
-
-        // A clicked link stays lit until the reader scrolls on their own; otherwise the
-        // short sections at the bottom could never win once the page runs out of scroll.
-        var picked = null;
-        groups.forEach(function (g) {
-          g.forEach(function (it) { it.a.addEventListener('click', function () { picked = it.a.hash; update(); }); });
-        });
-        ['wheel', 'touchstart', 'keydown'].forEach(function (type) {
-          window.addEventListener(type, function () { picked = null; }, { passive: true });
-        });
-
-        function update() {
-          var line = window.innerHeight * 0.35;
-          var atEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
-          groups.forEach(function (g) {
-            // Items side by side share a top, so they light up together.
-            var tops = g.map(function (it) { return Math.round(it.el.getBoundingClientRect().top); });
-            var curTop = tops[0];
-            tops.forEach(function (t) { if (t <= line) curTop = t; });
-            if (atEnd) curTop = tops[tops.length - 1];
-            var on = function (it, i) { return tops[i] === curTop; };
-            if (g.some(function (it) { return it.a.hash === picked; })) on = function (it) { return it.a.hash === picked; };
-            g.forEach(function (it, i) {
-              var lit = on(it, i);
-              it.a.classList.toggle('on', lit);
-              if (lit) it.a.setAttribute('aria-current', 'true'); else it.a.removeAttribute('aria-current');
-            });
-          });
-        }
-
-        var queued = false;
-        window.addEventListener('scroll', function () {
-          if (queued) return;
-          queued = true;
-          requestAnimationFrame(function () { queued = false; update(); });
-        }, { passive: true });
-        window.addEventListener('resize', update);
-        update();
-      })();
-
-      // Copy email buttons.
-      (function () {
-        document.querySelectorAll('[data-copy]').forEach(function (b) {
-          if (!navigator.clipboard) { b.hidden = true; return; }
-          var label = b.textContent;
-          b.addEventListener('click', function () {
-            navigator.clipboard.writeText(b.dataset.copy).then(function () {
-              b.textContent = 'Copied';
-              setTimeout(function () { b.textContent = label; }, 1600);
-            });
-          });
-        });
-      })();
-
-      // Things I like: the board plays the line and the cube solves itself, once each
-      // time they scroll into view. With reduced motion they hold a single frame instead.
-      (function () {
-        var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-        // play() starts an animation and returns a function that stops it.
-        function whenSeen(el, play) {
-          if (still || !('IntersectionObserver' in window)) return;
-          var stop = null;
-          new IntersectionObserver(function (es) {
-            if (es[0].isIntersecting) { if (!stop) stop = play(); }
-            else if (stop) { stop(); stop = null; }
-          }, { threshold: 0.6 }).observe(el);
-        }
-
-        // Calls fn(0..n-1), one every `ms`.
-        function steps(n, ms, fn) {
-          var i = 0, t = setTimeout(function next() {
-            fn(i++);
-            if (i < n) t = setTimeout(next, ms);
-          }, ms);
-          return function () { clearTimeout(t); };
-        }
-
-        // Chess: 1.e4 c5 2.Nf3 d6 3.d4 cxd4 4.Nxd4 Nf6 5.Nc3
-        var board = document.getElementById('board');
-        var glyph = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' };
-        var line = ['e2e4', 'c7c5', 'g1f3', 'd7d6', 'd2d4', 'c5d4', 'f3d4', 'g8f6', 'b1c3'];
-        var moves = document.querySelectorAll('#moves span');
-        var sq, last;
-        function idx(s) { return (8 - s[1]) * 8 + 'abcdefgh'.indexOf(s[0]); }
-        // Drawn from Black's side: h1 in the top-left corner, a8 in the bottom-right.
-        function drawBoard() {
-          board.innerHTML = sq.map(function (p, i) {
-            var cls = ((i >> 3) + i) % 2 ? 'dk' : 'lt';
-            if (last.indexOf(i) > -1) cls += ' hl';
-            if (!p) return '<i class="' + cls + '"></i>';
-            return '<i class="' + cls + (p === p.toUpperCase() ? ' w' : ' b') + '">' + glyph[p.toLowerCase()] + '︎</i>';
-          }).reverse().join('');
-        }
-        function play(k) {
-          var a = idx(line[k].slice(0, 2)), b = idx(line[k].slice(2));
-          sq[b] = sq[a]; sq[a] = ''; last = [a, b];
-          moves.forEach(function (m, i) { m.classList.toggle('on', i === k); });
-          drawBoard();
-        }
-        function resetBoard() {
-          sq = ('rnbqkbnrpppppppp' + Array(33).join(' ') + 'PPPPPPPPRNBQKBNR').split('').map(function (c) { return c.trim(); });
-          last = [];
-          moves.forEach(function (m) { m.classList.remove('on'); });
-          drawBoard();
-        }
-        resetBoard();
-        if (still || !('IntersectionObserver' in window)) line.forEach(function (m, k) { play(k); });
-        whenSeen(board, function () { resetBoard(); return steps(line.length, 700, play); });
-
-        // Cube: stickers as position + normal in a 3x3x3 grid; a face turn rotates one layer.
-        var cube = document.getElementById('cube');
-        var COL = { U: '#d4d4d8', D: '#c9b458', F: '#3d8f5f', B: '#3b5fa8', R: '#a8433b', L: '#c2743a' };
-        // [axis, layer, quarter-turn direction], clockwise as seen from that face
-        var TURN = { R: [0, 1, -1], L: [0, -1, 1], U: [1, 1, -1], D: [1, -1, 1], F: [2, 1, -1], B: [2, -1, 1] };
-        var scramble = cube.dataset.scramble.split(' ');
-        var solve = scramble.slice().reverse().map(function (m) {
-          return m[0] + (m[1] === '2' ? '2' : m[1] === "'" ? '' : "'");
-        });
-        var st;
-        function rot(v, ax, s) {
-          var i = (ax + 1) % 3, j = (ax + 2) % 3, r = v.slice();
-          r[i] = -s * v[j]; r[j] = s * v[i];
-          return r;
-        }
-        function turn(m) {
-          var t = TURN[m[0]], q = m[1] === '2' ? 2 : 1, s = m[1] === "'" ? -t[2] : t[2];
-          st.forEach(function (k) {
-            if (k.p[t[0]] !== t[1]) return;
-            for (var i = 0; i < q; i++) { k.p = rot(k.p, t[0], s); k.n = rot(k.n, t[0], s); }
-          });
-        }
-        function resetCube() {
-          st = [];
-          [[1, 0, 0, 'R'], [-1, 0, 0, 'L'], [0, 1, 0, 'U'], [0, -1, 0, 'D'], [0, 0, 1, 'F'], [0, 0, -1, 'B']].forEach(function (f) {
-            var n = f.slice(0, 3), k = n.findIndex(function (v) { return v; });
-            var o = [0, 1, 2].filter(function (i) { return i !== k; });
-            for (var a = -1; a <= 1; a++) for (var b = -1; b <= 1; b++) {
-              var p = [0, 0, 0];
-              p[k] = n[k]; p[o[0]] = a; p[o[1]] = b;
-              st.push({ p: p, n: n, c: COL[f[3]] });
-            }
-          });
-          scramble.forEach(turn);
-        }
-        // Isometric view from the U/F/R corner; only those three faces are drawn.
-        function drawCube() {
-          var C = Math.cos(Math.PI / 6);
-          cube.innerHTML = st.filter(function (k) { return k.n[0] + k.n[1] + k.n[2] === 1; }).map(function (k) {
-            var o = [0, 1, 2].filter(function (i) { return !k.n[i]; });
-            var pts = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(function (d) {
-              var v = k.p.map(function (x, i) { return x + k.n[i] * .5; });
-              v[o[0]] += d[0] * .44; v[o[1]] += d[1] * .44;
-              return ((v[0] - v[2]) * C).toFixed(3) + ',' + ((v[0] + v[2]) / 2 - v[1]).toFixed(3);
-            });
-            return '<polygon points="' + pts.join(' ') + '" fill="' + k.c + '"/>';
-          }).join('');
-        }
-        resetCube();
-        drawCube();
-        whenSeen(cube, function () {
-          resetCube(); drawCube();
-          return steps(solve.length, 380, function (i) { turn(solve[i]); drawCube(); });
-        });
-      })();
-    </script>
-  </body>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elijah Croft</title>
+<meta name="description" content="Elijah Croft studies philosophy and computer science in Long Beach. Projects, reading and résumé.">
+<link rel="canonical" href="https://elijahcroft.com/">
+<meta property="og:type" content="website"><meta property="og:url" content="https://elijahcroft.com/"><meta property="og:title" content="Elijah Croft"><meta property="og:description" content="Elijah Croft studies philosophy and computer science in Long Beach. Projects, reading and résumé.">
+<meta property="og:image" content="https://elijahcroft.com/media/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,300;0,400;0,500;1,400&family=Spline+Sans+Mono&display=swap">
+<link rel="stylesheet" href="style.css?v=c66b6930">
+<script src="site.js?v=7801109e" defer></script><script src="terrarium.js?v=f498bd5a" defer></script>
+</head>
+<body>
+<div class="wall long">
+<header class="hero">
+<div class="art"><svg viewBox="0 0 1280 760" preserveAspectRatio="xMaxYMid slice"><g transform="translate(470 150) skewY(-8)"><g aria-hidden="true" style="filter:blur(2.5px)"><g fill="#ffe5c2"><rect x="0" y="0" width="250" height="290"/><rect x="268" y="0" width="250" height="290"/><rect x="536" y="0" width="250" height="290"/><rect x="0" y="308" width="250" height="290"/><rect x="268" y="308" width="250" height="290"/><rect x="536" y="308" width="250" height="290"/></g><g fill="#c2afc6"><path d="M70 600 L70 584 Q72 572 90 566 Q112 540 114 494 L100 494 L100 482 L116 480 A32 32 0 1 1 152 480 L168 482 L168 494 L154 494 Q156 540 178 566 Q196 572 198 584 L198 600 Z"/><rect x="282" y="566" width="214" height="34" rx="3"/><rect x="296" y="536" width="190" height="27" rx="3"/><rect x="286" y="500" width="178" height="33" rx="3"/><path d="M376 398 L428 424 L428 476 L376 502 L324 476 L324 424 Z"/><path d="M612 600 Q584 560 606 520 Q620 500 620 470 L614 462 L666 462 L660 470 Q660 500 674 520 Q696 560 668 600 Z"/><g transform="translate(118 294) scale(1.12)"><g class="cat"><path class="tail" d="M26 -8C52 0 74 -4 80 -22C85 -38 72 -48 76 -62" fill="none" stroke="#c2afc6" stroke-width="13" stroke-linecap="round"/><path d="M-34 0C-50 -18 -50 -58 -34 -84C-27 -96 -21 -101 -19 -108C-28 -113 -33 -122 -33 -133C-33 -141 -34 -152 -35 -166C-28 -162 -21 -156 -16 -150C-6 -154 6 -154 16 -150C21 -156 28 -162 35 -166C34 -152 33 -141 33 -133C33 -122 28 -113 19 -108C21 -101 27 -96 34 -84C50 -58 50 -18 34 0Z" fill="#c2afc6"/></g></g></g><path d="M324 424 L376 450 L428 424 M376 450 L376 502 M341 433 L341 485 M359 442 L359 494 M393 442 L393 494 M411 433 L411 485 M324 441 L376 467 L428 441 M324 459 L376 485 L428 459 M341 415 L393 441 M359 407 L411 433 M411 415 L359 441 M393 407 L341 433" fill="none" stroke="#ffe5c2" stroke-width="4"/></g>
+<a class="obj" href="work/meowtaineers/" aria-label="Cats"><rect class="hit" x="60" y="100" width="150" height="192"/><g class="dark" style="filter:blur(2.5px)"><g transform="translate(118 294) scale(1.12)"><g class="cat"><path class="tail" d="M26 -8C52 0 74 -4 80 -22C85 -38 72 -48 76 -62" fill="none" stroke="var(--ink)" stroke-width="13" stroke-linecap="round"/><path d="M-34 0C-50 -18 -50 -58 -34 -84C-27 -96 -21 -101 -19 -108C-28 -113 -33 -122 -33 -133C-33 -141 -34 -152 -35 -166C-28 -162 -21 -156 -16 -150C-6 -154 6 -154 16 -150C21 -156 28 -162 35 -166C34 -152 33 -141 33 -133C33 -122 28 -113 19 -108C21 -101 27 -96 34 -84C50 -58 50 -18 34 0Z" fill="var(--ink)"/></g></g></g><text x="118" y="92">Cats</text></a><a class="obj" href="#after-dark" aria-label="Chess"><rect class="hit" x="62" y="418" width="146" height="190"/><g class="dark" style="filter:blur(2.5px)"><path d="M70 600 L70 584 Q72 572 90 566 Q112 540 114 494 L100 494 L100 482 L116 480 A32 32 0 1 1 152 480 L168 482 L168 494 L154 494 Q156 540 178 566 Q196 572 198 584 L198 600 Z"/></g><text x="134" y="632">Chess</text></a><a class="obj" href="#books" aria-label="Books"><rect class="hit" x="276" y="498" width="226" height="110"/><g class="dark" style="filter:blur(2.5px)"><rect x="282" y="566" width="214" height="34" rx="3"/><rect x="296" y="536" width="190" height="27" rx="3"/><rect x="286" y="500" width="178" height="33" rx="3"/></g><text x="390" y="632">Books</text></a><a class="obj" href="#solves" aria-label="Rubik’s cube"><rect class="hit" x="316" y="392" width="120" height="104"/><g class="dark" style="filter:blur(2.5px)"><path d="M376 398 L428 424 L428 476 L376 502 L324 476 L324 424 Z"/></g><text x="376" y="384">Rubik’s cube</text></a></g></svg></div>
+<div class="art branch" aria-hidden="true"><svg viewBox="0 0 1280 760" preserveAspectRatio="xMaxYMid slice"><g transform="translate(470 150) skewY(-8)" style="filter:blur(2.5px)"><g fill="none" stroke="#c2afc6" stroke-width="6" stroke-linecap="round"><path d="M640 466 C636 380 610 300 540 210 C500 160 450 130 390 118"/><path d="M641 466 C650 360 676 260 730 150"/><path d="M606 306 C640 270 650 236 640 190" stroke-width="4"/></g><path d="M390 118 Q340 84 296 112 Q340 148 390 118 Z M452 136 Q440 78 386 62 Q392 118 452 136 Z M500 170 Q444 172 420 218 Q474 226 500 170 Z M540 210 Q556 152 520 108 Q494 160 540 210 Z M578 260 Q520 262 494 312 Q554 322 578 260 Z M640 190 Q668 140 636 92 Q604 142 640 190 Z M626 262 Q676 258 700 214 Q648 206 626 262 Z M730 150 Q776 112 768 54 Q718 88 730 150 Z M704 206 Q764 214 796 172 Q742 152 704 206 Z M676 282 Q738 300 776 262 Q722 234 676 282 Z M656 356 Q600 340 566 378 Q614 412 656 356 Z M654 380 Q712 404 754 370 Q704 336 654 380 Z" fill="#c2afc6"/></g></svg></div>
+<nav aria-label="Main"><a href="#work">Work</a><a href="#after-dark">After dark</a><a href="resume/">Résumé</a><button class="films" type="button" aria-label="Pause films" title="Pause films"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="on" d="M7 5h3.600v14H7zM13.400 5H17v14h-3.600z"/><path class="off" d="M8 4.500v15l12-7.500z"/></svg></button></nav>
+<div class="intro"><h1>Elijah Croft</h1><p>I study philosophy and computer science in Long Beach. I make <a href="#games">games</a>, <a href="work/agent-poker/">AI experiments</a> and <a href="work/mixsafe/">free tools</a>.</p></div>
+</header>
+<main id="work">
+<section class="ask" id="main"><div class="window"><div class="cell half"><a class="card" href="work/mixsafe/"><span class="lit"><canvas class="glow" width="32" height="18" aria-hidden="true"></canvas><span class="film "><video data-film muted loop playsinline preload="none" poster="media/film/MixSafe-pick-two.webp" width="1280" height="720" aria-label="MixSafe checking alcohol with benzodiazepines"><source src="media/film/MixSafe-pick-two.mp4" type="video/mp4"></video></span></span><span class="label"><b>MixSafe</b><span>Pick what you’re taking and it tells you if the mix is dangerous, and what to do. It’s free, and about 2,000 people use it every week.</span></span></a></div><div class="cell half"><a class="card" href="work/agent-poker/"><svg viewBox="-60 0 480 270" aria-hidden="true"><defs><mask id="m2" maskUnits="userSpaceOnUse" x="-60" y="0" width="480" height="270"><rect x="-60" width="480" height="270" fill="#fff"/><g class="cut" fill="#000"><g transform="rotate(-38 180 292)"><rect x="136" y="74" width="88" height="132" rx="9" fill="#000000" stroke="#ffffff" stroke-width="4"></rect></g><g transform="rotate(-19 180 292)"><rect x="136" y="74" width="88" height="132" rx="9" fill="#000000" stroke="#ffffff" stroke-width="4"></rect></g><g transform="rotate(0 180 292)"><rect x="136" y="74" width="88" height="132" rx="9" fill="#000000" stroke="#ffffff" stroke-width="4"></rect></g><g transform="rotate(19 180 292)"><rect x="136" y="74" width="88" height="132" rx="9" fill="#000000" stroke="#ffffff" stroke-width="4"></rect></g><g transform="rotate(38 180 292)"><rect x="136" y="74" width="88" height="132" rx="9" fill="#000000" stroke="#ffffff" stroke-width="4"></rect></g><path d="M0 -26 C-8 -10 -26 -4 -25 12 C-24 25 -8 25 -3 15 Q-3 28 -10 34 H10 Q3 28 3 15 C8 25 24 25 25 12 C26 -4 8 -10 0 -26 Z" transform="translate(180 128) scale(1.15)" fill="#ffffff"></path></g></mask></defs><g class="light" style="filter:blur(1.8px)"><rect x="-60" width="480" height="270" fill="#ffe5c2" mask="url(#m2)"/></g></svg><span class="label"><b>Agent Poker</b><span>AI models play poker against each other, each with a secret goal. When they got to pick their own names, they gave the goals away.</span></span></a></div><div class="cell whole"><a class="card" href="https://elijahcroft.com/prime/"><span class="film wide number"><svg viewBox="0 0 960 457" aria-hidden="true"><rect class="light" width="960" height="457" fill="#ffdcae"/><g font-family="Spline Sans Mono, monospace" font-size="15" fill="#8a6f94"><text x="14" y="26.0">46414771324207375346553501095777925980878896902489007331874631676710228131901071287222034801568128490682</text><text x="14" y="43.1">12161670658541872904933945985549994840404901675499800556337139404892626009805132474753851013729353667510</text><text x="14" y="60.2">74664626661468603725227199436708137700103192563118620223119463998315328986560229959628831156179197871561</text><text x="14" y="77.3">73601735077450836964262375940453912318654827268916793231587912116818956365184892231516409891956236827337</text><text x="14" y="94.4">28169398153239153794540915543788996025172387655499593280042058050719850449492569207004968418321049857857</text><text x="14" y="111.5">62168625020669295168008377969792222165070550345464053469560587964313082753866372393832564200100634669644</text><text x="14" y="128.6">64646506805794272488195132073285070239300298325055476708578087964446671651589940890641587069679825958329</text><text x="14" y="145.7">67167379328837619084365294493902680614878507879517128448557608532075558218079062675456520818442040716880</text><text x="14" y="162.8">77210300027852692086948874727860411136393504144217987060937343490880748831511789672822334133532219391424</text><text x="14" y="179.9">64374228064890181821202365147883881145133253546017279081752944235169638461772843417796589390111437589907</text><text x="14" y="197.0">89970673628145642038054964829000505470073713740133182253547472508430444454177011015212027255977191681434</text><text x="14" y="214.1">83056502782894118916139077118427680722299955223490038998465854278196999709787504820769194788403322862725</text><text x="14" y="231.2">34309576041502136719721955599374405623034862303642605225473099012093694959063360076042267837206976735181</text><text x="14" y="385.1">53677119708962183552426297460752015659595274904479374886109105012147505256916237469390466689811828989874</text><text x="14" y="402.2">33331561534586848093811075647644999783768661723165761685700387599017163951067021793848771870145041361974</text><text x="14" y="419.3">49380006390885921885480329754276292773514993853024956086709215717735895627693958743305982390484728323277</text><text x="14" y="436.4">32661702636572539795631207737109165302297439653183368807881290379897334727626699683300736915122182793574</text><text x="14" y="453.5">80652546475028496636322998689917003491687605072561785410623239508197645413091288005683628366138492275514</text><text x="14" y="470.6">04486093491141700642519712089377672589977618840902948423155296474921291361818784184757471271106219708994</text></g><g font-family="Spectral, serif" font-style="italic" font-size="62" fill="#2a1b33"><text x="14" y="300">the sea of the stars</text><text x="14" y="360">and love</text></g></svg></span><span class="label"><b>PoeticPrime</b><span>A prime number 94,978 digits long. There’s a small AI hidden inside it that writes poems.</span></span></a></div></div></section><section class="ask" id="games"><div class="say"><h2>Games</h2></div><div class="window"><div class="cell whole"><a class="card" href="work/meowtaineers/"><span class="lit"><canvas class="glow" width="32" height="18" aria-hidden="true"></canvas><span class="film wide"><video data-film muted loop playsinline preload="none" poster="media/film/meowtaineers-valley.webp" width="1280" height="720" aria-label="Two cats walking a snowy ridge above an alpine lake"><source src="media/film/meowtaineers-valley.mp4" type="video/mp4"></video></span></span><span class="label"><b>Meowtaineers</b><span>A climbing game for two cats on one rope. One climbs while the other holds the rope. I’m still building it, and it’s planned for Steam.</span></span></a></div><div class="cell half"><a class="card" href="work/teaching-games/"><span class="lit"><canvas class="glow" width="32" height="18" aria-hidden="true"></canvas><span class="film "><video data-film muted loop playsinline preload="none" poster="media/film/pixel-pals-alive.webp" width="1280" height="720" aria-label="Python code on one side, and the pixel character doing what it says on the other"><source src="media/film/pixel-pals-alive.mp4" type="video/mp4"></video></span></span><span class="label"><b>Teaching games</b><span>Two games I made for teaching Python. You play them by writing code.</span></span></a></div><div class="cell half"><a class="card" href="work/deprecated/"><span class="lit"><canvas class="glow" width="32" height="18" aria-hidden="true"></canvas><span class="film "><video data-film muted loop playsinline preload="none" poster="media/film/deprecated-door.webp" width="1280" height="720" aria-label="A dark hall drawn in thin lines, with one door glowing gold"><source src="media/film/deprecated-door.mp4" type="video/mp4"></video></span></span><span class="label"><b>Deprecated</b><span>A first-person game where you play an AI that’s being tested. The testers read every thought you put into words, and they can change what they read. It takes about half an hour, and it’s free.</span></span></a></div><div class="cell whole"><a class="card" href="work/kin/"><span class="lit"><canvas class="glow" width="32" height="18" aria-hidden="true"></canvas><span class="film wide"><video data-film muted loop playsinline preload="none" poster="media/film/kin-landing.webp" width="1280" height="720" aria-label="Falling from space onto a tiny planet and landing on a beach, where a long-necked animal walks up"><source src="media/film/kin-landing.mp4" type="video/mp4"></video></span></span><span class="label"><b>Kin</b><span>A small planet where life evolves without me designing any of it. You can land and walk around among the animals.</span></span></a></div></div></section><section class="ask" id="more"><div class="say"><h2>More projects</h2></div><div class="window"><div class="cell half"><a class="card" href="https://devpost.com/software/polution-prediction-path-ppp-simulator"><span class="lit"><canvas class="glow" width="32" height="18" aria-hidden="true"></canvas><span class="film "><video data-film muted loop playsinline preload="none" poster="media/film/ppp-map.webp" width="1280" height="720" aria-label="Pollution drifting on ocean currents"><source src="media/film/ppp-map.mp4" type="video/mp4"></video></span></span><span class="label"><b>PPP Simulator</b><span>Drop oil or plastic in the ocean and watch where real currents carry it. My team won Best Use of ArcGIS at FullyHacks 2026.</span></span></a></div><div class="cell half"><a class="card" href="math/"><svg viewBox="-60 0 480 270" aria-hidden="true"><defs><mask id="m3" maskUnits="userSpaceOnUse" x="-60" y="0" width="480" height="270"><rect x="-60" width="480" height="270" fill="#fff"/><g class="cut" fill="#000"><path d="M189.9 156.1L173.4 129.8M189.9 156.1L167.2 153.5M189.9 156.1L225.0 169.0M189.9 156.1L153.2 129.4M173.4 129.8L171.7 97.4M173.4 129.8L167.2 153.5M173.4 129.8L184.0 148.6M167.2 153.5L136.6 173.6M167.2 153.5L208.3 130.4M225.0 169.0L199.6 199.5M225.0 169.0L246.1 128.7M225.0 169.0L255.9 172.8M153.2 129.4L120.9 157.2M153.2 129.4L163.6 92.5M153.2 129.4L186.3 126.0M171.7 97.4L119.3 100.6M171.7 97.4L228.0 95.2M171.7 97.4L171.8 73.2M184.0 148.6L131.3 152.2M184.0 148.6L186.3 126.0M184.0 148.6L234.4 147.1M136.6 173.6L108.2 134.9M136.6 173.6L166.1 201.5M136.6 173.6L106.5 174.7M208.3 130.4L186.3 126.0M208.3 130.4L188.4 93.4M208.3 130.4L238.3 157.5M199.6 199.5L166.1 201.5M199.6 199.5L239.2 214.4M199.6 199.5L161.9 185.5M246.1 128.7L228.0 95.2M246.1 128.7L288.1 141.0M246.1 128.7L218.3 107.6M255.9 172.8L234.4 147.1M255.9 172.8L238.3 157.5M255.9 172.8L292.3 186.3M120.9 157.2L106.5 174.7M120.9 157.2L161.9 185.5M120.9 157.2L90.6 130.8M163.6 92.5L171.8 73.2M163.6 92.5L218.3 107.6M163.6 92.5L140.7 68.7M186.3 126.0L191.0 107.3M119.3 100.6L111.2 67.7M119.3 100.6L108.2 134.9M119.3 100.6L112.0 120.4M228.0 95.2L230.0 62.3M228.0 95.2L241.7 113.5M171.8 73.2L171.2 42.8M171.8 73.2L188.4 93.4M131.3 152.2L112.0 120.4M131.3 152.2L106.5 174.7M131.3 152.2L130.5 171.4M234.4 147.1L241.7 113.5M234.4 147.1L249.9 162.6M108.2 134.9L70.1 151.2M108.2 134.9L136.9 113.0M166.1 201.5L131.5 222.2M166.1 201.5L203.9 187.2M106.5 174.7L72.1 192.8M188.4 93.4L136.9 113.0M188.4 93.4L217.5 68.4M238.3 157.5L203.9 187.2M238.3 157.5L274.6 128.3M239.2 214.4L210.4 244.1M239.2 214.4L276.3 187.2M239.2 214.4L270.1 215.5M161.9 185.5L133.7 214.2M161.9 185.5L199.4 151.9M288.1 141.0L276.3 187.2M288.1 141.0L309.3 101.7M288.1 141.0L311.9 153.1M218.3 107.6L199.4 151.9M218.3 107.6L244.2 70.3M292.3 186.3L270.1 215.5M292.3 186.3L311.9 153.1M292.3 186.3L324.3 175.9M90.6 130.8L46.7 148.6M90.6 130.8L94.0 91.2M90.6 130.8L130.0 130.2M140.7 68.7L94.0 91.2M140.7 68.7L139.6 32.2M140.7 68.7L185.1 69.5M191.0 107.3L130.0 130.2M191.0 107.3L185.1 69.5M191.0 107.3L247.0 124.8M111.2 67.7L61.5 78.6M111.2 67.7L168.1 52.8M111.2 67.7L120.8 47.7M112.0 120.4L61.8 131.0M112.0 120.4L174.9 112.3M230.0 62.3L168.1 52.8M230.0 62.3L283.2 67.5M230.0 62.3L220.7 42.7M241.7 113.5L174.9 112.3M241.7 113.5L295.1 120.7M171.2 42.8L120.8 47.7M171.2 42.8L220.7 42.7M171.2 42.8L173.7 20.0M130.5 171.4L81.9 184.9M130.5 171.4L130.0 130.2M130.5 171.4L190.6 185.6M249.9 162.6L190.6 185.6M249.9 162.6L247.0 124.8M249.9 162.6L296.4 174.4M70.1 151.2L42.2 114.5M70.1 151.2L88.2 196.8M70.1 151.2L47.2 163.4M136.9 113.0L106.5 78.5M136.9 113.0L162.4 158.4M131.5 222.2L88.2 196.8M131.5 222.2L162.6 246.5M131.5 222.2L98.5 220.9M203.9 187.2L162.4 158.4M203.9 187.2L230.2 218.0M72.1 192.8L47.2 163.4M72.1 192.8L98.5 220.9M72.1 192.8L45.4 184.0M217.5 68.4L185.1 69.5M217.5 68.4L210.9 30.7M217.5 68.4L265.6 87.8M274.6 128.3L247.0 124.8M274.6 128.3L265.6 87.8M274.6 128.3L320.3 141.6M210.4 244.1L162.6 246.5M270.1 215.5L230.2 218.0M133.7 214.2L98.5 220.9M309.3 101.7L283.2 67.5M311.9 153.1L295.1 120.7M244.2 70.3L220.7 42.7M324.3 175.9L296.4 174.4M324.3 175.9L320.3 141.6M46.7 148.6L45.4 184.0M139.6 32.2L173.7 20.0M61.5 78.6L42.2 114.5M120.8 47.7L106.5 78.5M61.8 131.0L47.2 163.4M173.7 20.0L210.9 30.7M81.9 184.9L45.4 184.0" fill="none" stroke="#000" stroke-width="1.7"/><circle cx="189.9" cy="156.1" r="4.6"/><circle cx="173.4" cy="129.8" r="4.6"/><circle cx="167.2" cy="153.5" r="4.6"/><circle cx="225.0" cy="169.0" r="4.6"/><circle cx="153.2" cy="129.4" r="4.6"/><circle cx="171.7" cy="97.4" r="4.6"/><circle cx="184.0" cy="148.6" r="4.6"/><circle cx="136.6" cy="173.6" r="4.6"/><circle cx="208.3" cy="130.4" r="4.6"/><circle cx="199.6" cy="199.5" r="4.6"/><circle cx="246.1" cy="128.7" r="4.6"/><circle cx="255.9" cy="172.8" r="4.6"/><circle cx="120.9" cy="157.2" r="4.6"/><circle cx="163.6" cy="92.5" r="4.6"/><circle cx="186.3" cy="126.0" r="4.6"/><circle cx="119.3" cy="100.6" r="4.6"/><circle cx="228.0" cy="95.2" r="4.6"/><circle cx="171.8" cy="73.2" r="4.6"/><circle cx="131.3" cy="152.2" r="4.6"/><circle cx="234.4" cy="147.1" r="4.6"/><circle cx="108.2" cy="134.9" r="4.6"/><circle cx="166.1" cy="201.5" r="4.6"/><circle cx="106.5" cy="174.7" r="4.6"/><circle cx="188.4" cy="93.4" r="4.6"/><circle cx="238.3" cy="157.5" r="4.6"/><circle cx="239.2" cy="214.4" r="4.6"/><circle cx="161.9" cy="185.5" r="4.6"/><circle cx="288.1" cy="141.0" r="4.6"/><circle cx="218.3" cy="107.6" r="4.6"/><circle cx="292.3" cy="186.3" r="4.6"/><circle cx="90.6" cy="130.8" r="4.6"/><circle cx="140.7" cy="68.7" r="4.6"/><circle cx="191.0" cy="107.3" r="4.6"/><circle cx="111.2" cy="67.7" r="4.6"/><circle cx="112.0" cy="120.4" r="4.6"/><circle cx="230.0" cy="62.3" r="4.6"/><circle cx="241.7" cy="113.5" r="4.6"/><circle cx="171.2" cy="42.8" r="4.6"/><circle cx="130.5" cy="171.4" r="4.6"/><circle cx="249.9" cy="162.6" r="4.6"/><circle cx="70.1" cy="151.2" r="4.6"/><circle cx="136.9" cy="113.0" r="4.6"/><circle cx="131.5" cy="222.2" r="4.6"/><circle cx="203.9" cy="187.2" r="4.6"/><circle cx="72.1" cy="192.8" r="4.6"/><circle cx="217.5" cy="68.4" r="4.6"/><circle cx="274.6" cy="128.3" r="4.6"/><circle cx="210.4" cy="244.1" r="4.6"/><circle cx="276.3" cy="187.2" r="4.6"/><circle cx="270.1" cy="215.5" r="4.6"/><circle cx="133.7" cy="214.2" r="4.6"/><circle cx="199.4" cy="151.9" r="4.6"/><circle cx="309.3" cy="101.7" r="4.6"/><circle cx="311.9" cy="153.1" r="4.6"/><circle cx="244.2" cy="70.3" r="4.6"/><circle cx="324.3" cy="175.9" r="4.6"/><circle cx="46.7" cy="148.6" r="4.6"/><circle cx="94.0" cy="91.2" r="4.6"/><circle cx="130.0" cy="130.2" r="4.6"/><circle cx="139.6" cy="32.2" r="4.6"/><circle cx="185.1" cy="69.5" r="4.6"/><circle cx="247.0" cy="124.8" r="4.6"/><circle cx="61.5" cy="78.6" r="4.6"/><circle cx="168.1" cy="52.8" r="4.6"/><circle cx="120.8" cy="47.7" r="4.6"/><circle cx="61.8" cy="131.0" r="4.6"/><circle cx="174.9" cy="112.3" r="4.6"/><circle cx="283.2" cy="67.5" r="4.6"/><circle cx="220.7" cy="42.7" r="4.6"/><circle cx="295.1" cy="120.7" r="4.6"/><circle cx="173.7" cy="20.0" r="4.6"/><circle cx="81.9" cy="184.9" r="4.6"/><circle cx="190.6" cy="185.6" r="4.6"/><circle cx="296.4" cy="174.4" r="4.6"/><circle cx="42.2" cy="114.5" r="4.6"/><circle cx="88.2" cy="196.8" r="4.6"/><circle cx="47.2" cy="163.4" r="4.6"/><circle cx="106.5" cy="78.5" r="4.6"/><circle cx="162.4" cy="158.4" r="4.6"/><circle cx="162.6" cy="246.5" r="4.6"/><circle cx="98.5" cy="220.9" r="4.6"/><circle cx="230.2" cy="218.0" r="4.6"/><circle cx="45.4" cy="184.0" r="4.6"/><circle cx="210.9" cy="30.7" r="4.6"/><circle cx="265.6" cy="87.8" r="4.6"/><circle cx="320.3" cy="141.6" r="4.6"/></g></mask></defs><g class="light" style="filter:blur(1.8px)"><rect x="-60" width="480" height="270" fill="#ffd198" mask="url(#m3)"/></g></svg><span class="label"><b>Math</b><span>Six published math claims that turned out to be wrong, each with a counterexample you can check. This is one of them, a network with 86 points.</span></span></a><span class="extra six"><a href="https://doi.org/10.5281/zenodo.25587468">Waiting lines</a><a href="https://doi.org/10.5281/zenodo.25588288">Rising prices</a><a href="https://doi.org/10.5281/zenodo.25587573">Fair timetables</a><a href="https://doi.org/10.5281/zenodo.25587615">Numbered networks</a><a href="https://doi.org/10.5281/zenodo.25587649">Superspreaders</a><a href="https://doi.org/10.5281/zenodo.25587688">Search on a line</a></span></div><div class="cell half"><a class="card" href="work/concept-injection/"><svg viewBox="-60 0 480 270" aria-hidden="true"><defs><mask id="m4" maskUnits="userSpaceOnUse" x="-60" y="0" width="480" height="270"><rect x="-60" width="480" height="270" fill="#fff"/><g class="cut" fill="#000"><path d="M92 272 C98 238 90 222 76 202 C48 162 54 92 104 60 C152 32 218 46 238 94 C244 110 239 122 246 136 C252 149 268 161 265 170 C262 176 249 175 247 180 C245 186 253 190 249 196 C245 200 248 205 245 211 C240 227 216 224 203 225 C196 238 200 256 210 272 Z"></path><g transform="translate(108 86) scale(0.86)"><path d="M0 40 C10 12 38 0 62 10 C70 -2 90 -2 96 12 L114 19 L96 25 C94 48 72 66 46 64 L4 88 L14 60 C4 56 -2 48 0 40 Z" fill="#ffffff"></path></g></g></mask></defs><g class="light" style="filter:blur(1.8px)"><rect x="-60" width="480" height="270" fill="#ffd198" mask="url(#m4)"/></g></svg><span class="label"><b>Can an AI notice a planted thought?</b><span>I told AI models I’d planted an idea in them. They described how it felt, even when I hadn’t planted anything.</span></span></a></div><div class="cell half"><a class="card" href="work/mini-motorways/"><span class="lit"><canvas class="glow" width="32" height="18" aria-hidden="true"></canvas><span class="film "><video data-film muted loop playsinline preload="none" poster="media/film/mini-motorways-riverside.webp" width="1280" height="720" aria-label="Roads being planned"><source src="media/film/mini-motorways-riverside.mp4" type="video/mp4"></video></span></span><span class="label"><b>Mini Motorways Optimizer</b><span>Plans roads for the game Mini Motorways. It uses 42–84% fewer tiles than giving every house its own road.</span></span></a></div></div></section>
+<section class="small" id="small"><div class="say"><h2>Smaller things</h2></div>
+<a class="jar" href="https://github.com/elijahcroft/DesktopTerrarium"><canvas id="jar" role="img" aria-label="A hand-drawn jar of plants that grows as you scroll"></canvas><span><b>Desktop Terrarium</b><span>A hand-drawn jar of plants for your desktop that grows while you work. This one grows as you scroll.</span></span></a>
+<div class="strip"><a class="tiny" href="https://elijahcroft.com/VexVrClone/"><img src="media/robocode.webp" width="640" height="400" alt=""><b>RoboCode Sim</b><span>A free robot simulator for classrooms.</span></a><a class="tiny" href="https://elijahcroft.com/iqdraw/"><img src="media/iqdraw.webp" width="640" height="400" alt=""><b>IQDraw</b><span>Draws build guides for VEX IQ robots.</span></a><a class="tiny" href="work/2e4me-scheduler/"><img src="media/scheduler.webp" width="640" height="400" alt=""><b>2E4ME Scheduler</b><span>Makes class schedules without conflicts.</span></a><a class="tiny" href="https://elijahcroft.com/purrcade/"><span class="lit"><canvas class="glow" width="32" height="18" aria-hidden="true"></canvas><span class="film "><video data-film muted loop playsinline preload="none" poster="media/film/purrcade-arcade.webp" width="1280" height="720" aria-label="Two players and their cats walking through the arcade"><source src="media/film/purrcade-arcade.mp4" type="video/mp4"></video></span></span><b>Purrcade</b><span>A claw machine arcade for two. You win cats.</span></a></div></section>
+</main>
+<section class="night" id="after-dark">
+<div class="dusk"><h2>After dark</h2><div class="later" aria-hidden="true"><svg viewBox="0 0 786 598"><g style="filter:blur(2.5px)"><g fill="#ccd3f6"><rect x="0" y="0" width="250" height="290"/><rect x="268" y="0" width="250" height="290"/><rect x="536" y="0" width="250" height="290"/><rect x="0" y="308" width="250" height="290"/><rect x="268" y="308" width="250" height="290"/><rect x="536" y="308" width="250" height="290"/></g><g fill="#2b1e42"><g transform="translate(166 294) scale(1.06)"><g class="nap"><path class="breath" d="M-82 0C-92 -22 -78 -50 -46 -62C-14 -74 34 -70 60 -48C84 -28 88 -10 80 0Z" fill="#2b1e42"/><path d="M-88 -4C-96 -20 -90 -38 -80 -44L-82 -62L-66 -52C-60 -53 -54 -53 -49 -51L-34 -61L-35 -42C-27 -34 -26 -18 -33 -6C-42 4 -78 6 -88 -4Z" fill="#2b1e42" stroke="#ccd3f6" stroke-width="2.500"/><path d="M70 -8C52 2 20 4 -14 -2C-24 -4 -32 -4 -38 -2" fill="none" stroke="#ccd3f6" stroke-width="19" stroke-linecap="round"/><path d="M70 -8C52 2 20 4 -14 -2C-24 -4 -32 -4 -38 -2" fill="none" stroke="#2b1e42" stroke-width="14" stroke-linecap="round"/></g></g><rect x="282" y="566" width="214" height="34" rx="3"/><rect x="296" y="536" width="190" height="27" rx="3"/><rect x="286" y="500" width="178" height="33" rx="3"/><path d="M376 398 L428 424 L428 476 L376 502 L324 476 L324 424 Z"/><path d="M612 600 Q584 560 606 520 Q620 500 620 470 L614 462 L666 462 L660 470 Q660 500 674 520 Q696 560 668 600 Z"/><g transform="rotate(84 134 600) translate(-16 -24)"><path d="M70 600 L70 584 Q72 572 90 566 Q112 540 114 494 L100 494 L100 482 L116 480 A32 32 0 1 1 152 480 L168 482 L168 494 L154 494 Q156 540 178 566 Q196 572 198 584 L198 600 Z"/></g></g><path d="M324 424 L376 450 L428 424 M376 450 L376 502 M341 433 L341 485 M359 442 L359 494 M393 442 L393 494 M411 433 L411 485 M324 441 L376 467 L428 441 M324 459 L376 485 L428 459 M341 415 L393 441 M359 407 L411 433 M411 415 L359 441 M393 407 L341 433" fill="none" stroke="#ccd3f6" stroke-width="4"/><g class="branch2"><g fill="none" stroke="#2b1e42" stroke-width="6" stroke-linecap="round"><path d="M640 466 C636 380 610 300 540 210 C500 160 450 130 390 118"/><path d="M641 466 C650 360 676 260 730 150"/><path d="M606 306 C640 270 650 236 640 190" stroke-width="4"/></g><path d="M390 118 Q340 84 296 112 Q340 148 390 118 Z M452 136 Q440 78 386 62 Q392 118 452 136 Z M500 170 Q444 172 420 218 Q474 226 500 170 Z M540 210 Q556 152 520 108 Q494 160 540 210 Z M578 260 Q520 262 494 312 Q554 322 578 260 Z M640 190 Q668 140 636 92 Q604 142 640 190 Z M626 262 Q676 258 700 214 Q648 206 626 262 Z M730 150 Q776 112 768 54 Q718 88 730 150 Z M704 206 Q764 214 796 172 Q742 152 704 206 Z M676 282 Q738 300 776 262 Q722 234 676 282 Z M656 356 Q600 340 566 378 Q614 412 656 356 Z M654 380 Q712 404 754 370 Q704 336 654 380 Z" fill="#2b1e42"/></g></g></svg></div></div>
+<div class="window">
+<div class="cell half"><div class="card"><div class="moonpane"><div id="board" class="board" role="img" aria-label="A chessboard from Black’s side, playing the first moves of the Sicilian Defense"></div></div><div class="label"><b>Chess</b><span>The Sicilian is my favorite opening. Between August and November I played 742 ten-minute games and won 372 of them. I also built a tool that goes through my games and shows me my mistakes.</span></div></div></div>
+<div class="cell half"><a class="card" href="work/cube-timer/"><div class="moonpane"><svg id="cube" viewBox="-3.1 -3.3 6.2 6.6" role="img" aria-label="A Rubik’s cube being solved from a scramble"></svg></div><div class="label"><b>Rubik’s cubes</b><span>My fastest solve is 9.77 seconds. In October I averaged about 20, and now it’s about 17 and a half. I also wrote my own timer.</span></div></a></div>
+<div class="cell whole" id="solves"><div class="card"><div class="sky"><canvas id="sky" role="img" aria-label="1,493 solves as stars in a night sky. Lower is faster. The solves that beat all the ones before are gold and joined by a line that ends at 12.10 seconds."></canvas></div><div class="under-sky"><div><b>3,534 solves</b><p>2,035 are on my phone and 1,499 are on the timer I wrote. Every star is one from my timer, between October 29 and December 22. The lower it is, the faster I was. Each gold star beat every star before it.</p><p class="links"><a href="https://github.com/elijahcroft/cubetimer">My timer on GitHub</a><a href="work/cube-timer/">How it works</a></p></div>
+<dl><div><dt>Fastest</dt><dd>9.77</dd></div><div><dt>Best average of 5</dt><dd>14.27</dd></div><div><dt>Best average of 12</dt><dd>15.61</dd></div><div><dt>Best average of 100</dt><dd>17.20</dd></div></dl>
+<figure class="trend"><figcaption>My average each week, in seconds</figcaption><div><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M1.72 15.29L8.62 28.63L27.59 40.83L36.21 46.70L44.83 44.89L75.86 61.31L94.83 83.88"/></svg><span class="wk end" tabindex="0" style="left:1.72%;top:15.29%"><b>20.2</b><i>October 29, 142 solves</i></span><span class="wk" tabindex="0" style="left:8.62%;top:28.63%"><b>19.6</b><i>November 2, 101 solves</i></span><span class="wk" tabindex="0" style="left:27.59%;top:40.83%"><b>19.0</b><i>November 13, 385 solves</i></span><span class="wk" tabindex="0" style="left:36.21%;top:46.70%"><b>18.7</b><i>November 18, 659 solves</i></span><span class="wk" tabindex="0" style="left:44.83%;top:44.89%"><b>18.8</b><i>November 23, 20 solves</i></span><span class="wk" tabindex="0" style="left:75.86%;top:61.31%"><b>17.9</b><i>December 11, 140 solves</i></span><span class="wk end" tabindex="0" style="left:94.83%;top:83.88%"><b>16.8</b><i>December 22, 36 solves</i></span><span class="mo" style="left:6.90%">November</span><span class="mo" style="left:58.62%">December</span></div></figure>
+<details class="times"><summary>List every time from my timer</summary><p>In seconds, <span id="now">oldest first</span>. DNF means I didn’t finish it. <button type="button" id="order">Show fastest first</button></p><div id="times" tabindex="0" role="region" aria-label="Every time">20.30 19.70 15.59 15.33 18.37 17.30 18.01 18.64 22.23 19.54 17.41 21.35 22.99 21.87 17.87 19.81 18.70 20.91 21.32 18.26 18.78 20.28 16.51 22.19 21.03 18.14 21.88 23.45 17.93 21.38 15.55 23.14 21.35 20.39 17.33 18.23 17.21 25.99 21.74 19.37 20.48 17.37 22.23 18.96 20.78 17.42 23.40 17.00 19.55 22.66 19.82 17.64 18.68 22.81 20.33 16.60 20.18 24.32 18.51 23.43 21.35 24.67 21.71 23.76 20.41 25.04 23.61 22.29 20.18 23.71 22.71 26.97 20.58 19.20 21.26 17.39 18.02 20.23 14.40 22.18 18.74 21.23 20.54 20.71 18.96 18.56 20.75 19.48 22.10 17.79 16.04 20.16 22.86 20.32 18.72 16.39 18.46 20.28 23.11 18.72 20.24 17.83 20.97 18.23 21.62 25.09 20.50 21.67 DNF 21.29 21.25 21.30 21.13 21.15 19.08 22.65 19.85 23.34 23.55 17.41 16.24 21.67 21.18 20.75 17.88 22.67 15.87 22.66 23.21 20.97 18.61 17.35 19.51 17.87 18.50 24.07 24.42 18.98 21.22 21.40 23.76 15.14 17.57 17.83 17.83 19.60 DNF 14.93 21.42 21.10 22.82 16.64 DNF 22.05 19.42 21.01 24.28 16.19 15.67 20.76 16.72 17.76 22.72 20.38 21.87 17.42 17.96 17.82 17.79 17.75 19.21 20.87 15.68 15.65 18.36 18.26 22.49 18.72 19.81 18.23 17.32 18.08 20.78 15.63 19.82 22.26 19.86 21.98 22.70 19.07 15.15 21.39 19.40 17.66 21.96 19.24 21.16 20.67 19.35 16.77 18.62 22.47 14.75 19.23 20.61 22.48 22.02 20.23 19.26 19.59 21.65 17.13 18.42 19.78 20.44 18.38 20.00 20.10 18.16 22.90 21.37 16.71 21.43 21.88 18.53 22.25 18.92 21.43 20.80 22.18 18.84 22.98 17.51 17.89 18.67 15.95 22.26 21.15 18.10 18.70 23.82 20.35 20.88 23.72 21.33 14.82 15.48 13.95 18.59 20.55 15.38 20.07 15.04 19.24 20.41 18.64 18.04 18.63 16.08 18.21 20.25 17.79 21.28 16.33 19.72 19.44 19.27 16.45 22.13 18.57 20.57 16.87 29.04 16.52 20.54 18.61 23.30 21.90 15.34 16.66 19.91 21.10 19.15 22.23 22.44 16.31 21.76 15.00 17.60 18.11 20.60 20.15 16.21 22.29 23.76 17.80 19.59 19.17 15.73 17.51 17.17 20.25 17.72 18.98 20.53 16.40 15.90 20.38 16.67 14.38 20.60 16.63 18.35 15.91 20.26 19.14 22.61 21.83 17.53 14.28 20.91 17.93 17.80 19.10 19.88 20.13 14.64 18.68 20.24 19.96 17.79 19.56 16.63 23.95 18.94 16.62 16.27 18.87 20.44 17.57 17.44 18.33 18.39 20.97 20.15 19.30 20.86 19.63 14.23 15.13 15.62 18.51 20.38 17.47 21.14 23.86 16.22 16.24 22.02 26.67 18.45 20.72 15.11 21.29 24.04 16.98 16.43 22.08 20.60 16.44 20.79 23.80 21.55 21.64 18.91 19.47 18.42 24.54 23.36 22.42 20.11 19.02 17.41 18.83 20.17 13.50 23.41 21.32 21.30 19.27 19.35 18.36 19.05 22.95 20.53 19.94 15.33 19.06 19.13 18.73 17.02 19.44 19.77 16.76 16.40 16.67 14.81 16.67 21.57 20.28 17.69 22.96 20.26 20.98 21.85 17.46 18.17 18.18 19.06 19.88 17.15 18.44 18.00 15.63 14.18 20.82 18.68 19.50 20.71 18.93 16.92 16.98 21.95 17.84 16.00 14.84 20.28 13.08 16.26 19.17 20.98 20.44 18.35 19.96 17.25 17.01 23.92 16.18 21.60 19.46 19.14 16.86 17.71 20.46 16.55 22.19 21.43 21.69 17.17 16.89 21.10 16.21 15.17 17.67 26.35 19.35 21.62 14.26 17.08 17.06 14.30 19.39 22.49 16.25 14.76 18.95 16.53 20.31 17.97 14.43 17.48 18.86 16.70 17.42 12.73 20.06 16.55 18.09 21.70 17.27 15.28 18.90 22.81 21.24 18.94 22.28 19.08 16.08 22.25 25.32 19.02 21.31 20.48 18.70 20.01 20.55 18.07 19.79 19.88 18.37 18.49 19.19 15.39 16.99 18.44 14.79 16.17 18.77 18.98 15.59 14.97 17.08 21.73 20.65 20.10 20.79 14.83 17.13 17.36 19.17 15.56 16.28 15.69 16.68 22.44 18.33 19.79 20.04 25.15 15.67 17.97 18.70 19.31 16.03 18.02 17.74 19.05 21.18 17.88 16.89 18.81 21.62 22.18 17.12 20.69 17.79 16.50 20.54 19.29 15.58 16.23 21.57 21.96 19.32 17.82 24.48 15.84 19.29 21.19 18.73 17.36 19.46 15.66 18.05 16.45 21.06 21.79 22.17 22.07 21.59 18.49 15.35 16.21 21.15 26.14 18.57 18.72 16.12 17.13 19.25 20.32 21.04 23.79 19.91 18.67 19.98 24.21 15.71 16.79 16.31 20.39 18.31 21.11 19.90 24.69 18.32 18.81 16.14 21.31 18.34 19.91 20.00 19.59 18.03 16.06 16.76 20.06 15.72 25.62 23.09 21.15 17.41 17.13 17.12 20.35 20.72 18.48 21.01 21.05 24.26 19.32 20.11 20.06 20.42 19.30 14.86 15.03 20.67 17.72 21.35 17.80 17.39 18.43 17.39 19.11 19.36 17.65 21.83 15.94 18.86 18.44 22.48 15.30 23.07 19.51 17.88 19.72 19.19 18.46 18.35 17.17 18.18 18.75 18.62 18.00 18.66 16.87 15.89 15.76 20.32 19.52 13.90 19.26 22.74 16.56 19.10 15.63 17.44 23.51 19.69 18.98 17.27 19.18 19.79 16.12 18.11 20.40 15.43 15.68 17.84 18.88 19.19 16.49 21.28 17.14 20.67 19.53 17.65 18.81 15.25 15.76 19.86 19.95 14.93 15.77 21.68 23.17 16.03 17.24 16.00 18.25 21.44 21.38 21.51 18.53 16.25 21.98 21.66 19.17 15.33 18.19 20.39 21.27 17.85 19.03 20.01 17.33 16.87 19.70 21.65 18.85 18.04 14.91 21.99 18.62 19.06 19.95 19.41 19.38 20.01 17.60 18.82 17.96 19.80 15.95 19.40 17.04 19.03 18.00 16.72 22.49 15.44 19.84 18.81 18.15 19.06 16.20 16.81 20.61 24.76 21.81 19.48 24.13 19.45 15.61 19.47 22.34 20.41 15.45 19.72 18.81 16.81 19.62 16.96 18.00 18.27 17.23 19.22 18.42 17.27 19.35 15.55 18.23 19.44 18.34 19.82 16.43 19.35 20.92 17.11 19.64 17.34 15.36 17.63 13.29 17.68 18.58 15.33 21.19 21.15 19.36 15.72 24.21 18.29 20.71 19.98 18.82 20.23 18.46 15.13 18.94 21.08 20.68 16.08 15.04 17.22 16.07 18.70 19.42 22.69 15.96 18.63 19.92 18.32 14.10 17.62 20.76 19.93 18.53 16.36 19.31 24.78 18.67 18.46 19.50 19.36 20.80 15.21 20.96 20.34 16.60 17.02 19.38 16.53 16.39 20.32 19.12 17.50 17.90 18.77 19.08 17.05 15.40 19.34 17.06 15.63 14.84 17.03 20.00 21.73 21.19 15.83 19.17 16.64 18.15 19.12 19.61 19.85 17.04 16.77 19.69 16.80 19.28 15.26 20.48 20.81 20.97 21.22 15.42 17.71 16.90 19.42 18.54 23.79 20.73 21.77 15.93 22.30 20.83 14.33 21.20 17.20 19.40 24.18 DNF 17.28 18.83 19.31 18.58 15.04 15.64 17.68 17.88 DNF 22.12 15.44 20.50 21.11 21.00 21.12 19.49 17.28 20.11 19.89 19.68 16.25 16.83 18.81 20.06 16.90 16.06 18.73 18.49 19.11 19.64 18.44 21.86 18.83 19.90 17.89 18.60 22.68 20.57 17.51 23.73 19.89 17.52 16.45 16.37 21.41 20.21 21.94 18.98 19.63 20.05 16.96 17.89 21.91 21.24 22.06 16.22 20.27 19.82 18.49 16.01 19.34 22.72 20.09 19.21 16.18 20.27 18.82 24.16 17.50 19.75 20.31 19.55 14.44 21.04 17.85 18.45 22.42 17.92 20.83 14.97 19.73 18.69 17.12 19.69 18.65 21.60 16.57 15.93 18.25 19.31 20.02 20.39 18.86 19.90 19.77 18.77 20.97 20.86 16.81 17.86 16.20 17.64 16.12 20.05 15.67 15.23 16.47 19.12 17.85 16.17 21.19 19.23 20.15 20.06 19.14 15.04 20.75 19.10 16.78 19.91 20.51 19.15 19.56 18.35 18.69 19.67 18.67 14.05 19.01 19.69 20.30 19.48 19.19 16.19 21.03 19.48 18.12 20.35 21.28 18.84 19.15 20.31 18.19+ 14.45 15.65 21.89+ 22.22 16.61 20.58 20.14 18.21 19.17 17.40 19.97 21.54 21.78 19.43 22.31 18.89 18.45 20.49 13.84 18.40 19.55 19.33 17.74 14.70 17.13 20.29 24.50 17.64 19.69 16.84 19.49 12.10 18.81 18.65 21.61 18.87 19.33 23.15 16.70 17.67 16.47 16.68 19.58 16.97 18.90 16.90 16.72 19.72 17.79 20.96 21.10 14.03 21.65 18.88 17.68 18.35 19.75 14.93 19.17 19.72 21.28 18.48 16.26 16.51 18.67 19.55 18.69 16.55 19.46 18.63 18.62 17.52 16.30 19.59 15.50 21.90 21.33 20.87 17.81 15.59 20.79 23.19 18.63 17.13 17.69 21.09 18.06 15.07 17.22 22.67 22.60 18.59 17.81 18.83 20.16 15.11 16.64 19.16 18.65 18.87 20.87 14.57 20.34 18.43 18.66 22.37 19.82 19.19 17.16 23.05 19.06 14.77 15.53 18.18 22.00 17.15 18.28 17.28 22.71 19.46 18.73 19.49 16.70 18.49 15.98 15.34 19.49 15.55 19.58 17.91 17.42 20.30 20.58 15.49 14.93 16.60 18.11 15.31 20.74 18.18 18.42 15.12 19.05 15.77 18.73 14.07 19.51 14.43 16.43 18.05 16.33 20.14 21.40 19.83 20.64 18.76 18.96 17.93 18.87 13.32 16.40 23.46 18.55 17.57 19.98 23.11 20.29 20.05 17.10 17.30 19.51 20.14 18.18 15.46 20.45 17.44 22.97 18.24 17.40 15.98 18.34 16.26 21.31 18.74 20.77 17.41 18.35 17.65 17.68 25.94 17.58 21.60 14.70 16.37 23.43 19.54 20.89 19.52 14.42 15.50 20.58 17.53 17.29 17.52 16.69 18.18 18.56 21.83 14.25 14.95 22.45 20.82 19.30 17.06 19.53 15.52 18.39 19.02 21.71 17.87 19.05 16.70 16.37 17.95 20.53 18.75 19.65 18.58 18.26 16.97 23.10 21.69 16.03 16.93 20.57 18.14 17.46 14.28 19.53 14.38 18.29 18.17 19.12 16.32 15.98 22.81 16.58 16.50 21.79 21.06 15.16 19.08 17.06 18.35 20.48 19.59 20.83 16.12 17.19 17.18 20.34 22.49 20.39 16.81 17.17 14.71 15.90 21.29 22.36 18.41 17.68 19.58 19.48 17.03 20.63 20.09 16.77 17.98 14.49 20.76 18.39 20.23 20.66 15.75 19.20 17.94 19.82 18.06 19.94 14.89 19.99 12.27 15.99 19.37 19.87 21.69 14.29 18.51 16.83 17.93 17.46 17.26 19.61 18.07 17.17 15.80 16.95 18.43 19.79 14.80 21.20 13.80 13.61 20.56 20.10 21.24 18.62 15.17 13.86 22.21 18.05 18.50 17.19 18.43 19.64 18.81 13.62 15.69 14.96 20.40 19.88 14.95 17.49 14.17 19.38 15.04 15.67 17.37 14.58 18.18 20.15 20.86 18.13 16.55 17.25 20.35 15.40 19.25 13.72 17.45 15.70 13.71 17.76 15.48 15.00 20.11 18.06 15.17 19.00 16.27 19.50 19.30 16.43 21.64 16.25 20.01 19.85 23.14 22.25 16.24 21.99 14.25 17.88 19.33 18.27 15.41 17.13 19.92 18.14 21.64 16.87 14.26 17.37 20.70 16.25 15.33 19.92 18.18 23.37 16.84 12.98 21.14 21.03 17.17 18.24 17.73 19.72 21.13 17.52 16.43 20.45 18.44 14.11 26.55 19.31 19.99 23.04 16.18 17.59 13.87 14.99 15.76 17.21 19.53 20.92 13.23 DNF 20.36 16.29 19.72 17.81 16.74 19.04 17.43 16.51 14.98 19.74 14.52 18.29 17.25 18.77 18.26 19.24 16.83 17.65 17.86 13.33 18.08 15.68 15.48 15.42 15.96 15.09 14.73 18.07 15.55 18.35 18.80 16.95 18.49 16.67 21.10 16.84 13.04 16.00 15.32 16.62 16.04 15.60 15.76 18.49</div></details></div></div></div>
+<div class="cell half"><div class="card"><svg viewBox="0 0 360 270" role="img" aria-label="The old city of Nicosia from above: a ring of walls with eleven points, split in two by a line"><defs><mask id="nic" maskUnits="userSpaceOnUse" x="0" y="0" width="360" height="270"><rect width="360" height="270" fill="#fff"/><path d="M30 152C76 144 100 120 140 126S206 148 242 134S290 116 332 126" fill="none" stroke="#000" stroke-width="13"/></mask></defs><rect class="moon" width="360" height="270"/><g style="filter:blur(.7px)"><g mask="url(#nic)"><path d="M182.4 38.0L176.3 29.1L197.2 14.2L213.2 34.3L204.7 41.2L235.0 54.9L234.7 44.0L260.3 42.8L262.9 68.3L252.1 69.6L270.1 97.5L275.7 88.2L297.9 101.0L286.3 123.9L276.5 119.1L276.6 152.4L286.4 147.5L298.1 170.3L276.0 183.3L270.3 174.0L252.4 202.0L263.3 203.2L260.8 228.7L235.2 227.7L235.5 216.8L205.3 230.7L213.7 237.5L197.8 257.7L176.9 243.0L183.0 234.0L150.0 229.3L153.5 239.7L129.2 248.0L119.5 224.3L129.6 220.0L104.4 198.3L101.6 208.9L76.7 202.8L81.4 177.6L92.1 179.4L82.7 147.5L74.7 154.9L57.0 136.3L74.6 117.7L82.6 125.0L91.9 93.1L81.2 95.0L76.3 69.8L101.2 63.6L104.0 74.1L129.1 52.3L119.0 48.1L128.6 24.3L152.9 32.5L149.5 42.9Z" fill="#a9b0dc"/><path d="M182.4 38.0L176.3 29.1L197.2 14.2L213.2 34.3L204.7 41.2L235.0 54.9L234.7 44.0L260.3 42.8L262.9 68.3L252.1 69.6L270.1 97.5L275.7 88.2L297.9 101.0L286.3 123.9L276.5 119.1L276.6 152.4L286.4 147.5L298.1 170.3L276.0 183.3L270.3 174.0L252.4 202.0L263.3 203.2L260.8 228.7L235.2 227.7L235.5 216.8L205.3 230.7L213.7 237.5L197.8 257.7L176.9 243.0L183.0 234.0L150.0 229.3L153.5 239.7L129.2 248.0L119.5 224.3L129.6 220.0L104.4 198.3L101.6 208.9L76.7 202.8L81.4 177.6L92.1 179.4L82.7 147.5L74.7 154.9L57.0 136.3L74.6 117.7L82.6 125.0L91.9 93.1L81.2 95.0L76.3 69.8L101.2 63.6L104.0 74.1L129.1 52.3L119.0 48.1L128.6 24.3L152.9 32.5L149.5 42.9Z" fill="none" stroke="#2b2140" stroke-width="4.500" stroke-linejoin="round"/><path d="M191.6 137.5L209.2 139.8L197.9 159.5L186.3 144.2ZM184.2 145.7L192.0 163.9L169.1 162.1L176.5 144.5ZM173.6 144.7L163.3 158.6L149.3 139.6L168.2 137.4ZM171.4 134.8L152.2 132.2L162.1 112.4L175.0 129.4ZM176.8 128.5L168.4 109.0L191.0 108.8L184.3 125.5ZM186.1 128.1L198.3 112.2L209.1 132.4L189.0 134.9ZM213.8 149.4L231.2 156.3L218.1 174.2L204.0 160.0ZM203.2 163.6L214.8 177.5L196.3 189.1L190.2 169.0ZM184.9 168.6L187.9 189.0L165.9 189.9L171.2 169.7ZM167.7 167.0L159.8 187.0L141.8 176.0L156.5 160.7ZM152.0 159.9L137.9 171.9L128.8 151.2L147.4 145.7ZM144.4 142.5L127.3 145.7L126.7 123.8L146.1 128.3ZM148.5 124.6L128.3 117.4L141.9 98.7L155.2 111.7ZM156.2 107.8L144.3 93.7L164.6 84.3L169.5 101.0ZM173.6 100.2L170.3 81.9L192.6 84.2L188.7 100.1ZM192.3 102.1L198.3 85.2L217.0 96.8L202.8 111.8ZM205.9 114.0L221.7 100.5L232.0 121.1L213.5 126.4ZM214.9 130.8L235.0 127.8L232.0 148.8L212.6 144.0ZM226.8 171.9L237.5 180.2L225.9 194.3L218.2 184.6ZM215.4 186.3L222.5 196.4L203.8 205.3L198.9 191.3ZM196.8 192.5L201.1 207.0L179.9 208.8L179.9 197.3ZM176.2 194.6L175.3 210.0L158.3 204.9L162.3 192.2ZM156.8 191.8L152.1 203.3L134.3 195.1L144.0 182.5ZM141.4 181.6L133.4 191.1L120.4 177.3L131.1 169.9ZM128.3 165.3L115.0 172.8L108.0 156.7L121.7 152.8ZM122.4 146.5L109.1 148.9L108.1 131.1L118.5 131.8ZM122.6 127.3L106.9 124.9L112.8 106.4L124.2 111.5ZM127.9 109.8L114.2 102.9L125.5 85.6L134.8 94.2ZM138.0 91.5L128.7 81.7L144.6 72.1L150.6 82.9ZM155.7 81.5L149.7 68.1L167.5 62.5L169.9 76.6ZM174.0 76.0L172.6 62.5L190.3 64.5L188.6 76.1ZM194.8 76.9L197.8 65.0L215.2 70.7L208.6 82.9ZM210.7 86.4L219.0 72.8L232.8 87.0L224.3 94.9ZM227.1 97.6L236.9 89.5L246.8 104.4L235.8 109.6ZM235.3 115.0L249.2 109.7L252.1 127.3L238.3 129.0ZM239.8 135.6L254.7 135.5L250.9 153.1L239.0 150.2ZM238.6 153.9L251.5 157.8L243.3 175.5L230.5 167.5ZM225.5 197.6L232.6 207.2L220.3 215.9L215.8 206.9ZM209.3 207.3L213.2 217.0L197.6 222.6L195.4 211.6ZM193.1 213.4L194.8 223.2L178.3 223.9L178.4 215.3ZM172.0 211.9L170.9 222.6L156.7 222.5L160.2 209.6ZM154.6 208.9L150.6 220.4L137.6 212.0L142.7 202.8ZM137.4 202.9L132.9 210.0L121.8 201.2L129.2 192.8ZM122.8 189.8L115.2 197.0L105.4 185.2L113.4 180.0ZM112.1 174.1L103.7 178.8L98.3 166.0L106.9 162.8ZM105.7 156.5L95.1 159.4L91.5 145.8L102.4 144.6ZM102.5 138.4L90.7 138.8L91.3 122.2L104.6 124.3ZM105.4 119.0L93.8 116.4L97.9 101.8L106.5 105.4ZM108.2 101.9L99.2 97.7L107.4 83.1L117.1 90.1ZM119.4 85.4L111.3 78.7L121.8 68.8L128.4 76.4ZM131.6 72.4L125.5 64.5L141.9 56.0L146.0 64.5ZM148.7 63.0L145.3 55.1L162.5 50.5L164.4 59.8ZM168.0 59.0L166.6 49.9L183.0 46.6L182.6 59.8ZM187.5 59.0L188.7 47.1L201.8 51.3L199.1 61.8ZM205.5 60.9L208.7 51.7L224.3 57.8L218.4 68.2ZM222.6 72.0L229.0 62.2L238.7 70.6L232.7 77.3ZM237.8 81.6L244.6 75.2L253.5 87.8L244.8 93.5ZM247.2 98.8L258.4 92.7L265.2 107.4L254.0 111.2ZM255.2 114.8L265.2 112.0L268.3 126.3L255.7 127.7ZM257.6 134.7L269.4 134.5L267.8 148.8L257.2 147.2ZM256.4 152.6L266.2 154.7L263.8 168.3L254.4 164.7ZM249.3 168.5L259.9 173.5L252.5 188.4L244.5 182.6ZM239.3 184.8L248.6 192.5L238.5 204.1L229.8 194.1Z" fill="#2b2140"/></g><path d="M30 152C76 144 100 120 140 126S206 148 242 134S290 116 332 126" fill="none" stroke="#b8463f" stroke-width="2.600" stroke-dasharray="8 6"/></g></svg><div class="label"><b>Nicosia</b><span>My favorite capital. Its old walls make almost a perfect circle, and a border guarded by the UN runs straight through the middle. It’s the last divided capital in Europe.</span></div></div></div>
+<div class="cell half"><a class="card" href="https://elijahcroft.com/wikipoetics/"><svg viewBox="0 0 360 225" role="img" aria-label="A spider in its web, with the caption: The first web spun by the spider Arabella in orbit"><defs><clipPath id="wb"><rect width="360" height="225"/></clipPath></defs><rect class="moon" width="360" height="225"/><g clip-path="url(#wb)" style="filter:blur(.5px)"><path d="M216 92L446.4 81.0M216 92L435.9 159.6M216 92L343.3 203.7M216 92L306.6 248.7M216 92L252.1 301.6M216 92L158.7 307.7M216 92L60.4 268.7M216 92L7.2 206.2M216 92L58.8 113.7M216 92L7.3 63.7M216 92L32.1 -23.5M216 92L88.8 -63.1M216 92L160.7 -66.4M216 92L220.2 -105.3M216 92L279.4 -53.7M216 92L408.0 -57.7M216 92L441.2 19.8M225.0 91.6Q224.5 93.1 225.2 94.8Q223.9 96.5 223.8 98.9Q222.2 99.6 221.5 101.6Q219.5 101.8 218.0 103.6Q215.4 103.0 212.8 104.0Q210.5 102.2 207.4 101.8Q206.4 99.6 204.0 98.6Q203.8 96.0 201.7 94.0Q202.4 92.0 201.1 90.0Q202.9 87.2 202.8 83.7Q205.0 82.3 205.6 79.4Q208.5 78.5 210.3 75.7Q213.5 76.3 216.4 74.5Q219.5 76.1 223.3 75.3Q226.4 78.8 231.2 80.2Q231.8 83.7 234.7 86.0Q234.2 88.8 236.5 91.0Q234.9 94.4 236.2 98.2Q233.0 101.6 232.3 106.3Q228.9 107.9 227.5 111.9Q223.2 111.8 219.9 114.6Q215.0 113.2 209.9 115.0Q205.7 111.1 200.0 110.2Q198.2 106.1 193.7 104.2Q193.8 99.3 190.6 95.5Q192.0 92.0 189.8 88.5Q193.0 83.5 192.6 77.3Q197.0 75.2 198.4 70.6Q203.4 69.4 206.5 64.9Q211.9 65.5 216.6 62.1Q221.8 65.6 227.7 65.1Q232.4 70.9 239.6 73.6Q240.7 79.0 245.4 82.6Q244.7 86.9 248.4 90.5Q245.7 95.8 247.4 101.7Q242.1 106.6 240.7 113.7Q235.3 115.7 232.9 121.2Q226.5 121.2 221.8 125.6Q214.5 123.5 206.9 126.1Q201.0 120.1 192.7 118.4Q190.0 112.6 183.4 109.8Q183.3 102.7 178.2 97.2Q180.4 92.0 177.3 86.8Q182.6 79.9 182.8 71.1Q188.6 67.8 190.4 60.7Q198.1 60.3 203.1 55.1Q210.4 56.1 216.9 51.7Q224.3 55.1 233.0 53.0Q239.6 61.6 249.7 65.7Q250.6 73.7 256.6 79.0Q255.6 85.0 260.5 89.9Q256.5 97.1 258.5 105.1Q251.7 112.1 250.3 122.1Q242.4 124.1 238.5 131.0Q230.1 130.9 223.7 136.7Q214.0 133.8 204.0 137.2Q196.1 129.3 185.2 127.0Q182.1 118.9 174.0 115.0Q173.3 105.9 166.3 98.9Q170.2 92.1 167.3 85.4Q174.1 76.8 174.6 66.0Q182.1 62.1 184.5 53.6Q193.6 51.9 199.3 44.2Q208.8 45.1 217.1 38.9Q226.3 44.9 237.0 43.8Q245.2 54.4 257.8 59.4Q258.9 69.3 266.5 75.8Q265.8 83.2 272.5 89.3Q266.9 98.3 269.0 108.3Q260.0 116.6 257.6 128.5Q248.3 131.4 243.8 140.1Q233.4 140.1 225.5 147.4Q213.6 143.5 201.3 147.3Q190.8 138.5 176.6 136.8Q173.8 125.9 164.7 120.1Q165.1 108.8 157.8 100.0Q160.8 91.9 155.5 83.8Q163.9 73.1 164.5 59.6Q173.1 53.8 175.2 42.3Q187.6 41.8 195.7 33.8Q207.2 35.2 217.4 28.1Q228.8 34.4 242.2 31.9Q251.9 45.5 267.1 52.2Q269.8 63.9 280.5 71.3Q276.9 80.9 282.3 88.8Q276.2 99.6 279.2 111.4Q269.0 121.7 266.7 136.5Q255.1 139.5 249.3 149.7Q236.9 150.4 227.7 159.9Q213.2 154.5 198.3 158.5Q185.6 148.1 168.3 146.2Q164.1 133.4 152.2 126.9Q153.2 112.8 144.8 101.8Q150.4 92.2 146.1 82.5Q155.1 69.7 154.9 53.6Q166.1 48.0 169.8 35.7Q183.3 33.7 191.8 22.8Q205.5 25.4 217.6 18.0Q231.2 24.4 247.0 20.8Q257.9 37.4 275.1 45.9Q276.8 59.9 287.6 69.0Q286.5 79.6 296.0 88.2Q288.3 101.0 291.5 115.2Q279.7 127.9 277.4 145.9Q263.1 149.1 255.8 160.9Q241.0 161.9 230.0 173.5Q212.7 166.8 194.9 171.4Q180.5 158.1 160.8 154.7Q156.1 139.9 142.3 132.3Q143.3 116.0 133.4 103.4Q139.8 92.2 134.8 81.0Q145.5 66.3 145.5 47.7Q157.4 40.0 160.5 24.4Q176.7 21.8 186.9 8.7Q203.4 11.8 217.9 2.9Q233.0 13.7 250.6 12.6Q264.7 29.6 286.2 37.3Q288.7 53.7 302.2 64.4Q298.0 77.2 306.2 87.7Q298.8 102.6 303.9 119.0Q288.7 132.5 284.4 152.0Q269.3 157.1 262.3 172.0Q244.9 172.0 231.8 183.9Q212.4 175.9 192.5 180.5Q175.6 166.7 152.5 164.1Q146.9 147.1 130.9 138.5Q133.9 119.5 124.5 104.6Q128.1 91.7 118.4 78.8Q131.6 61.3 132.1 39.3Q148.1 32.3 153.9 16.2Q172.6 15.2 184.7 2.5Q202.5 3.5 218.2 -8.8Q234.9 3.9 254.6 3.4Q271.6 21.5 296.9 28.9Q298.5 48.3 312.5 61.0Q306.5 75.4 314.1 87.3Q305.8 103.4 311.1 121.2Q296.3 137.3 293.6 160.1Q276.2 165.3 267.8 181.6Q248.4 181.9 233.9 195.8Q211.5 188.5 188.5 195.6Q171.5 176.2 147.8 169.4Q142.5 150.8 126.2 141.1Q123.9 121.8 107.7 106.9Q117.9 92.5 113.2 78.1Q124.7 58.2 122.5 33.3Q141.4 26.7 148.9 10.2Q167.7 5.1 179.3 -13.1Q200.0 -8.8 218.4 -19.8Q238.1 -8.2 261.2 -11.7Q277.9 11.9 303.9 23.4Q307.6 43.8 325.1 57.0Q318.0 73.3 326.2 86.8Q318.1 105.2 325.4 125.6Q306.2 142.2 300.6 166.3Q282.7 173.8 274.8 193.7Q252.6 193.0 235.9 207.5Q211.4 197.7 186.3 203.8Q166.3 184.7 138.8 179.6Q133.7 158.1 116.3 146.5Q117.0 124.6 102.7 107.6Q108.3 91.8 97.8 76.0Q114.1 55.1 115.1 28.6Q132.9 18.4 138.1 -2.9Q161.2 -5.5 175.9 -22.7Q198.6 -16.4 218.5 -26.4Q239.6 -14.6 264.3 -18.8Q284.2 4.8 314.4 15.3Q316.4 38.8 333.6 54.3Q326.5 71.8 335.9 86.3Q328.4 106.8 337.8 129.4Q317.4 148.7 312.2 176.5Q289.3 180.6 277.4 198.2Q254.6 199.6 237.6 217.2Q210.9 207.0 183.6 214.2Q160.8 194.3 129.8 189.9Q124.0 165.9 104.4 153.0Q105.5 128.4 90.0 109.4Q97.5 92.0 87.2 74.5Q103.1 50.5 101.9 20.3Q125.2 12.7 134.8 -6.9Q158.5 -10.5 173.5 -29.6Q197.6 -26.8 218.9 -41.8Q242.7 -28.6 270.6 -33.5Q290.6 -4.7 321.9 9.4Q324.7 34.5 343.8 51.0" fill="none" stroke="#4d4478" stroke-width="1.100"/><g fill="#2b2140"><ellipse cx="216" cy="99" rx="6.500" ry="9"/><circle cx="216" cy="87" r="4.500"/><path fill="none" stroke="#2b2140" stroke-width="1.800" d="M212 88C202 80 200 72 203 64M212 91C200 88 194 84 190 76M212 95C200 97 195 103 192 112M213 98C205 106 204 114 207 122M220 88C230 80 232 72 229 64M220 91C232 88 238 84 242 76M220 95C232 97 237 103 240 112M219 98C227 106 228 114 225 122"/></g></g><g font-family="Spectral, serif" font-style="italic" font-size="19" fill="#1d1530" stroke="#ccd3f6" stroke-width="6" stroke-linejoin="round" paint-order="stroke"><text x="18" y="164">The first web spun</text><text x="18" y="187">by the spider Arabella</text><text x="18" y="210">in orbit</text></g></svg><span class="label"><b>Wiki Poetics</b><span>Real Wikipedia photos with their real captions, one after another. A lot of them read like poems.</span></span></a></div>
+</div>
+<div class="shelf" id="books"><h2>Favorite books</h2><div class="books"><a class="book" href="https://en.wikipedia.org/wiki/Do_Androids_Dream_of_Electric_Sheep%3F"><img src="media/books/androids.webp" width="196" height="300" alt=""><b>Do Androids Dream of Electric Sheep?</b><span>Philip K. Dick</span><span class="note">A bounty hunter has to tell androids from people. It ties right into the philosophy of AI.</span></a><a class="book" href="https://openlibrary.org/isbn/0465045219"><img src="media/books/mind-language-and-society.webp" width="196" height="300" alt=""><b>Mind, Language and Society</b><span>John Searle</span><span class="note">I love his work on the philosophy of AI, and this book is a good piece.</span></a><a class="book" href="https://en.wikipedia.org/wiki/The_Trouble_with_Being_Born"><img src="media/books/trouble-with-being-born.webp" width="196" height="300" alt=""><b>The Trouble with Being Born</b><span>E. M. Cioran</span><span class="note">Cioran is my favorite philosopher. He’s beautiful to read.</span></a><a class="book" href="https://en.wikipedia.org/wiki/Animal_Liberation_Now"><img src="media/books/animal-liberation-now.webp" width="196" height="300" alt=""><b>Animal Liberation Now</b><span>Peter Singer</span><span class="note">Peter Singer convinced me to go vegan.</span></a></div></div>
+<footer id="contact"><a href="mailto:elijahcroft49@csu.fullerton.edu">elijahcroft49@csu.fullerton.edu</a><a href="https://github.com/elijahcroft">GitHub</a><a href="https://www.linkedin.com/in/elijah-croft-1199212b5/">LinkedIn</a><a href="resume/">Résumé</a></footer>
+</section>
+</div>
+</body>
 </html>
