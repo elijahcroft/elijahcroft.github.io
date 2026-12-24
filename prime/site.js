@@ -37,7 +37,7 @@
   });
   sync();
 
-  // After dark: the board plays the Sicilian and the cube solves itself when they come into view.
+  // After dark: the board plays the Sicilian when it comes into view. The cubes are in cube.js.
   const steps = (n, ms, fn) => { let i = 0, t = setTimeout(function next() { fn(i++); if (i < n) t = setTimeout(next, ms); }, ms); return () => clearTimeout(t); };
   const whenSeen = (el, play) => {
     if (calm) return;
@@ -58,42 +58,13 @@
     whenSeen(board, () => { reset(); return steps(line.length, 800, move); });
   }
 
-  const cube = document.getElementById('cube');
-  if (cube) {
-    const COL = { U: '#f4ecff', D: '#e8c86a', F: '#4f9a72', B: '#4a6fc0', R: '#c2564e', L: '#d98a4c' };
-    const TURN = { R: [0, 1, -1], L: [0, -1, 1], U: [1, 1, -1], D: [1, -1, 1], F: [2, 1, -1], B: [2, -1, 1] };
-    const scramble = "R2 D' F2 U B2 L2 U' R2 F2 D B' L' U2 R F' D2 L B U' R2".split(' ');
-    const solve = [...scramble].reverse().map((m) => m[0] + (m[1] === '2' ? '2' : m[1] === "'" ? '' : "'"));
-    let st;
-    const rot = (v, ax, s) => { const i = (ax + 1) % 3, j = (ax + 2) % 3, r = [...v]; r[i] = -s * v[j]; r[j] = s * v[i]; return r; };
-    const turn = (m) => { const t = TURN[m[0]], q = m[1] === '2' ? 2 : 1, s = m[1] === "'" ? -t[2] : t[2]; for (const k of st) if (k.p[t[0]] === t[1]) for (let i = 0; i < q; i++) { k.p = rot(k.p, t[0], s); k.n = rot(k.n, t[0], s); } };
-    const reset = () => {
-      st = [];
-      for (const [x, y, z, f] of [[1, 0, 0, 'R'], [-1, 0, 0, 'L'], [0, 1, 0, 'U'], [0, -1, 0, 'D'], [0, 0, 1, 'F'], [0, 0, -1, 'B']]) {
-        const n = [x, y, z], k = n.findIndex((v) => v), o = [0, 1, 2].filter((i) => i !== k);
-        for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const p = [0, 0, 0]; p[k] = n[k]; p[o[0]] = a; p[o[1]] = b; st.push({ p, n, c: COL[f] }); }
-      }
-      scramble.forEach(turn);
-    };
-    const C = Math.cos(Math.PI / 6);
-    const draw = () => {
-      cube.innerHTML = st.filter((k) => k.n[0] + k.n[1] + k.n[2] === 1).map((k) => {
-        const o = [0, 1, 2].filter((i) => !k.n[i]);
-        const pts = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map((d) => { const v = k.p.map((x, i) => x + k.n[i] * .5); v[o[0]] += d[0] * .44; v[o[1]] += d[1] * .44; return `${((v[0] - v[2]) * C).toFixed(3)},${((v[0] + v[2]) / 2 - v[1]).toFixed(3)}`; });
-        return `<polygon points="${pts.join(' ')}" fill="${k.c}"/>`;
-      }).join('');
-    };
-    reset(); if (calm) solve.forEach(turn); draw();
-    whenSeen(cube, () => { reset(); draw(); return steps(solve.length, 420, (i) => { turn(solve[i]); draw(); }); });
-  }
-
   // Every solve is a star. The page's own list of times is the data.
   const sky = document.getElementById('sky'), list = document.getElementById('times');
   if (sky && list) {
     const names = list.textContent.trim().split(/\s+/), v = names.map((x) => (x === 'DNF' ? null : parseFloat(x)));
     const records = []; v.forEach((x, i) => { if (x && (!records.length || x < v[records.at(-1)])) records.push(i); });
     const TOP = 30.5, LOW = 8.8, g = sky.getContext('2d');
-    let W = 0, H = 0, shown = calm ? 1 : 0, picked = null;
+    let W = 0, H = 0, shown = calm ? 1 : 0, picked = null, kept = null;
     const X = (i) => { const l = W < 600 ? 62 : 100; return l + (i / (v.length - 1)) * (W - l - (W < 600 ? 14 : 30)); }, Y = (x) => ((TOP - x) / (TOP - LOW)) * H;
     const dot = (i, r, c) => { g.fillStyle = c; g.beginPath(); g.arc(X(i), Y(v[i]), r, 0, 7); g.fill(); };
     const tag = (i, words) => {
@@ -130,15 +101,21 @@
       draw();
     };
     sky.addEventListener('pointermove', pick); sky.addEventListener('pointerdown', pick);
-    sky.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { picked = null; draw(); } });
+    sky.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { picked = kept; draw(); } });
+    sky.addEventListener('click', () => { if (picked !== null) window.watchSolve?.(picked); });
+    document.addEventListener('solve', (e) => { kept = picked = v[e.detail] ? e.detail : null; draw(); });
     // the stars come out in the order they happened, once
     if (!calm) new IntersectionObserver(([e], o) => {
       if (!e.isIntersecting) return;
       o.disconnect(); const t0 = performance.now();
       const tick = setInterval(() => { shown = Math.min(1, (performance.now() - t0) / 3600); draw(); if (shown === 1) clearInterval(tick); }, 33);
     }, { threshold: .35 }).observe(sky);
-    const order = document.getElementById('order'), sorted = [...names].sort((a, b) => (parseFloat(a) || 999) - (parseFloat(b) || 999));
+    const order = document.getElementById('order'), all = names.map((_, i) => i), sorted = [...all].sort((a, b) => (v[a] ?? 999) - (v[b] ?? 999));
     let fast = false;
-    order.addEventListener('click', () => { fast = !fast; list.textContent = (fast ? sorted : names).join(' '); list.scrollTop = 0; order.textContent = fast ? 'Show oldest first' : 'Show fastest first'; document.getElementById('now').textContent = fast ? 'fastest first' : 'oldest first'; });
+    // the times become buttons once the list is opened
+    const fill = () => { list.innerHTML = (fast ? sorted : all).map((i) => `<button type="button" tabindex="-1" data-i="${i}">${names[i]}</button>`).join(' '); };
+    list.closest('details').addEventListener('toggle', () => { if (!list.children.length) fill(); });
+    list.addEventListener('click', (e) => { if (e.target.dataset.i) window.watchSolve?.(+e.target.dataset.i); });
+    order.addEventListener('click', () => { fast = !fast; fill(); list.scrollTop = 0; order.textContent = fast ? 'Show oldest first' : 'Show fastest first'; document.getElementById('now').textContent = fast ? 'fastest first' : 'oldest first'; });
   }
 }
