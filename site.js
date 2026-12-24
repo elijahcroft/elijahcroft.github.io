@@ -65,7 +65,7 @@
     const records = []; v.forEach((x, i) => { if (x && (!records.length || x < v[records.at(-1)])) records.push(i); });
     const TOP = 30.5, LOW = 8, g = sky.getContext('2d');
     let W = 0, H = 0, shown = calm ? 1 : 0, picked = null, kept = null;
-    const X = (i) => { const l = W < 600 ? 62 : 100; return l + (i / (v.length - 1)) * (W - l - (W < 600 ? 14 : 30)); }, Y = (x) => Math.max(9, ((TOP - x) / (TOP - LOW)) * H); // a few very slow solves sit along the top edge
+    const X = (i) => { const l = W < 600 ? 62 : 100; return l + (i / (v.length - 1)) * (W - l - (W < 600 ? 14 : 30)); }, Y = (x) => ((TOP - x) / (TOP - LOW)) * H;
     const dot = (i, r, c) => { g.fillStyle = c; g.beginPath(); g.arc(X(i), Y(v[i]), r, 0, 7); g.fill(); };
     const tag = (i, words) => {
       const w = g.measureText(words).width + 20, x = Math.min(Math.max(X(i) - w / 2, 8), W - w - 8), y = Math.min(Y(v[i]) + 14, H - 38);
