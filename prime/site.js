@@ -63,9 +63,9 @@
   if (sky && list) {
     const names = list.textContent.trim().split(/\s+/), v = names.map((x) => (x === 'DNF' ? null : parseFloat(x)));
     const records = []; v.forEach((x, i) => { if (x && (!records.length || x < v[records.at(-1)])) records.push(i); });
-    const TOP = 30.5, LOW = 8.8, g = sky.getContext('2d');
+    const TOP = 30.5, LOW = 8, g = sky.getContext('2d');
     let W = 0, H = 0, shown = calm ? 1 : 0, picked = null, kept = null;
-    const X = (i) => { const l = W < 600 ? 62 : 100; return l + (i / (v.length - 1)) * (W - l - (W < 600 ? 14 : 30)); }, Y = (x) => ((TOP - x) / (TOP - LOW)) * H;
+    const X = (i) => { const l = W < 600 ? 62 : 100; return l + (i / (v.length - 1)) * (W - l - (W < 600 ? 14 : 30)); }, Y = (x) => Math.max(9, ((TOP - x) / (TOP - LOW)) * H); // a few very slow solves sit along the top edge
     const dot = (i, r, c) => { g.fillStyle = c; g.beginPath(); g.arc(X(i), Y(v[i]), r, 0, 7); g.fill(); };
     const tag = (i, words) => {
       const w = g.measureText(words).width + 20, x = Math.min(Math.max(X(i) - w / 2, 8), W - w - 8), y = Math.min(Y(v[i]) + 14, H - 38);
@@ -73,14 +73,16 @@
     };
     const draw = () => {
       if (!W) return;
-      const small = W < 600, n = Math.floor(Math.min(shown / .7, 1) * v.length), r = small ? 1.5 : 2;
+      const small = W < 600, n = Math.floor(Math.min(shown / .7, 1) * v.length), r = small ? 1.15 : 1.7;
       g.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0); g.clearRect(0, 0, W, H);
       g.font = `${small ? 15 : 17}px Spectral, Georgia, serif`; g.textBaseline = 'middle';
       for (const s of [15, 20, 25]) {
         g.fillStyle = 'rgba(204,211,246,.16)'; g.fillRect(0, Math.round(Y(s)), W, 1);
         g.fillStyle = '#b9c0ea'; g.fillText(s === 25 ? (small ? '25 sec' : '25 seconds') : s, 10, Y(s) - 12);
       }
-      for (let i = 0; i < n; i++) if (v[i]) dot(i, r, 'rgba(214,220,255,.72)');
+      g.fillStyle = 'rgba(214,220,255,.72)'; g.beginPath();
+      for (let i = 0; i < n; i++) if (v[i]) { g.moveTo(X(i) + r, Y(v[i])); g.arc(X(i), Y(v[i]), r, 0, 7); }
+      g.fill();
       const line = Math.max(0, (shown - .7) / .3) * (records.length - 1);
       g.strokeStyle = 'rgba(255,209,152,.75)'; g.lineWidth = 1.5; g.beginPath();
       records.forEach((i, k) => {
@@ -91,7 +93,7 @@
       g.stroke();
       records.forEach((i, k) => { if (i < n && line >= k) dot(i, r + 2.5, '#ffd198'); });
       if (picked !== null) { g.strokeStyle = '#ffe5c2'; g.lineWidth = 2; g.beginPath(); g.arc(X(picked), Y(v[picked]), r + 6, 0, 7); g.stroke(); tag(picked, `Solve ${(picked + 1).toLocaleString('en-US')}: ${names[picked]}`); }
-      else if (shown >= 1) tag(records.at(-1), `${names[records.at(-1)]}, the best on this timer`);
+      else if (shown >= 1) tag(records.at(-1), `My fastest, ${names[records.at(-1)]}`);
     };
     new ResizeObserver(() => { W = sky.clientWidth; H = sky.clientHeight; sky.width = W * devicePixelRatio; sky.height = H * devicePixelRatio; draw(); }).observe(sky);
     document.fonts?.ready.then(draw);

@@ -162,9 +162,9 @@ const CFOP = (() => {
   };
   const show = (draw, r, ms) => { const [k, part] = r.at(ms), x = r.turns[k]; draw(r.looks[k], x?.m, ease(part)); return k; };
 
-  // Each turn is one letter, 25 to a scramble.
-  const scrambleOf = (n) => [...SCRAMBLES.slice(n * 25, n * 25 + 25)].map((c) => { const v = c.charCodeAt(0) - 65; return 'URFDLB'[(v / 3) | 0] + ['', '2', "'"][v % 3]; });
-  const total = SCRAMBLES.length / 25;
+  // Each turn is one letter, with a space between scrambles.
+  const packed = SCRAMBLES.split(' '), scrambleOf = (n) => [...packed[n]].map((c) => { const v = c.charCodeAt(0) - 65; return 'URFDLB'[(v / 3) | 0] + ['', '2', "'"][v % 3]; });
+  const total = packed.length;
 
   // The small cube on the Rubik’s card
   const small = document.getElementById('cube');
@@ -219,7 +219,7 @@ const CFOP = (() => {
         li.append(b, p); return li;
       }));
       num.value = i + 1; const mine = parseFloat(times[i]).toFixed(2);
-      note.textContent = times[i] === 'DNF' ? 'I didn’t finish this one' : i === best ? `${mine} seconds, my best on this timer` : times[i].endsWith('+') ? `${mine} seconds, with two added as a penalty` : `I took ${mine} seconds`;
+      note.textContent = times[i] === 'DNF' ? 'I didn’t finish this one' : i === best ? `${mine} seconds, my fastest` : times[i].endsWith('+') ? `${mine} seconds, with two added as a penalty` : `I took ${mine} seconds`;
       big.ariaLabel = `A Rubik’s cube being scrambled and then solved. Solve ${i + 1}, ${times[i]}${times[i] === 'DNF' ? '' : ' seconds'}.`;
       paint();
     };
