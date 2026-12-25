@@ -71,8 +71,8 @@ main{grid-column:1;display:flex;flex-direction:column;gap:12px;min-height:0}
 #odds .bar i{display:block;height:100%;border-radius:4px;background:var(--ink);transform-origin:left;transform:scaleX(var(--p,0))}
 #odds b{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
 #odds span{color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#money{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 26px;margin-top:6px}
-#money .v{font:600 32px/1.1 var(--sans)}
+#money{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:0 18px;margin-top:6px}
+#money .v{font:600 clamp(23px,1.4vw,26px)/1.1 var(--sans)}
 #money .k{color:var(--ink2);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #tMoney .sub{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:auto}
 #tMoney .sub+.sub{margin-top:1px}
@@ -216,6 +216,7 @@ aside b{color:var(--ink);font-weight:600}
  .tile{min-height:0}
  .tile .sub{margin-top:10px}
  #tMoney .sub+.sub{margin-top:1px}
+ #money .v{font-size:30px}
  #tChance .mid{min-height:96px}
 }
 @media (max-width:480px){
@@ -235,6 +236,8 @@ aside b{color:var(--ink);font-weight:600}
  #odds li{grid-template-columns:minmax(0,172px) minmax(24px,1fr) 42px}
  #clock{font-size:18px}
  #tMoney .sub{white-space:normal}
+ #money{gap:0 16px}
+ #money .v{font-size:25px}
  #charts{height:400px}
  #latest{height:300px}
  #found h2{font-size:44px}
@@ -303,10 +306,10 @@ aside b{color:var(--ink);font-weight:600}
     <ul id="odds"></ul>
    </div>
    <div class="card tile" id="tMoney">
-    <p class="lab">Money</p>
+    <p class="lab">Money · RunPod</p>
     <div id="money">
-     <span class="v" id="mRate">–</span><span class="v" id="mBal">–</span>
-     <span class="k">an hour, RunPod</span><span class="k" id="mBalK">RunPod balance</span>
+     <span class="v" id="mSpent">–</span><span class="v" id="mRate">–</span><span class="v" id="mBal">–</span>
+     <span class="k">spent so far</span><span class="k">an hour now</span><span class="k" id="mBalK">left</span>
     </div>
     <p class="sub" id="mSub">&nbsp;</p>
     <p class="sub" id="mSub2">Google Cloud: free trial credit · Home PC: free</p>
@@ -612,6 +615,14 @@ function spend(a, b) {                                           // list price o
   return s;
 }
 const topped = (a, b) => cfg.topups.reduce((s, [t, v]) => s + (t > a && t <= b ? v : 0), 0);
+function spentAt(T) {                                            // what has left the RunPod account since the first rented machine started
+  const T0 = Math.min(...cfg.machines.filter(c => c.group === 'runpod').map(c => c.start));
+  if (!(T > T0)) return 0;
+  const R = balance.filter(r => r[0] <= T);
+  if (!R.length) return spend(T0, T);                            // before the first reading: list prices
+  const [t0, v0] = balance[0], start = v0 + spend(T0, t0) - topped(T0, t0), [ti, vi] = R[R.length - 1];
+  return Math.max(0, start + topped(T0, ti) - vi + spend(ti, T));  // exact at each reading, list prices since the last one
+}
 function balanceAt(T) {
   const R = balance, n = R.length; if (!n) return null;
   if (T <= R[0][0]) return {usd: Math.max(0, R[0][1] + spend(T, R[0][0]) - topped(T, R[0][0])), est: R[0][0] - T > 45};
@@ -746,9 +757,12 @@ function texts() {
   rows.forEach((r, i) => { const li = ul.children[i]; set(li.children[0], r.label); li.title = r.label; li.children[1].firstChild.style.setProperty('--p', r.p.toFixed(3)); set(li.children[2], pct(r.p)); });
   // money
   set($('mRate'), usd(dollars));
+  set($('mSpent'), usd(spentAt(T)));
+  const added = cfg.topups.filter(([t]) => t <= T);
+  set($('mSub2'), (added.length ? `${added.some(a => a[2]) ? 'about ' : ''}$${fmt(Math.round(added.reduce((s, a) => s + a[1], 0)))} added · ` : '') + 'Google and the PC are free');
   const b = balance.length ? balanceAt(T) : null, ends = cfg.machines.filter(c => c.group === 'runpod' && c.end !== null).map(c => c.end), lastEnd = ends.length ? Math.max(...ends) : null;
   set($('mBal'), b ? usd(b.usd) : '–');
-  set($('mBalK'), b ? (b.est ? 'RunPod balance, estimate' : 'RunPod balance, just read') : 'RunPod balance: no reading');
+  set($('mBalK'), b ? (b.est ? 'left, estimate' : 'left, just read') : 'left: no reading');
   const read = balance.filter(r => r[0] <= T + 45).pop();
   let sub = read ? `read ${usd(read[1])} at ${when(read[0], T)}` : '';
   if (b && lastEnd !== null && T < lastEnd) sub += (sub ? ' · ' : '') + `about ${usd(balanceAt(lastEnd).usd)} left at ${when(lastEnd, T)}`;
