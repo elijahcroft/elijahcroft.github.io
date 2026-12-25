@@ -378,7 +378,7 @@ aside b{color:var(--ink);font-weight:600}
   </section>
   <section>
    <h3><i>5</i>Why many machines</h3>
-   <p>Tests don't depend on each other, so every machine takes its own share of the counters. Here that is a home PC, one Google Cloud machine on free trial credit, and RunPod machines rented at $0.03 per processor per hour. RunPod allows <span data-k="runpod_processor_limit">64</span> processors at once, and the search uses all of them until the machines delete themselves at their set times.</p>
+   <p>Tests don't depend on each other, so every machine takes its own share of the counters. Here that is a home PC, one Google Cloud machine on free trial credit, and RunPod machines rented at $0.03 per processor per hour. RunPod allows <span data-k="runpod_processor_limit">64</span> processors at once on its plain machines, and the search uses all of them. Since the evening of 24 December it also rents graphics-card machines only for their processors, which that limit doesn't count. Every rented machine deletes itself at its set time.</p>
   </section>
   <section>
    <h3><i>6</i>After a find</h3>
@@ -730,7 +730,7 @@ function texts() {
     if (live && m.bumped && m.bumped !== e.bumped) { e.bumped = m.bumped; e.tests.classList.remove('bump'); void e.tests.offsetWidth; e.tests.classList.add('bump'); }
   }
   const lim = cfg.search.runpod_processor_limit;
-  set($('procs'), procs ? `${procs} processors at work · RunPod ${rprocs} of the ${lim} it allows at once` : '');
+  set($('procs'), procs ? `${procs} processors at work · RunPod ${rprocs}` + (rprocs <= lim ? ` of the ${lim} it allows at once` : `, ${rprocs - lim} of them on graphics-card machines`) : '');
   // headline figures
   const tests = $('nTests'), was = tests._t; set(tests, fmt(n));
   if (live && was && was !== tests._t && was !== '–') { tests.classList.remove('bump'); void tests.offsetWidth; tests.classList.add('bump'); }
