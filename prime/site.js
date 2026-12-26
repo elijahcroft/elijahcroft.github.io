@@ -1,9 +1,9 @@
-// Films. A film is a still picture until it is on screen and the page has settled; only then is it fetched and played.
-// A phone plays one at a time, in a small size. The button in the menu stops all of them.
+// Films. Each film is a still picture with a player on top. The player gets its film before the film is on screen,
+// and is already going when it arrives, so nobody waits for it. The button in the menu stops all of them.
 {
   const films = [...document.querySelectorAll('[data-film]')], buttons = document.querySelectorAll('.films');
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, narrow = matchMedia('(max-width:760px)').matches;
-  const touch = narrow || matchMedia('(pointer:coarse)').matches, seen = new Map();
+  const touch = narrow || matchMedia('(pointer:coarse)').matches;
   let on = !calm && !navigator.connection?.saveData, moved = 0, timer = 0, blocked = false;
   try { const kept = localStorage.getItem('films'); if (kept) on = kept === 'on'; } catch {}
 
@@ -11,50 +11,43 @@
   addEventListener('scroll', () => { moved = performance.now(); }, { passive: true });
   const whenStill = window.whenStill = (fn) => { const wait = 160 - (performance.now() - moved); if (moved && wait > 0) setTimeout(whenStill, wait, fn); else fn(); };
 
-  // A phone has one player that moves from film to film, so once it is allowed to play it stays allowed.
-  // Someone can have yesterday's page saved with today's script: there a film is a <video> in the page, and it is only told to play or pause.
-  const saved = (f) => f.tagName === 'VIDEO', show = (v) => v.closest('.film')?.classList.add('run');
+  // Players are handed from film to film, so a player that someone's tap has allowed to play stays allowed.
+  const players = [], ready = new Set(), close = new Set(), seen = new Set();
   const player = () => {
     const v = document.createElement('video');
-    v.muted = v.loop = v.playsInline = true; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.ariaHidden = 'true';
-    v.addEventListener('playing', () => show(v));
+    v.muted = v.loop = v.playsInline = v.disableRemotePlayback = true; v.preload = 'auto'; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.ariaHidden = 'true';
+    v.addEventListener('playing', () => { if (!v.film) return; v.film.classList.add('run'); if (!close.has(v.film)) v.pause(); }); // loaded ahead of time: it waits on its first picture
     v.addEventListener('error', () => { const f = v.film; if (!f || !v.getAttribute('src')) return; if (v.getAttribute('src') === f.dataset.small) { v.src = f.dataset.film; play(f); } else drop(f); }); // the small copy didn't load: use the big one
+    players.push(v);
     return v;
   };
-  let one = null;
   const drop = (f) => {
-    const v = f.video; if (!v || saved(f)) return;
+    const v = f.video; if (!v) return;
     f.video = v.film = null; f.classList.remove('run'); v.pause(); v.removeAttribute('src'); v.load(); v.remove();
   };
   // Saving power, a phone says no until someone taps. Then each picture gets a play button, and the next tap starts the films. The same button shows when films are off.
-  const play = (f) => f.video.play().then(() => { if (blocked) { blocked = false; label(); } }, (e) => { if (e.name === 'NotAllowedError') { blocked = true; if (!saved(f)) drop(f); label(); } });
+  const play = (f) => f.video.play().then(() => { if (blocked) { blocked = false; label(); } }, (e) => { if (e.name === 'NotAllowedError') { blocked = true; drop(f); label(); } });
   const start = (f) => {
-    if (saved(f)) f.video = f;
-    else if (!f.video) {
-      const v = touch ? one ??= player() : player();
-      if (v.film) drop(v.film);
-      f.video = v; v.film = f; v.src = narrow ? f.dataset.small : f.dataset.film; f.append(v);
-    }
-    if (f.video.paused) play(f);
+    let v = f.video;
+    if (!v) { v = f.video = players.find((p) => !p.film) ?? player(); v.film = f; v.src = narrow ? f.dataset.small : f.dataset.film; f.append(v); }
+    if (close.has(f)) { if (v.paused) play(f); } else if (v.readyState > 2) v.pause(); else if (v.paused) play(f);
   };
   const choose = (tapped) => {
     timer = 0;
-    let want = on && (!blocked || tapped === true) && !document.hidden ? [...seen].filter(([, part]) => part >= (touch ? .45 : .2)).map(([f]) => f) : [];
-    if (touch && want.length > 1) { // the one nearest the middle of the screen
-      const off = (f) => { const r = f.getBoundingClientRect(); return Math.abs(r.top + r.height / 2 - innerHeight * .45); };
-      want = [want.reduce((a, b) => (off(b) < off(a) ? b : a))];
-    }
-    for (const f of films) if (want.includes(f)) start(f); else f.video?.pause();
+    const go = on && (!blocked || tapped === true) && !document.hidden;
+    if (go && blocked) { while (players.length < 8) player(); for (const v of players) if (!v.film) { v.play().catch(() => {}); v.pause(); } } // one tap allows every player, also those not in use yet
+    for (const f of films) if (go && ready.has(f)) start(f); else f.video?.pause();
   };
-  const soon = () => { clearTimeout(timer); timer = setTimeout(() => (touch ? whenStill(choose) : choose()), touch ? 60 : 120); };
-  const watch = new IntersectionObserver((es) => {
-    for (const { target: f, intersectionRatio: part } of es) if (part) seen.set(f, part); else { seen.delete(f); f.video?.pause(); }
-    soon();
-  }, { threshold: [0, .2, .45, .7, 1] });
-  // far away, a film gives its memory back
-  const far = new IntersectionObserver((es) => { for (const e of es) if (!e.isIntersecting) drop(e.target); }, { rootMargin: '150% 0px' });
-  for (const f of films) { watch.observe(f); far.observe(f); }
-  if (touch && films.length) addEventListener('scroll', soon, { passive: true });
+  const soon = () => { timer ||= setTimeout(choose, 40); };
+  // how far from the screen, in screens, a film is loaded, plays, and gives its memory back
+  const zone = (reach, set, left) => {
+    const o = new IntersectionObserver((es) => { for (const { target: f, isIntersecting } of es) if (isIntersecting) set?.add(f); else { set?.delete(f); left?.(f); } soon(); }, { rootMargin: `${reach * 100}% 0px` });
+    for (const f of films) o.observe(f);
+  };
+  // the page itself comes first
+  let begun = false;
+  const begin = () => { if (begun) return; begun = true; zone(0, seen); zone(.25, close); zone(1, ready); zone(1.4, null, drop); };
+  if (document.readyState === 'complete') begin(); else { addEventListener('load', begin); setTimeout(begin, 2500); }
   document.addEventListener('visibilitychange', () => choose());
   addEventListener('pageshow', (e) => { if (e.persisted) choose(); });
 
@@ -68,7 +61,7 @@
   // a click on a picture that shows a play button plays it instead of opening the project
   for (const f of films) f.addEventListener('click', (e) => { if (!document.body.classList.contains('asks')) return; e.preventDefault(); e.stopPropagation(); turn(true); });
   // and any other tap is enough when it was only the phone that said no
-  document.addEventListener('click', () => { if (on && blocked) choose(true); });
+  for (const t of ['click', 'touchend']) document.addEventListener(t, () => { if (on && blocked) choose(true); }, { passive: true });
   label();
 
   // The trailer has sound, so it starts only when someone asks for it. Leaving it pauses it.
@@ -86,7 +79,7 @@
   if (!touch && films.length) {
     document.body.insertAdjacentHTML('beforeend', '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="shine" color-interpolation-filters="sRGB"><feColorMatrix values="1.4 0 0 0 0  0 1.4 0 0 0  0 0 1.4 0 0  .5 .6 .4 0 -.22"/></filter></svg>');
     setInterval(() => {
-      for (const f of seen.keys()) {
+      for (const f of seen) {
         const v = f.video;
         if (!v || v.paused || v.readyState < 2) continue;
         if (!f.light) { const c = document.createElement('canvas'); c.className = 'shine'; c.width = 32; c.height = 18; c.ariaHidden = 'true'; f.before(c); f.light = c.getContext('2d'); }
