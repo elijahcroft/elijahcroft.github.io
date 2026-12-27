@@ -31,7 +31,7 @@
       li.append(a, ' · ' + signer(m.page));
       if (canSend() && !found.has(m.page) && !(m.sent > Date.now() - 1800000)) {
         const b = document.createElement('button'); b.textContent = m.sent ? 'Send again' : 'Send it';
-        b.onclick = () => send(m, m.name || '').then(paint, () => { b.textContent = "Couldn't send. Try again"; });
+        b.onclick = () => send(m, m.name || '').then(paint, e => { b.textContent = 'Try again'; b.title = e.why || e.message; $('mine-note').textContent = failed(e.why || e.message); });
         li.append(' ', b);
       }
       $('mine').appendChild(li);
@@ -71,15 +71,31 @@
     const plain = new TextEncoder().encode(JSON.stringify({ p: page, c, n: name }));
     return btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.encrypt({ name: 'RSA-OAEP' }, key, plain))));
   }
+  // Two secrets stay in this browser. Their hashes go with the find: s1 later proves a name comes from the finder,
+  // s2 lets the finder move the find to GitHub. Nobody reading the public topic can do either.
+  const secret = () => [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('');
+  const hash = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2, '0')).join('');
   async function send(m, name) {
     const msg = { page: m.page, c: m.c };
-    if (name) msg.sealed = await seal(m.page, m.c, name);
-    const r = await fetch(C.claimTopic, { method: 'POST', body: JSON.stringify(msg) });
-    if (!r.ok) throw new Error('status ' + r.status);
+    if (!m.sent && m.s1) { msg.h1 = await hash(m.s1); msg.h2 = await hash(m.s2); }
+    if (name && m.s1) { msg.sealed = await seal(m.page, m.c, name); msg.s1 = m.s1; }
+    let r;
+    try { r = await fetch(C.claimTopic, { method: 'POST', body: JSON.stringify(msg) }); }
+    catch (e) { throw Object.assign(new Error('blocked'), { why: 'this browser or network blocked ntfy.sh, the message service' }); }
+    if (!r.ok) throw Object.assign(new Error('refused'), { why: `the message service answered ${r.status}` });
     mine = loadMine();
     const e = mine.find(x => x.page === m.page);
-    if (e) { e.sent = Date.now(); if (name) e.name = name; localStorage.setItem(KEY, JSON.stringify(mine)); }
+    if (e) { e.sent = e.sent || Date.now(); if (name) e.name = name; localStorage.setItem(KEY, JSON.stringify(mine)); }
   }
+  // Every find goes on the wall by itself, unsigned; the page says so before the search starts.
+  async function post(m, tries = 3) {
+    let why = '';
+    for (let i = 0; i < tries; i++) {
+      try { await send(m, ''); return ''; } catch (e) { why = e.why || e.message; if (i < tries - 1) await new Promise(ok => setTimeout(ok, 15000)); }
+    }
+    return why;
+  }
+  const failed = why => `Couldn't reach the wall: ${why}. Your page is saved in this browser. An ad blocker or a school or work network can do this: allow ntfy.sh here, then tap Send it under Your pages. Signing with GitHub works too.`;
   // Keeps a phone's screen on while it searches; browsers pause pages that are hidden.
   let lock = null;
   async function awake(on) {
@@ -188,16 +204,19 @@
   function finish(r) {
     stopAll(); localStorage.removeItem(NOW); last = r;
     mine = loadMine();                                   // another tab may have saved a page meanwhile
-    if (!mine.some(m => m.page === r.page)) mine.push({ page: r.page, c: r.c, digits: r.digits, when: new Date().toISOString() });
+    if (!mine.some(m => m.page === r.page)) mine.push({ page: r.page, c: r.c, digits: r.digits, when: new Date().toISOString(), s1: secret(), s2: secret() });
     localStorage.setItem(KEY, JSON.stringify(mine));
+    const m = mine.find(x => x.page === r.page);
     $('work').hidden = true; $('done').hidden = false;
     $('d-page').textContent = fmt(r.page);
     $('d-digits').textContent = fmt(r.digits);
-    const text = `page: ${r.page}\nc: ${r.c}\n`;
+    const text = `page: ${r.page}\nc: ${r.c}\n` + (m.s2 ? `key: ${m.s2}\n` : '');
     const gh = $('claim-gh'), mail = $('claim-mail');
     gh.hidden = !C.claimRepo; mail.hidden = !C.claimEmail;
     const easy = canSend();
-    $('sign').hidden = !easy; $('gh-line').hidden = easy; $('sign-note').textContent = ''; $('sign-go').disabled = $('plain').disabled = false;
+    $('sign').hidden = !easy; $('gh-line').hidden = easy; $('sign-note').textContent = ''; $('sign-go').disabled = false;
+    $('d-sent').textContent = easy ? 'Adding it to the wall…' : '';
+    if (easy) post(m).then(why => { $('d-sent').textContent = why ? failed(why) : "It's on its way to the wall, where it usually shows within half an hour."; paint(); });
     gh.classList.toggle('solid', !easy); gh.textContent = easy ? 'Or sign with GitHub, verified' : 'Sign it with my name';
     gh.href = `https://github.com/${C.claimRepo}/issues/new?title=${encodeURIComponent('Page ' + r.page)}&body=${encodeURIComponent(text)}`;
     mail.href = `mailto:${C.claimEmail}?subject=${encodeURIComponent('Page ' + r.page)}&body=${encodeURIComponent(text + 'Name to credit (optional): ')}`;
@@ -208,25 +227,25 @@
   let last = null;
   async function signIt(name) {
     const r = last; if (!r) return;
-    $('sign-go').disabled = $('plain').disabled = true; $('sign-note').textContent = 'Sending…';
+    const m = loadMine().find(x => x.page === r.page); if (!m) return;
+    $('sign-go').disabled = true; $('sign-note').textContent = 'Sending…';
     try {
-      await send(r, name);
-      $('sign').hidden = true; $('claim-gh').hidden = true;      // one way per find: GitHub would now be refused
-      $('sign-note').textContent = name ? "Sent. Your page counts within about 15 minutes, and your name shows once it's approved." : 'Sent. Your page counts within about 15 minutes.';
+      await send(m, name);
+      $('sign').hidden = true; $('claim-gh').hidden = true;      // one name per find
+      $('sign-note').textContent = "Sent. Your name shows once it's approved.";
     } catch (e) {
-      $('sign-go').disabled = $('plain').disabled = false;
-      $('sign-note').textContent = "Couldn't send just now. Your page is saved in this browser, so try again in a minute.";
+      $('sign-go').disabled = false;
+      $('sign-note').textContent = failed(e.why || e.message);
     }
     paint();
   }
   $('sign').onsubmit = e => {
     e.preventDefault();
     const raw = $('name').value, name = tidy(raw);
-    if (!raw.trim()) { $('sign-note').textContent = 'Type a name or initials first, or save it without a name.'; return; }
+    if (!raw.trim()) { $('sign-note').textContent = 'Type a name or initials first.'; return; }
     if (!name) { $('sign-note').textContent = "Use Latin letters, spaces and . ' - only, up to 24, with at most 4 digits."; return; }
     signIt(name);
   };
-  $('plain').onclick = () => signIt('');
   $('start').onclick = start;
   $('again').onclick = start;
   // On a phone a square is about 5 pixels wide, so a tap picks the nearest found square within a finger's reach.
@@ -257,6 +276,7 @@
   };
   $('stop').onclick = () => { stopAll(); localStorage.removeItem(NOW); current = null; $('work').hidden = true; $('start-box').hidden = false; paint(); };
   $('backstop').textContent = C.backstop;
+  $('auto-line').hidden = !canSend();
   // A shared page link shows its own view at once, so the join page doesn't flash first while the book loads.
   if (/^#p\d+$/.test(location.hash)) { $('head').hidden = true; $('leaf').hidden = false; $('l-title').textContent = 'Page ' + fmt(+location.hash.slice(2)); }
 
