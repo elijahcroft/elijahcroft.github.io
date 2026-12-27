@@ -23,6 +23,15 @@
 </head>
 <body>
 <a id="home" href="../index.html#doors">← Back</a>
+<section id="leaf" hidden>
+  <p class="kicker">One page of her</p>
+  <h1 id="l-title"></h1>
+  <p id="l-who" class="lead"></p>
+  <p id="l-what"></p>
+  <p id="l-digits" class="digits"></p>
+  <div class="row"><button id="l-copy" class="solid">Copy this page's link</button><button id="l-copyd">Copy the digits</button><a id="l-own" href="#">Find a page of your own</a></div>
+  <p id="l-note" class="small" role="status"></p>
+</section>
 <header id="head">
   <h1>Carry a page of her</h1>
   <p class="lead">Your browser finds one page of her, in about two minutes on a laptop.</p>
@@ -57,13 +66,20 @@
       <a id="claim-mail" class="solid">Sign it by email</a>
       <button id="again">Find another</button>
     </div>
-    <p class="small">Anyone can check your page in seconds, so a signature can't be faked.</p>
+    <p class="small">Anyone can check your page in seconds, so a signature can't be faked. <a id="d-link" href="#">Your page's own link</a></p>
   </div>
 </header>
 
 <section id="shelf">
   <div id="book" role="img" aria-label="The book: one square for each page, red when found"></div>
   <p class="count">Red squares are pages already found: <b id="found">0</b> of <span id="total2">2,499</span>.<span id="yours"></span><span id="stale"></span></p>
+  <div id="card" hidden role="status"><b id="c-title"></b> <span id="c-who"></span><br><span id="c-what" class="small"></span><br><a id="c-open" href="#">See its prime</a></div>
+  <p class="small tip">Tap any red square to see who carries it.</p>
+  <div id="signed-box">
+    <h2>Signed by</h2>
+    <p id="signed-none" class="small">Nobody has signed a page yet. Yours could be the first.</p>
+    <ul id="signed"></ul>
+  </div>
   <div id="mine-box" hidden>
     <h2>Your pages</h2>
     <ul id="mine"></ul>

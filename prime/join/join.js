@@ -4,7 +4,7 @@
   const fmt = n => n.toLocaleString('en-US');
   const KEY = 'daughter-pages';
   const loadMine = () => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return []; } };
-  let info, meta, found = new Set(), mine = loadMine();
+  let info, meta, found = new Set(), records = new Map(), mine = loadMine();
   let workers = [], current = null, run = 0;
 
   async function json(url) { const r = await fetch(url, { cache: 'no-store' }); if (!r.ok) throw new Error(url + ' ' + r.status); return r.json(); }
@@ -12,7 +12,7 @@
     let list = null;
     for (const url of [C.results, 'found.json']) { try { list = await json(url); break; } catch (e) { /* try the next */ } }
     $('stale').textContent = list ? '' : ' (progress could not be loaded just now)';
-    if (list) found = new Set((Array.isArray(list) ? list : list.pages || []).map(f => f.page));
+    if (list) { const all = Array.isArray(list) ? list : list.pages || []; found = new Set(all.map(f => f.page)); records = new Map(all.map(f => [f.page, f])); }
     paint();
   }
   function paint() {
@@ -25,7 +25,47 @@
     $('yours').textContent = unclaimed ? ` · ${unclaimed} found by you, not yet claimed` : '';
     $('mine-box').hidden = !mine.length;
     $('mine').innerHTML = '';
-    for (const m of mine) { const li = document.createElement('li'); li.textContent = `Page ${m.page}: c = ${m.c} (${fmt(m.digits)} digits)`; $('mine').appendChild(li); }
+    for (const m of mine) {
+      const li = document.createElement('li'), a = document.createElement('a');
+      a.href = '#p' + m.page; a.textContent = `Page ${fmt(m.page)}`;
+      li.append(a, ` · ${found.has(m.page) ? signer(m.page) : 'found here, not signed yet'}`); $('mine').appendChild(li);
+    }
+    // Everyone who signed a page, in page order. Pages found before launch are not listed.
+    const signed = [...records.values()].filter(f => f.by && f.by !== 'seed').sort((a, b) => a.page - b.page);
+    $('signed-none').hidden = signed.length > 0; $('signed').innerHTML = '';
+    for (const f of signed) {
+      const li = document.createElement('li'), a = document.createElement('a'), s = document.createElement('small');
+      a.href = '#p' + f.page; a.textContent = '@' + f.by; s.textContent = ' page ' + fmt(f.page);
+      li.append(a, s); $('signed').appendChild(li);
+    }
+  }
+  function signer(k) {
+    const f = records.get(k);
+    if (!f) return mine.some(m => m.page === k) ? 'found in this browser, not signed yet' : 'not found yet';
+    return f.by === 'seed' ? 'found before launch' : 'carried by @' + f.by;
+  }
+  function pageNumber(k, page, c) {
+    let D = 1n << 16n | BigInt(k);
+    for (const b of new Uint8Array(page)) D = D << 8n | BigInt(b);
+    const D32 = D << 32n, M = BigInt((D32.toString(2).length >> 1) + 8);
+    return ((D32 + BigInt(c)) << M) + 1n;
+  }
+  // One page's own view, at join/#p<page>: who carries it, what it holds, and its whole prime.
+  async function showLeaf() {
+    const m = /^#p(\d+)$/.exec(location.hash), k = m ? +m[1] : -1;
+    const on = info && meta && k >= 0 && k < info.pages;
+    $('leaf').hidden = !on; $('head').hidden = on;
+    if (!on) return;
+    const rec = records.get(k) || mine.find(x => x.page === k);
+    $('l-title').textContent = `Page ${fmt(k)} of ${fmt(info.pages)}`;
+    $('l-what').textContent = 'It holds ' + describe(k) + '.';
+    $('l-note').textContent = '';
+    if (!rec) { $('l-who').textContent = 'Nobody has found this page yet.'; $('l-digits').textContent = ''; $('l-copyd').hidden = true; scrollTo(0, 0); return; }
+    $('l-who').textContent = signer(k).replace(/^./, s => s.toUpperCase()) + '.';
+    const N = pageNumber(k, await pageBytes(k), rec.c).toString();
+    $('l-digits').textContent = N; $('l-copyd').hidden = false;
+    $('l-what').textContent = `This ${fmt(N.length)}-digit prime holds ` + describe(k) + '.';
+    scrollTo(0, 0);
   }
   // What a page holds, in words: part of her description, her weights, or both.
   function describe(k) {
@@ -111,11 +151,32 @@
     gh.hidden = !C.claimRepo; mail.hidden = !C.claimEmail;
     gh.href = `https://github.com/${C.claimRepo}/issues/new?title=${encodeURIComponent('Page ' + r.page)}&body=${encodeURIComponent(text)}`;
     mail.href = `mailto:${C.claimEmail}?subject=${encodeURIComponent('Page ' + r.page)}&body=${encodeURIComponent(text + 'Name to credit (optional): ')}`;
+    $('d-link').href = '#p' + r.page;
     current = null; paint();
   }
 
   $('start').onclick = start;
   $('again').onclick = start;
+  // On a phone a square is about 5 pixels wide, so a tap picks the nearest found square within a finger's reach.
+  $('book').addEventListener('click', e => {
+    if (!info) return;
+    const squares = $('book').children, reach = matchMedia('(pointer:coarse)').matches ? 22 : 8;
+    let k = -1, best = Infinity;
+    for (const j of new Set([...found, ...mine.map(m => m.page)])) {
+      const r = squares[j]?.getBoundingClientRect(); if (!r) continue;
+      const d = Math.hypot(e.clientX - (r.left + r.right) / 2, e.clientY - (r.top + r.bottom) / 2);
+      if (d < best) { best = d; k = j; }
+    }
+    if (k < 0 || best > reach + squares[k].offsetWidth / 2) { $('card').hidden = true; return; }
+    const el = squares[k];
+    document.querySelectorAll('#book i.pick').forEach(x => x.classList.remove('pick')); el.classList.add('pick');
+    $('c-title').textContent = `Page ${fmt(k)}:`; $('c-who').textContent = signer(k);
+    $('c-what').textContent = 'It holds ' + describe(k) + '.'; $('c-open').href = '#p' + k; $('card').hidden = false;
+  });
+  addEventListener('hashchange', () => showLeaf().catch(() => {}));
+  $('l-own').onclick = e => { e.preventDefault(); history.pushState('', '', location.pathname); showLeaf(); };
+  $('l-copy').onclick = async () => { try { await navigator.clipboard.writeText(location.href); $('l-note').textContent = 'Link copied.'; } catch (e) { $('l-note').textContent = location.href; } };
+  $('l-copyd').onclick = async () => { try { await navigator.clipboard.writeText($('l-digits').textContent); $('l-note').textContent = 'Digits copied.'; } catch (e) { $('l-note').textContent = 'Could not copy here.'; } };
   $('show').onclick = () => document.querySelector('#book i.now')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   $('share').onclick = async () => {
     const url = location.href.split('#')[0];
@@ -125,6 +186,8 @@
   };
   $('stop').onclick = () => { stopAll(); current = null; $('work').hidden = true; $('start-box').hidden = false; paint(); };
   $('backstop').textContent = C.backstop;
+  // A shared page link shows its own view at once, so the join page doesn't flash first while the book loads.
+  if (/^#p\d+$/.test(location.hash)) { $('head').hidden = true; $('leaf').hidden = false; $('l-title').textContent = 'Page ' + fmt(+location.hash.slice(2)); }
 
   (async () => {
     info = await json('info.json');
@@ -135,6 +198,7 @@
     meta = JSON.parse(new TextDecoder().decode(new Uint8Array(await new Blob(parts).arrayBuffer()).slice(0, info.meta_bytes)));
     await loadFound();
     $('start').disabled = false;
+    showLeaf().catch(() => {});
     setInterval(() => loadFound().catch(() => {}), 180000);
   })().catch(e => { info = null; $('stale').textContent = ' (the book could not be loaded: ' + e.message + ')'; });
 })();

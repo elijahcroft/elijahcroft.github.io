@@ -31,3 +31,20 @@ body{background:linear-gradient(var(--high),var(--low) 90vh) var(--low)}
 @media(max-width:700px){#book{gap:1px}}
 
 #shelf{scroll-margin-bottom:160px}
+#book i.f,#book i.me{cursor:pointer}
+#book i.pick{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--ink)}
+#card{margin:16px auto 0;max-width:34em;text-align:center;padding:14px 18px;background:#fff9;border-radius:10px;line-height:1.5}
+#card b{font:400 22px/1.2 var(--set)}
+.tip{text-align:center;margin:10px auto 0}
+#signed-box{margin-top:44px;text-align:center}#signed-box h2{font-size:clamp(26px,2.4vw,36px);margin-bottom:12px}
+#signed{list-style:none;padding:0;margin:0 auto;max-width:900px;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px}
+#signed a{font:400 19px/1.6 var(--set);text-decoration-thickness:1px}
+#signed small{font:14px var(--plain);opacity:.7}
+#mine a{font-weight:600}
+#leaf{padding:clamp(72px,14vh,150px) var(--gap) clamp(40px,8vh,80px);display:flex;flex-direction:column;align-items:center;text-align:center;gap:18px}
+#leaf .kicker{font:italic 400 22px/1 var(--set);color:#a8180a}
+#leaf .lead{font:400 clamp(24px,2.4vw,34px)/1.25 var(--set)}
+#leaf>p{max-width:34em;text-wrap:balance}
+.digits{max-width:min(960px,100%)!important;color:var(--red);font:400 clamp(15px,1.4vw,19px)/1.5 var(--set);letter-spacing:.04em;overflow-wrap:anywhere;text-align:justify;max-height:46vh;overflow:auto;padding:4px 6px}
+#leaf .row{align-items:center}
+@media(max-width:700px){#leaf .digits{max-height:none;order:3;overflow:visible}}
