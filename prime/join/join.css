@@ -49,8 +49,8 @@ body{background:linear-gradient(var(--high),var(--low) 90vh) var(--low)}
 #leaf .row{align-items:center}
 @media(max-width:700px){#leaf .digits{max-height:none;order:3;overflow:visible}}
 #sign{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%}
-#name{height:52px;width:min(300px,100%);padding:0 18px;border:1.5px solid var(--ink);border-radius:99px;background:#fffc;font:400 19px var(--plain);color:var(--ink)}
-#name:focus{outline:2px solid var(--red);outline-offset:2px}
+#name,#pre-name{height:52px;width:min(300px,100%);padding:0 18px;border:1.5px solid var(--ink);border-radius:99px;background:#fffc;font:400 19px var(--plain);color:var(--ink)}
+#name:focus,#pre-name:focus{outline:2px solid var(--red);outline-offset:2px}
 #plain{min-height:0;padding:0;font:inherit;vertical-align:baseline}
 #mine button{min-height:32px;padding:0 6px;font-size:15px}
 #review{max-width:640px;margin:auto;padding:clamp(48px,10vh,96px) var(--gap);display:flex;flex-direction:column;gap:14px}
@@ -58,3 +58,6 @@ body{background:linear-gradient(var(--high),var(--low) 90vh) var(--low)}
 #r-list b,#r-shown b,#signed span{font:400 21px var(--set);unicode-bidi:isolate}
 #review button[aria-pressed=true]{color:#fff;background:var(--ink)}
 #r-keyin{height:48px;padding:0 14px;border:1.5px solid var(--ink);border-radius:12px;font:16px var(--plain)}
+
+#copy-box{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%}
+#copy-line{display:inline-block;max-width:100%;padding:8px 14px;border-radius:10px;background:#fffc;font:500 17px/1.4 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere;user-select:all;unicode-bidi:isolate}

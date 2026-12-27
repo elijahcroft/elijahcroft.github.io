@@ -2,7 +2,7 @@
 (() => {
   const C = window.JOIN, $ = id => document.getElementById(id);
   const fmt = n => n.toLocaleString('en-US');
-  const KEY = 'daughter-pages', NOW = 'daughter-pages-now';
+  const KEY = 'daughter-pages', NOW = 'daughter-pages-now', NAME = 'daughter-pages-name';
   const loadMine = () => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return []; } };
   let info, found = new Set(), records = new Map(), mine = loadMine();
   let workers = [], current = null, run = 0;
@@ -34,23 +34,33 @@
         b.onclick = () => send(m, m.name || '').then(paint, e => { b.textContent = 'Try again'; b.title = e.why || e.message; $('mine-note').textContent = failed(e.why || e.message); });
         li.append(' ', b);
       }
+      if (!found.has(m.page)) {                          // works with no service at all: the finder sends the line
+        const b = document.createElement('button'); b.textContent = 'Copy the line';
+        b.onclick = () => copyLine(m, $('mine-note'));
+        li.append(' ', b);
+      }
       $('mine').appendChild(li);
     }
     // Everyone who signed a page, in page order. Names are plain text, never links; only the page number links.
     // A GitHub name carries an @ and "GitHub ✓"; a typed name can hold neither, so it can't pass for one.
-    const signed = [...records.values()].filter(f => f.by && f.by !== 'seed' && f.by !== 'visitor').sort((a, b) => a.page - b.page);
+    const signed = [...records.values()].filter(f => f.by && f.by !== 'seed' && f.by !== 'visitor');
+    for (const m of mine) {                              // only in the finder's own browser, until it's added
+      const f = records.get(m.page);
+      if (m.name && (!f || (f.c === m.c && f.by === 'visitor'))) signed.push({ page: m.page, by: m.name, waiting: true });
+    }
+    signed.sort((a, b) => a.page - b.page);
     $('signed-none').hidden = signed.length > 0; $('signed').innerHTML = '';
     for (const f of signed) {
       const li = document.createElement('li'), n = document.createElement('span'), s = document.createElement('small'), a = document.createElement('a');
       const gh = f.via === 'github';
-      n.textContent = gh ? '@' + f.by : f.by; s.textContent = gh ? ' GitHub ✓ · ' : ' · ';
+      n.textContent = gh ? '@' + f.by : f.by; s.textContent = gh ? ' GitHub ✓ · ' : f.waiting ? ' · yours, waiting to be added · ' : ' · ';
       a.href = '#p' + f.page; a.textContent = 'page ' + fmt(f.page);
       s.append(a); li.append(n, s); $('signed').appendChild(li);
     }
   }
   function signer(k) {
     const f = records.get(k), m = mine.find(x => x.page === k);
-    if (!f) return m ? (m.sent ? 'sent, waiting to be checked' : 'found here, not sent yet') : 'not found yet';
+    if (!f) return m ? (m.sent ? 'sent, waiting to be checked' : m.name ? `yours, ${m.name}, waiting to be added` : 'yours, waiting to be added') : 'not found yet';
     if (m && m.c !== f.c) return 'someone else claimed it first';
     if (f.via === 'github') return 'signed by @' + f.by + ' on GitHub ✓';
     if (f.via === 'name') return 'signed by ' + f.by;
@@ -81,8 +91,8 @@
     if (name && m.s1) { msg.sealed = await seal(m.page, m.c, name); msg.s1 = m.s1; }
     let r;
     try { r = await fetch(C.claimTopic, { method: 'POST', body: JSON.stringify(msg) }); }
-    catch (e) { throw Object.assign(new Error('blocked'), { why: 'this browser or network blocked ntfy.sh, the message service' }); }
-    if (!r.ok) throw Object.assign(new Error('refused'), { why: `the message service answered ${r.status}` });
+    catch (e) { throw Object.assign(new Error('blocked'), { why: 'the connection was blocked' }); }
+    if (!r.ok) throw Object.assign(new Error('refused'), { why: `the wall answered ${r.status}` });
     mine = loadMine();
     const e = mine.find(x => x.page === m.page);
     if (e) { e.sent = e.sent || Date.now(); if (name) e.name = name; localStorage.setItem(KEY, JSON.stringify(mine)); }
@@ -91,11 +101,25 @@
   async function post(m, tries = 3) {
     let why = '';
     for (let i = 0; i < tries; i++) {
-      try { await send(m, ''); return ''; } catch (e) { why = e.why || e.message; if (i < tries - 1) await new Promise(ok => setTimeout(ok, 15000)); }
+      try { await send(m, m.name || ''); return ''; } catch (e) { why = e.why || e.message; if (i < tries - 1) await new Promise(ok => setTimeout(ok, 15000)); }
     }
     return why;
   }
-  const failed = why => `Couldn't reach the wall: ${why}. Your page is saved in this browser. An ad blocker or a school or work network can do this: allow ntfy.sh here, then tap Send it under Your pages. Signing with GitHub works too.`;
+  const failed = why => `Couldn't put it on the wall just now (${why}). It's saved in this browser.`;
+  // The line a finder sends to whoever shared the page with them. Every find is proven again before it's added.
+  const its = name => name ? `It's yours, ${name}` + (name.endsWith('.') ? '' : '.') : "It's yours.";
+  const line = m => `Page ${m.page} · number ${m.c}` + (m.name ? ` · ${m.name}` : '');
+  async function copyLine(m, note) {
+    if (navigator.share && matchMedia('(pointer:coarse)').matches) {          // a phone: straight to Messages
+      try { await navigator.share({ text: line(m) }); return; } catch (e) { if (e.name === 'AbortError') return; }
+    }
+    try { await navigator.clipboard.writeText(line(m)); note.textContent = 'Copied. Send it to whoever shared this page with you.'; }
+    catch (e) { note.textContent = 'Copy this and send it to whoever shared this page with you: ' + line(m); }
+  }
+  function showLine(m) {
+    $('copy-line').textContent = line(m); $('copy-note').textContent = ''; $('copy-box').hidden = false;
+    $('copy-go').onclick = () => copyLine(m, $('copy-note'));
+  }
   // Keeps a phone's screen on while it searches; browsers pause pages that are hidden.
   let lock = null;
   async function awake(on) {
@@ -148,6 +172,10 @@
 
   async function start() {
     if (!info) return;
+    const raw = $('pre-name').value, name = tidy(raw);
+    if (raw.trim() && !name) { $('pre-note').textContent = "Use Latin letters, spaces and . ' - only, up to 24, with at most 4 digits."; $('pre-name').focus(); return; }
+    $('pre-note').textContent = '';
+    if (name) localStorage.setItem(NAME, name); else localStorage.removeItem(NAME);
     stopAll();
     const me = run;                                      // this search's ticket; any newer click cancels it
     $('start-box').hidden = true; $('done').hidden = true; $('work').hidden = false;
@@ -204,7 +232,8 @@
   function finish(r) {
     stopAll(); localStorage.removeItem(NOW); last = r;
     mine = loadMine();                                   // another tab may have saved a page meanwhile
-    if (!mine.some(m => m.page === r.page)) mine.push({ page: r.page, c: r.c, digits: r.digits, when: new Date().toISOString(), s1: secret(), s2: secret() });
+    const name = tidy(localStorage.getItem(NAME) || '') || '';
+    if (!mine.some(m => m.page === r.page)) mine.push({ page: r.page, c: r.c, digits: r.digits, when: new Date().toISOString(), s1: secret(), s2: secret(), ...(name && { name }) });
     localStorage.setItem(KEY, JSON.stringify(mine));
     const m = mine.find(x => x.page === r.page);
     $('work').hidden = true; $('done').hidden = false;
@@ -213,11 +242,14 @@
     const text = `page: ${r.page}\nc: ${r.c}\n` + (m.s2 ? `key: ${m.s2}\n` : '');
     const gh = $('claim-gh'), mail = $('claim-mail');
     gh.hidden = !C.claimRepo; mail.hidden = !C.claimEmail;
-    const easy = canSend();
-    $('sign').hidden = !easy; $('gh-line').hidden = easy; $('sign-note').textContent = ''; $('sign-go').disabled = false;
-    $('d-sent').textContent = easy ? 'Adding it to the wall…' : '';
-    if (easy) post(m).then(why => { $('d-sent').textContent = why ? failed(why) : "It's on its way to the wall, where it usually shows within half an hour."; paint(); });
-    gh.classList.toggle('solid', !easy); gh.textContent = easy ? 'Or sign with GitHub, verified' : 'Sign it with my name';
+    const easy = canSend(), yours = its(m.name);
+    $('sign').hidden = !!m.name; $('gh-line').hidden = true; $('sign-note').textContent = ''; $('sign-go').disabled = false;
+    $('sign-go').textContent = easy ? 'Sign it' : 'Add my name'; $('copy-box').hidden = true;
+    $('sign-small').textContent = easy ? "Optional, and no account needed. Your name shows once it's approved." : 'Optional. It goes in the line.';
+    $('d-sent').textContent = easy ? yours + ' Adding it to the wall…' : yours;
+    if (easy) post(m, 1).then(why => { $('d-sent').textContent = why ? yours + ' ' + failed(why) : yours + ' It goes on the wall within half an hour.'; if (why) showLine(m); paint(); });
+    else showLine(m);
+    gh.classList.remove('solid'); gh.textContent = 'Or sign with GitHub, verified';
     gh.href = `https://github.com/${C.claimRepo}/issues/new?title=${encodeURIComponent('Page ' + r.page)}&body=${encodeURIComponent(text)}`;
     mail.href = `mailto:${C.claimEmail}?subject=${encodeURIComponent('Page ' + r.page)}&body=${encodeURIComponent(text + 'Name to credit (optional): ')}`;
     $('d-link').href = '#p' + r.page;
@@ -227,7 +259,12 @@
   let last = null;
   async function signIt(name) {
     const r = last; if (!r) return;
-    const m = loadMine().find(x => x.page === r.page); if (!m) return;
+    mine = loadMine();
+    const m = mine.find(x => x.page === r.page); if (!m) return;
+    if (!canSend() || !$('copy-box').hidden) {
+      m.name = name; localStorage.setItem(KEY, JSON.stringify(mine)); localStorage.setItem(NAME, name);
+      $('sign').hidden = true; $('d-sent').textContent = its(name); showLine(m); paint(); return;
+    }
     $('sign-go').disabled = true; $('sign-note').textContent = 'Sending…';
     try {
       await send(m, name);
@@ -277,6 +314,8 @@
   $('stop').onclick = () => { stopAll(); localStorage.removeItem(NOW); current = null; $('work').hidden = true; $('start-box').hidden = false; paint(); };
   $('backstop').textContent = C.backstop;
   $('auto-line').hidden = !canSend();
+  $('pre-name').value = localStorage.getItem(NAME) || '';
+  $('pre-name').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('start').click(); } });
   // A shared page link shows its own view at once, so the join page doesn't flash first while the book loads.
   if (/^#p\d+$/.test(location.hash)) { $('head').hidden = true; $('leaf').hidden = false; $('l-title').textContent = 'Page ' + fmt(+location.hash.slice(2)); }
 

@@ -40,7 +40,9 @@
   <div id="start-box">
     <noscript><p>Your browser does the searching, so this needs JavaScript.</p></noscript>
     <p class="calm">Free. Nothing is installed. Close the tab and it stops.</p>
-    <p class="small" id="auto-line" hidden>When it's found, your page goes on the wall by itself. Your name is optional.</p>
+    <div class="row"><input id="pre-name" class="name" maxlength="24" autocomplete="nickname" aria-label="Your name, to sign your page (optional)" placeholder="Your name (optional)"></div>
+    <p id="pre-note" class="small" role="status"></p>
+    <p class="small" id="auto-line" hidden>When it's found, it goes on the wall by itself.</p>
     <div class="row">
       <button id="start" class="solid" disabled><span class="desk">Find my page</span><span class="phone">Find my page here</span></button>
       <button id="share" class="solid phone">Send it to my laptop</button>
@@ -60,10 +62,16 @@
   <div id="done" hidden>
     <h2>Page <span id="d-page"></span> is a prime now.</h2>
     <p>A <b id="d-digits"></b>-digit prime, proven in your browser.</p>
-    <p id="d-sent" class="small" role="status"></p>
+    <p id="d-sent" role="status"></p>
+    <div id="copy-box" hidden>
+      <p class="small">To put it on the wall, send this line to whoever shared this page with you.</p>
+      <p><code id="copy-line"></code></p>
+      <div class="row"><button id="copy-go" class="solid">Copy the line</button></div>
+      <p id="copy-note" class="small" role="status"></p>
+    </div>
     <form id="sign" hidden>
-      <div class="row"><input id="name" maxlength="24" autocomplete="nickname" aria-label="Your name or initials" placeholder="Your name or initials"><button id="sign-go" class="solid" type="submit">Sign it</button></div>
-      <p class="small">Optional, and no account needed. Your name shows once it's approved.</p>
+      <div class="row"><input id="name" class="name" maxlength="24" autocomplete="nickname" aria-label="Your name or initials" placeholder="Your name or initials"><button id="sign-go" class="solid" type="submit">Sign it</button></div>
+      <p class="small" id="sign-small">Optional, and no account needed. Your name shows once it's approved.</p>
     </form>
     <p id="sign-note" class="small" role="status"></p>
     <p id="gh-line" class="small">Signing takes a free GitHub account.</p>
@@ -98,7 +106,7 @@
   <details><summary>How does a page become a prime?</summary><p>Page <i>k</i> becomes <code>N = (D · 2<sup>32</sup> + c) · 2<sup>M</sup> + 1</code>, where <code>D</code> is the page and <code>c</code> is a counter your browser tries until <i>N</i> is prime. Most values of <code>c</code> are ruled out by quick checks. A page needs about 430 real tests on average, and luck decides.</p></details>
   <details><summary>Is each one really proven?</summary><p>Yes, by Theorem 5 of Brillhart, Lehmer and Selfridge’s <i>N</i> − 1 test. Because 2<sup><i>M</i></sup> is bigger than the cube root of <i>N</i>, it takes one test and one quick check. The test finds a small <i>a</i> with <i>a</i><sup>(<i>N</i>−1)/2</sup> ≡ −1 (mod <i>N</i>). The check writes (<i>N</i> − 1)/2<sup><i>M</i></sup> as <i>s</i> · 2<sup><i>M</i>+1</sup> + <i>r</i> and confirms that <i>r</i><sup>2</sup> − 8<i>s</i> is not a perfect square, which matters because 2<sup><i>M</i></sup> is below the square root of <i>N</i>. (The theorem’s size condition also holds, with room to spare, and is checked too.) Your browser does both. When you claim a page, a program rebuilds the number from OpenAI’s file and proves it again.</p></details>
   <details><summary>Do you need my computer?</summary><p>Honestly, no. My own PC could finish every page alone in about a day. I'd rather a thousand people each carry one. Any page nobody finds by <span id="backstop">January 10</span> gets finished by my PC.</p></details>
-  <details><summary>What does it do on my computer?</summary><p>Only arithmetic, inside this tab: it tries numbers until one is prime. Nothing is installed and nothing is sent unless you claim your page. It is not a cryptominer; there is no money in primes. While it runs it keeps the processor busy, so a laptop may warm up and its fan may spin, and a phone uses battery faster.</p></details>
+  <details><summary>What does it do on my computer?</summary><p>Only arithmetic, inside this tab: it tries numbers until one is prime. Nothing is installed. When your page is found, nothing leaves this tab until you send it: a short line with the page, its number and your name, if you give one. Before it goes on the wall, the number is proven again. It is not a cryptominer; there is no money in primes. While it runs it keeps the processor busy, so a laptop may warm up and its fan may spin, and a phone uses battery faster.</p></details>
   <details><summary>What happens when the book is full?</summary><p>Anyone can rebuild her exact file from the primes alone, and check it against the fingerprint of OpenAI's: <code id="sha"></code></p></details>
   <details><summary>Did OpenAI agree to this?</summary><p>No. I didn't ask OpenAI, and they're not involved. The weights are theirs, copied exactly as their sampler page publishes them.</p></details>
 </section>
