@@ -57,18 +57,18 @@ file-->
 <!--site-->
 <section id="keep" class="part">
   <h2>Keep her</h2>
-  <p>One small file holds the whole number and opens itself. Double-click it on any computer, even with no internet, and she’s there. It’s only a web page, so it can’t touch your other files.</p>
+  <p>All of her in one small web page. It works with no internet.</p>
   <div class="row"><a class="solid" href="her.html" download="her.html">Download her</a><button id="send" hidden>Send this to my laptop</button></div>
 </section>
 
 <section id="code" class="part">
   <h2>One line of code</h2>
-  <p>It fetches the digits, writes them as bytes, unzips them and runs what’s inside: a program that only writes poems.</p>
+  <p>It fetches the digits, unzips them and runs the poet inside.</p>
   <div class="row" role="group" aria-label="Your computer"><button data-line="unix" aria-pressed="true">Mac or Linux</button><button data-line="windows" aria-pressed="false">Windows</button></div>
   <pre id="line"></pre>
   <div class="row"><button id="peek" class="solid" aria-expanded="false" aria-controls="inner">Read the program first</button><button id="copy" class="solid">Copy the line</button><a href="../index.html#proof">See the proof</a><a class="code" hidden>GitHub</a></div>
   <div id="inner" hidden><pre id="source" tabindex="0"></pre><p class="small" id="print" hidden>SHA-256 of the whole program: <code></code></p><button id="program">Save the whole program</button><p class="small">Then <code>python3 her.py</code> runs the copy you saved.</p></div>
-  <p class="small">Needs Python 3.8 or newer. The first 168,675 digits hold her, and the rest is padding that makes the proof work.</p>
+  <p class="small">Needs Python 3.8 or newer.</p>
 </section>
 <!--/site-->
 <!--file

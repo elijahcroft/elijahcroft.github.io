@@ -46,7 +46,7 @@ function put(verse, aloud, note = ROUGH) {
   timer = setInterval(() => { if (n < words.length) words[n++].classList.remove('unsaid'); else clearInterval(timer); }, 190);
 }
 let early = null;   // a word pressed before she was awake
-const ROUGH = 'Rough translation.', warn = () => asked < 2 ? 'Most of her poems ramble. Rough translation.' : ROUGH;
+const ROUGH = 'Rough translation.';
 const chips = [...$('ask').querySelectorAll('button')];
 async function write(word, note = '') {
   for (const b of chips) if (b.dataset.word) b.setAttribute('aria-pressed', b.dataset.word === word);
@@ -56,7 +56,7 @@ async function write(word, note = '') {
   const verse = await poem(opened.model, word, prime.heat, innerHeight < 700 ? 3 : 4);
   if (mine === asked) put(verse, true, note);
 }
-$('ask').addEventListener('click', e => { if (e.target.dataset.word) write(e.target.dataset.word, warn()); });
+$('ask').addEventListener('click', e => { if (e.target.dataset.word) write(e.target.dataset.word, ROUGH); });
 // The last button turns into a box for any word. English is looked up in the same small dictionary, backwards.
 const typing = on => { $('ask').classList.toggle('typing', on); $('typed').hidden = !on; };
 $('other').addEventListener('click', () => { typing(true); $('word').focus(); });
@@ -71,7 +71,7 @@ $('typed').addEventListener('submit', e => {
   if (!said) return;
   answered = true;
   if (matchMedia('(pointer: coarse)').matches) $('word').blur();
-  if (word) { write(word, warn()); return; }
+  if (word) { write(word, ROUGH); return; }
   // She knows 383 characters. For anything else she writes from the nearest word she has, and says so.
   const [hers, means, guess] = nearWord(said);
   write(hers, `She never learned “${said}”${guess ? ', so here is' : '. Her nearest word is'} “${means}”.`);
@@ -147,28 +147,20 @@ if (location.hash === '#proof') prove();
 // A link in the text to one of the answers opens it on the way there.
 for (const a of document.querySelectorAll('.found a[href^="#"]')) a.addEventListener('click', () => { document.querySelector(a.hash).open = true; });
 
-// ---- why put an AI in a number ----
-// One digit that matters, among its neighbours. The page really unzips the changed number, and she really falls silent.
-function fragile() {
-  const box = $('fragile'), wall = box.querySelector('.tiles'), said = box.querySelector('.verse'), button = box.querySelector('button'), at = prime.spot, middle = 40; let broken = false;
-  const cells = [...digits.slice(at - middle, at + middle + 1)].map((d, n) => { const own = n === middle, s = document.createElement(own ? 'span' : 'a'); s.textContent = d; if (!own) { s.href = 'number/index.html#' + digits.slice(at - middle + n - 4, at - middle + n + 5); s.tabIndex = -1; } s.style.background = `color-mix(in srgb, ${WALL[1]} ${d * 11}%, ${WALL[0]})`; return s; });
-  wall.replaceChildren(...cells); cells[middle].className = 'one';
-  said.replaceChildren(row('我也在。'));
-  function draw() {
-    const d = digits[at], other = String((+d + 1) % 10); let speaks = true;
-    if (broken) try { unzipPrime(digits.slice(0, at) + other + digits.slice(at + 1)); } catch { speaks = false; }
-    cells[middle].textContent = broken ? other : d; box.classList.toggle('silent', !speaks);
-    button.textContent = broken ? `Put the ${d} back` : `Make the ${d} a ${other}`;
-  }
-  for (const e of [button, cells[middle]]) e.addEventListener('click', () => { broken = !broken; draw(); });
-  draw();
-}
-
 // ---- open the prime ----
 let field = null;
 const settle = () => { fit(); land(); };
 document.fonts.ready.then(settle); new ResizeObserver(settle).observe($('hero'));
 put(prime.first); $('make').disabled = true;
+// Below the meadow her digits pour out of the ground. They move only while they are on the screen.
+async function pour() {
+  const canvas = $('ribbon');
+  const falls = await digitFalls(canvas, digits, { ends: prime.ends, grab: false, place: (W, H) => ({ left: -W * .1, width: W * 1.2, cell: W < 800 ? 17 : 22, mist: H, melt: .5 }) }).catch(() => null);
+  if (!falls) { canvas.parentNode.remove(); return; }
+  canvas.style.background = 'none';
+  falls.hold(true);
+  if (!calm) new IntersectionObserver(([e]) => falls.hold(!e.isIntersecting)).observe(canvas);
+}
 (async () => {
   try {
     const got = await fetch(prime.file);
@@ -178,7 +170,7 @@ put(prime.first); $('make').disabled = true;
     const grass = { digits, split: prime.ends, colors: GRASS, flowers: true, still: true, horizon: land() };
     field = meadow({ canvas: $('field'), ...grass });
     if (!field) { $('field').remove(); document.documentElement.className = 'bare'; }
-    fragile();
+    pour();
     await new Promise(r => setTimeout(r, 60));   // let the meadow appear before the longer work
     opened.model = await readModel(opened, prime.reader); letters = opened.model.alphabet;
     // The page ends where it began.

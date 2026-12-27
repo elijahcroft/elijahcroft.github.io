@@ -4,7 +4,7 @@
   const fmt = n => n.toLocaleString('en-US');
   const KEY = 'daughter-pages';
   const loadMine = () => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return []; } };
-  let info, meta, found = new Set(), records = new Map(), mine = loadMine();
+  let info, found = new Set(), records = new Map(), mine = loadMine();
   let workers = [], current = null, run = 0;
 
   async function json(url) { const r = await fetch(url, { cache: 'no-store' }); if (!r.ok) throw new Error(url + ' ' + r.status); return r.json(); }
@@ -22,7 +22,7 @@
     [...book.children].forEach((el, k) => { el.className = k === current ? 'now' : found.has(k) ? 'f' : me.has(k) ? 'me' : ''; el.title = 'Page ' + k; });
     $('found').textContent = fmt(found.size);
     const unclaimed = mine.filter(m => !found.has(m.page)).length;
-    $('yours').textContent = unclaimed ? ` · ${unclaimed} found by you, not yet claimed` : '';
+    $('yours').textContent = unclaimed ? `, ${unclaimed} by you, not yet signed` : '';
     $('mine-box').hidden = !mine.length;
     $('mine').innerHTML = '';
     for (const m of mine) {
@@ -32,7 +32,7 @@
     }
     // Everyone who signed a page, in page order. Pages found before launch are not listed.
     const signed = [...records.values()].filter(f => f.by && f.by !== 'seed').sort((a, b) => a.page - b.page);
-    $('signed-none').hidden = signed.length > 0; $('signed').innerHTML = '';
+    $('signed-box').hidden = !signed.length; $('signed').innerHTML = '';
     for (const f of signed) {
       const li = document.createElement('li'), a = document.createElement('a'), s = document.createElement('small');
       a.href = '#p' + f.page; a.textContent = '@' + f.by; s.textContent = ' page ' + fmt(f.page);
@@ -41,7 +41,7 @@
   }
   function signer(k) {
     const f = records.get(k);
-    if (!f) return mine.some(m => m.page === k) ? 'found in this browser, not signed yet' : 'not found yet';
+    if (!f) return mine.some(m => m.page === k) ? 'found here, not signed yet' : 'not found yet';
     return f.by === 'seed' ? 'found before launch' : 'carried by @' + f.by;
   }
   function pageNumber(k, page, c) {
@@ -53,31 +53,28 @@
   // One page's own view, at join/#p<page>: who carries it, what it holds, and its whole prime.
   async function showLeaf() {
     const m = /^#p(\d+)$/.exec(location.hash), k = m ? +m[1] : -1;
-    const on = info && meta && k >= 0 && k < info.pages;
+    const on = info && k >= 0 && k < info.pages;
     $('leaf').hidden = !on; $('head').hidden = on;
     if (!on) return;
     const rec = records.get(k) || mine.find(x => x.page === k);
     $('l-title').textContent = `Page ${fmt(k)} of ${fmt(info.pages)}`;
     $('l-what').textContent = 'It holds ' + describe(k) + '.';
-    $('l-note').textContent = '';
-    if (!rec) { $('l-who').textContent = 'Nobody has found this page yet.'; $('l-digits').textContent = ''; $('l-copyd').hidden = true; scrollTo(0, 0); return; }
+    $('l-note').textContent = ''; $('l-digits').textContent = '';
+    if (!rec) { $('l-who').textContent = 'Not found yet.'; $('l-digits').textContent = ''; $('l-copyd').hidden = true; scrollTo(0, 0); return; }
     $('l-who').textContent = signer(k).replace(/^./, s => s.toUpperCase()) + '.';
-    const N = pageNumber(k, await pageBytes(k), rec.c).toString();
+    const bytes = await pageBytes(k);
+    if (location.hash !== '#p' + k) return;               // the reader moved on to another page meanwhile
+    const N = pageNumber(k, bytes, rec.c).toString();
     $('l-digits').textContent = N; $('l-copyd').hidden = false;
     $('l-what').textContent = `This ${fmt(N.length)}-digit prime holds ` + describe(k) + '.';
     scrollTo(0, 0);
   }
-  // What a page holds, in words: part of her description, her weights, or both.
+  // What a page holds, in plain words: part of her description, her weights, or both.
   function describe(k) {
     const a = k * info.page_bytes, b = Math.min(a + info.page_bytes, info.book_bytes), parts = [];
-    if (a < info.meta_bytes) parts.push('part of her description: her 384 characters and the shape of her network');
-    if (b > info.meta_bytes) {
-      const v0 = Math.floor((Math.max(a, info.meta_bytes) - info.meta_bytes) / 4), v1 = Math.ceil((b - info.meta_bytes) / 4) - 1;
-      let off = 0; const names = [];
-      for (const [name, [r, c]] of meta.weights) { const n = r * c; if (v0 < off + n && v1 >= off) names.push(name); off += n; }
-      parts.push(`her weights number ${fmt(v0 + 1)} to ${fmt(v1 + 1)}, from the table${names.length > 1 ? 's' : ''} “${names.join('” and “')}”`);
-    }
-    return parts.join(', and ');
+    if (a < info.meta_bytes) parts.push('part of her description');
+    if (b > info.meta_bytes) parts.push(`her weights ${fmt(Math.floor((Math.max(a, info.meta_bytes) - info.meta_bytes) / 4) + 1)} to ${fmt(Math.ceil((b - info.meta_bytes) / 4))}`);
+    return parts.join(' and ');
   }
   async function pageBytes(k) {
     const per = info.pages_per_file, file = String(Math.floor(k / per)).padStart(2, '0');
@@ -133,9 +130,9 @@
     const usual = expect / (total / secs);
     if (secs < usual * 1.15) {
       const mins = Math.max(1, Math.round(usual / 60));
-      return `On this computer, usually about ${mins} minute${mins > 1 ? 's' : ''} in all, give or take. ${clock(secs)} so far.`;
+      return `Usually about ${mins} minute${mins > 1 ? 's' : ''} here. ${clock(secs)} so far.`;
     }
-    return `Taking longer than usual: luck decides, and it could finish any moment. ${clock(secs)} so far.`;
+    return `Longer than usual, but it could finish any moment. ${clock(secs)} so far.`;
   }
   function finish(r) {
     stopAll();
@@ -143,9 +140,8 @@
     if (!mine.some(m => m.page === r.page)) mine.push({ page: r.page, c: r.c, digits: r.digits, when: new Date().toISOString() });
     localStorage.setItem(KEY, JSON.stringify(mine));
     $('work').hidden = true; $('done').hidden = false;
-    $('d-page').textContent = fmt(r.page); $('d-page2').textContent = r.page;
-    $('d-digits').textContent = fmt(r.digits); $('d-tests').textContent = fmt(r.tests);
-    $('d-c').textContent = r.c; $('d-what').textContent = describe(r.page);
+    $('d-page').textContent = fmt(r.page);
+    $('d-digits').textContent = fmt(r.digits);
     const text = `page: ${r.page}\nc: ${r.c}\n`;
     const gh = $('claim-gh'), mail = $('claim-mail');
     gh.hidden = !C.claimRepo; mail.hidden = !C.claimEmail;
@@ -170,8 +166,7 @@
     if (k < 0 || best > reach + squares[k].offsetWidth / 2) { $('card').hidden = true; return; }
     const el = squares[k];
     document.querySelectorAll('#book i.pick').forEach(x => x.classList.remove('pick')); el.classList.add('pick');
-    $('c-title').textContent = `Page ${fmt(k)}:`; $('c-who').textContent = signer(k);
-    $('c-what').textContent = 'It holds ' + describe(k) + '.'; $('c-open').href = '#p' + k; $('card').hidden = false;
+    $('c-title').textContent = `Page ${fmt(k)}:`; $('c-who').textContent = signer(k); $('c-open').href = '#p' + k; $('card').hidden = false;
   });
   addEventListener('hashchange', () => showLeaf().catch(() => {}));
   $('l-own').onclick = e => { e.preventDefault(); history.pushState('', '', location.pathname); showLeaf(); };
@@ -191,11 +186,8 @@
 
   (async () => {
     info = await json('info.json');
-    $('total').textContent = $('total2').textContent = fmt(info.pages);
+    $('total2').textContent = fmt(info.pages);
     $('sha').textContent = info.sha256.weights;
-    const parts = [];
-    for (let k = 0; k * info.page_bytes < info.meta_bytes; k++) parts.push(await pageBytes(k));
-    meta = JSON.parse(new TextDecoder().decode(new Uint8Array(await new Blob(parts).arrayBuffer()).slice(0, info.meta_bytes)));
     await loadFound();
     $('start').disabled = false;
     showLeaf().catch(() => {});

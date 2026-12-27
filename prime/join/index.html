@@ -29,14 +29,12 @@
   <p id="l-who" class="lead"></p>
   <p id="l-what"></p>
   <p id="l-digits" class="digits"></p>
-  <div class="row"><button id="l-copy" class="solid">Copy this page's link</button><button id="l-copyd">Copy the digits</button><a id="l-own" href="#">Find a page of your own</a></div>
+  <div class="row"><button id="l-copy" class="solid">Copy link</button><button id="l-copyd">Copy digits</button><a id="l-own" href="#">Find your own page</a></div>
   <p id="l-note" class="small" role="status"></p>
 </section>
 <header id="head">
   <h1>Carry a page of her</h1>
-  <p class="lead">Your browser finds one page of her, in about two minutes on a laptop.</p>
-  <p>She's too big for one prime. Cut into <b id="total">2,499</b> pages, all of her fits: one page is one more prime.
-     When yours is found, you can sign it with your name, or leave it unsigned.</p>
+  <p class="lead">Your browser turns one page of her into a prime in about two minutes, and you can sign it.</p>
 
   <div id="start-box">
     <noscript><p>Your browser does the searching, so this needs JavaScript.</p></noscript>
@@ -45,7 +43,6 @@
       <button id="start" class="solid" disabled><span class="desk">Find my page</span><span class="phone">Find my page here</span></button>
       <button id="share" class="solid phone">Send it to my laptop</button>
     </div>
-    <p class="small phone">A phone works too, just slower, and it uses battery.</p>
     <p id="shared" class="small" role="status"></p>
     <p class="small"><a id="source" href="https://github.com/elijahcroft/daughter-pages">See the code</a></p>
   </div>
@@ -59,26 +56,23 @@
 
   <div id="done" hidden>
     <h2>Page <span id="d-page"></span> is a prime now.</h2>
-    <p>A <b id="d-digits"></b>-digit number, proven prime in your browser after <span id="d-tests"></span> tries. It holds <span id="d-what"></span>.</p>
-    <p class="code">page <b id="d-page2"></b> · c = <b id="d-c"></b></p>
-    <p class="small">Want your name on it? Sign it with a free GitHub account: the button fills everything in. Or leave it unsigned; it's saved in this browser either way.</p>
+    <p>A <b id="d-digits"></b>-digit prime, proven in your browser.</p>
+    <p class="small">Signing takes a free GitHub account.</p>
     <div class="row">
       <a id="claim-gh" class="solid" target="_blank" rel="noopener">Sign it with my name</a>
       <a id="claim-mail" class="solid">Sign it by email</a>
       <button id="again">Find another</button>
     </div>
-    <p class="small">Anyone can check your page in seconds, so a signature can't be faked. <a id="d-link" href="#">Your page's own link</a></p>
+    <p class="small"><a id="d-link" href="#">Open your page</a></p>
   </div>
 </header>
 
 <section id="shelf">
   <div id="book" role="img" aria-label="The book: one square for each page, red when found"></div>
-  <p class="count">Red squares are pages already found: <b id="found">0</b> of <span id="total2">2,499</span>.<span id="yours"></span><span id="stale"></span></p>
-  <div id="card" hidden role="status"><b id="c-title"></b> <span id="c-who"></span><br><span id="c-what" class="small"></span><br><a id="c-open" href="#">See its prime</a></div>
-  <p class="small tip">Tap any red square to see who carries it.</p>
-  <div id="signed-box">
+  <p class="count"><b id="found">0</b> of <span id="total2">2,499</span> pages found<span id="yours"></span><span id="stale"></span>. Tap a red one to see who carries it.</p>
+  <div id="card" hidden role="status"><b id="c-title"></b> <span id="c-who"></span> · <a id="c-open" href="#">See its prime</a></div>
+  <div id="signed-box" hidden>
     <h2>Signed by</h2>
-    <p id="signed-none" class="small">Nobody has signed a page yet. Yours could be the first.</p>
     <ul id="signed"></ul>
   </div>
   <div id="mine-box" hidden>
