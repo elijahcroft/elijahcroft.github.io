@@ -185,9 +185,9 @@ if (location.hash === '#proof') prove();
 // ---- why put an AI in a number ----
 // One digit that matters, among its neighbours. The page really unzips the changed number, and she really falls silent.
 function fragile() {
-  const box = $('fragile'), wall = box.querySelector('.tiles'), said = box.querySelector('.verse'), button = box.querySelector('button'), at = prime.spot, across = 11, middle = 27; let broken = false;
+  const box = $('fragile'), wall = box.querySelector('.tiles'), said = box.querySelector('.verse'), button = box.querySelector('button'), at = prime.spot, middle = 40; let broken = false;
   const cells = [...digits.slice(at - middle, at + middle + 1)].map(d => { const s = document.createElement('span'); s.textContent = d; s.style.background = `color-mix(in srgb, ${WALL[1]} ${d * 11}%, ${WALL[0]})`; return s; });
-  wall.style.setProperty('--across', across); wall.replaceChildren(...cells); cells[middle].className = 'one';
+  wall.replaceChildren(...cells); cells[middle].className = 'one';
   said.replaceChildren(row('我也在。'));
   function draw() {
     const d = digits[at], other = String((+d + 1) % 10); let speaks = true;
