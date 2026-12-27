@@ -29,7 +29,7 @@
   </div>
 
   <section id="hero">
-    <nav id="nav"><a href="number/index.html">Find your birthday</a><a class="part" href="join/index.html">Take part</a><a href="#notes">Questions</a><a class="code" hidden>GitHub</a></nav>
+    <nav id="nav"><a href="number/index.html">Find your birthday</a><a class="part" href="join/index.html">Find a prime</a><a href="#notes">Questions</a><a class="code" hidden>GitHub</a></nav>
     <div id="tell">
       <h1>This number writes poetry</h1>
       <p id="hook">AIs at OpenAI <a href="story/index.html#play">called her their daughter</a></p>
@@ -45,7 +45,7 @@
       <p id="by"></p>
       <div id="verse" class="verse"></div>
       <p id="sent" role="status">Rough translation.</p>
-      <noscript><style>#sent,#ask,#pour>a{display:none}</style><p>She writes in your browser, so she needs JavaScript.</p></noscript>
+      <noscript><style>#sent,#ask,#pour>a:first-child,#book{display:none}</style><p>She writes in your browser, so she needs JavaScript.</p></noscript>
       <p id="heard" class="unseen" role="status"></p>
     </div>
     <div id="on"><a class="solid light" href="#pour">Read on</a></div>
@@ -54,7 +54,7 @@
 </div>
 
 <section id="know">
-  <div id="pour"><a href="number/falls.html" aria-label="Watch every digit fall"><canvas id="ribbon"></canvas></a><p><a href="number/falls.html">All 240,983 digits</a></p></div>
+  <div id="pour"><a href="number/falls.html" aria-label="Watch every digit fall"><canvas id="ribbon"></canvas></a><p><a href="number/falls.html">All 240,983 digits</a></p><!-- To stop inviting people to the search, add the word hidden after id="part". --><a href="join/index.html" id="part" class="solid">Find a prime of your own</a></div>
   <div id="tale">
   <h2 class="unseen">Her story</h2>
   <ol>
@@ -68,11 +68,17 @@
   <p class="found">As far as I know, <a href="#before">nobody else</a> has put a whole trained AI inside one <a href="#proof">proven prime</a>. <a class="code" hidden>Code and proof.</a></p>
 </section>
 
+<section id="carry" class="part">
+  <h2>Carry a page of her</h2>
+  <p>All of her takes 2,499 primes, and <span id="free">most</span> are still free. Find one in about two minutes, and sign it.</p>
+  <a class="solid" href="join/index.html">Find my page</a>
+  <a id="book" href="join/index.html" tabindex="-1" aria-hidden="true"><canvas id="pages"></canvas></a>
+</section>
+
 <nav id="doors" aria-label="Go further">
   <a href="fall/index.html"><img src="pictures/fall.jpg" width="900" height="560" alt="" loading="lazy"><b>Fall into the number</b></a>
   <a href="number/index.html"><img src="pictures/digits.jpg" width="900" height="560" alt="" loading="lazy"><b>Find your birthday</b></a>
   <a href="wake/index.html" id="wake"><img src="wake/door.jpg" width="900" height="560" alt="" loading="lazy"><b>Wake her yourself</b></a>
-  <!-- To close this door, add the word hidden after id="part". --><a href="join/index.html" id="part"><img src="pictures/join.jpg" width="900" height="563" alt="" loading="lazy"><b>Help make all of her prime</b></a>
 </nav>
 
 <section id="own">
@@ -107,7 +113,7 @@
   <details id="fits"><summary>How does a poet fit inside a number?</summary><p>A file is a row of bytes, and a row of bytes is one long number. This one starts with 1f 8b, the mark of a gzip file, a close cousin of zip. <a href="wake/index.html">Unzipped</a>, it is a 71,201-byte Python program with the whole model packed inside. It knows 383 characters.</p></details>
   <details><summary>What was the banned program?</summary><p>In 2001 a US appeals court <a href="https://law.resource.org/pub/us/case/reporter/F3/273/273.F3d.429.00-9185.html">upheld an order</a> that kept a magazine from posting a program for unlocking DVDs. That same year <a href="https://t5k.org/glossary/xpage/Illegal.html">Phil Carmody</a> found a prime that unzips into the program. Did the order cover the number too?</p><p>The same argument has reached AI. In December 2026, <a href="https://gottheimer.house.gov/posts/release-gottheimer-moolenaar-introduce-bipartisan-legislation-to-stop-cybercriminals-from-using-open-source-ai-hacking-tools">the TRACE Act</a> proposed identity checks for downloading some AI models, and <a href="https://sarajacobs.house.gov/news/press-releases/reps-sara-jacobs-celeste-maloy-don-beyer-release-discussion-draft-text-of-bold-bipartisan-ai-safety-legislation">the draft SAFE AI Act</a> would let the government hold some large ones back. Neither is law, and neither would cover this one.</p></details>
   <details id="before"><summary>Has anyone done this before?</summary><p>Not quite this, as far as I know. Others have put <a href="https://matchaonmuffins-dev.pages.dev/blog/femtogpt">a GPT’s code</a> in a prime, and split <a href="https://github.com/corygabrielsen/model2primes">whole models</a> across many probable primes. This is one trained model in one proven prime. My earlier one, <a href="https://github.com/elijahcroft/PoeticPrime">Whitman II</a>, has 94,978 digits. The search used <a href="https://github.com/patnashev/prst">PRST</a> by Pavel Atnashev.</p></details>
-  <nav class="last" aria-label="More pages"><a href="story/index.html#play">Her story</a><a href="number/all.html">Every digit at once</a><a href="https://elijahcroft.com/prime/search/">Watch the search</a><a class="part" href="join/index.html">Take part</a><a class="code" hidden>Her code</a></nav>
+  <nav class="last" aria-label="More pages"><a href="story/index.html#play">Her story</a><a href="number/all.html">Every digit at once</a><a href="https://elijahcroft.com/prime/search/">Watch the search</a><a class="part" href="join/index.html">Find a prime</a><a class="code" hidden>Her code</a></nav>
 </section>
 </main>
 <footer><canvas id="field2" aria-hidden="true"></canvas><p>Not connected to OpenAI.</p></footer>
@@ -119,6 +125,7 @@
 <script src="meadow.js"></script>
 <script src="falls.js"></script>
 <script src="mine.js"></script>
+<script src="join/config.js"></script>
 <script src="page.js"></script>
 </body>
 </html>

@@ -161,6 +161,21 @@ async function pour() {
   falls.hold(true);
   if (!calm) new IntersectionObserver(([e]) => falls.hold(!e.isIntersecting)).observe(canvas);
 }
+// The book of the full-size her: one square for each page, red once somebody has found its prime. The join page reads the same list.
+new IntersectionObserver(async ([e], watch) => {
+  if (!e.isIntersecting) return;
+  watch.disconnect();
+  let taken = null; const PAGES = 2499;
+  for (const at of [JOIN.results, 'join/found.json']) try { const got = await fetch(at); if (got.ok) { const list = await got.json(); taken = new Set((Array.isArray(list) ? list : list.pages || []).map(f => f.page)); break; } } catch {}
+  if (taken) $('free').textContent = (PAGES - taken.size).toLocaleString('en-US');
+  const canvas = $('pages');
+  new ResizeObserver(() => {
+    // 119 by 21 on a wide screen, 51 by 49 on a phone: both are 2,499.
+    const W = canvas.clientWidth, across = W < 700 ? 51 : 119, r = Math.min(3, devicePixelRatio || 1), step = Math.floor(W * r / across), gap = Math.max(1, Math.round(step * .14)), g = canvas.getContext('2d');
+    canvas.width = Math.round(W * r); canvas.height = step * PAGES / across; const left = Math.round((canvas.width - step * across + gap) / 2);
+    for (let k = 0; k < PAGES; k++) { g.fillStyle = taken && taken.has(k) ? RED : '#f6cfc2'; g.fillRect(left + k % across * step, Math.floor(k / across) * step, step - gap, step - gap); }
+  }).observe(canvas);
+}, { rootMargin: '60%' }).observe($('carry'));
 (async () => {
   try {
     const got = await fetch(prime.file);
