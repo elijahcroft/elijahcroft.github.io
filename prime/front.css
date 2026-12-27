@@ -1,0 +1,91 @@
+/* The front page. Type, colours and buttons come from style.css. */
+
+/* The first screen: what this is, one thing to press, and a poem with the words that change it. */
+#top{position:relative}
+#top #stage{--sun:66%;position:absolute;inset:0;height:auto;margin:0}
+#top #hero{height:100vh;height:100svh;min-height:640px;padding:clamp(72px,12vh,120px) var(--gap) 0;display:grid;grid-template:minmax(0,1fr) 28%/minmax(0,1.12fr) minmax(0,.88fr);column-gap:4vw}
+#tell{align-self:center;display:flex;flex-direction:column;align-items:flex-start;gap:clamp(18px,3.4vh,34px);padding-bottom:4vh}
+#hero h1{font-size:clamp(44px,min(6.6vw,11.4vh),118px);line-height:.98}
+#gist{max-width:27em;font-size:clamp(19px,1.55vw,25px);line-height:1.5;text-wrap:pretty}
+#act{display:flex;flex-wrap:wrap;align-items:center;gap:8px 28px}
+#act a{white-space:nowrap}#act a:not(.solid){padding:12px 0;font-size:18px}
+#act .solid{min-height:clamp(56px,7.6vh,68px);padding:0 clamp(30px,2.6vw,42px);font-size:clamp(18px,1.45vw,22px);background:var(--red)}
+#act .solid:hover{background:var(--ink)}
+#nav{position:absolute;top:clamp(8px,2.4vh,24px);right:var(--gap);display:flex;gap:28px}
+#nav a{min-height:44px;display:flex;align-items:center;font-weight:600;font-size:16px}
+/* The poem stands in front of the sun. */
+#says{align-self:center;justify-self:center;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+#verse{display:grid;align-content:center;gap:clamp(4px,1.2vh,14px);min-height:min(43vh,20em)}
+#by,#sent{font-size:16px;text-wrap:balance}#hint{color:#a8180a}#hint:empty,#by:empty,#sent:empty{display:none}
+/* The words to give her stand on the grass, right under the poem they change. */
+#ask{grid-column:2;align-self:center;display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+#ask span{flex:0 0 100%;text-align:center;font:italic 400 27px/1.2 var(--set);color:#fff;text-shadow:0 0 18px #6b0d04,0 0 8px #6b0d04,0 0 3px #6b0d04}
+#ask button{min-height:48px;padding:0 20px 2px;font:400 21px/1 var(--set);white-space:nowrap;text-decoration:none;background:var(--low)}
+#ask button:hover{color:var(--red)}
+#ask button[aria-pressed=true]{color:var(--red);box-shadow:0 0 0 3px var(--red),0 0 0 5px var(--low)}#ask button:disabled{opacity:.6}
+#ask.typing>:not(form,span){display:none}
+#typed{width:min(360px,100%);padding:4px 5px 4px 22px;background:var(--low);border:0;border-radius:99px}#typed:focus-within{box-shadow:0 0 0 3px var(--ink)}
+#typed input{height:48px;font-size:22px;text-overflow:ellipsis}#ask #typed button{margin:0;color:#fff;background:var(--ink)}
+
+/* The number: a few rows that hold still, large enough to read, and one thing to do with them. */
+#number{padding:clamp(76px,14vh,150px) var(--gap) 0;display:flex;flex-direction:column;align-items:center;text-align:center}
+#number h2{max-width:13em}#number>p{margin-top:16px;font-size:clamp(18px,1.5vw,22px);max-width:30em;text-wrap:balance}
+#peek{width:min(820px,100%);margin-top:clamp(26px,5vh,44px)}
+#peek:not(.ringed) .cells{-webkit-mask:linear-gradient(#000 45%,#0000 98%);mask:linear-gradient(#000 45%,#0000 98%)}
+#number #more{margin-top:14px}
+#seek{width:100%;display:flex;flex-direction:column;align-items:center}#number h3{text-wrap:balance;margin:clamp(44px,8vh,72px) 0 0;font:400 clamp(27px,2.6vw,38px)/1.15 var(--set)}
+#seek form{margin-top:18px}
+#number #answer:empty{display:none}
+
+/* Her story in four still pictures, with the words in the sky. The last one is the widest, because eyes reach it last.
+   Moon and sun begin .46 of the way down each picture, so the words must end above that. */
+#tale{margin-top:clamp(76px,14vh,150px)}
+#tale ol{list-style:none;display:grid;grid-template-columns:1.2fr 1fr 1fr 1.35fr;gap:4px;margin:0;padding:0}
+#tale li{position:relative;background:#3d0c11;color:var(--low);text-align:center}
+#tale img{display:block;width:100%;height:max(36.5vw,410px);object-fit:cover;object-position:50% 100%}
+#tale li div{position:absolute;inset:0 0 auto;padding:clamp(20px,2vw,38px) clamp(12px,1.4vw,28px)}
+#tale li a{display:block;color:inherit;text-decoration:none}
+#tale h3{margin:0;font:400 clamp(24px,2.6vw,50px)/1.06 var(--set);letter-spacing:-.01em;text-wrap:balance;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.16em}
+#tale li p{margin-top:10px;font-size:clamp(16px,1.35vw,24px);line-height:1.45;text-wrap:balance}
+@media(min-width:801px){#tale li:first-child h3{font-size:clamp(28px,3.2vw,60px)}#tale li:last-child h3{font-size:clamp(34px,3.9vw,74px);max-width:6em;margin:0 auto}}
+#tale .go{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px 28px;margin:clamp(28px,5vh,46px) var(--gap) 0}#tale .go a:not(.solid){padding:10px 0}
+
+/* Two ways further in. */
+#doors{display:grid;grid-template-columns:1fr 1fr;gap:clamp(16px,2.4vw,36px);max-width:1240px;margin:auto;padding:clamp(76px,14vh,150px) var(--gap) 0}
+#doors a{text-decoration:none}
+#doors img{display:block;width:100%;height:auto;aspect-ratio:900/560;object-fit:cover;margin-bottom:16px}
+#doors b{font:400 clamp(24px,2.2vw,36px)/1.15 var(--set);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}
+
+/* Phones and small tablets: one column that takes the room it needs, and scrolls. page.js puts the horizon (--level) under the poem. */
+@media(max-width:800px){
+#top #stage{--r:min(38vw,190px);background:radial-gradient(circle at 50% calc(var(--level,72%) - var(--r)*.9),#fff 0 var(--r),#fff9 calc(var(--r) + 2px),#fff0 calc(var(--r)*2.4)),linear-gradient(var(--high),var(--low) 60%)}
+#top #hero{height:auto;min-height:100vh;min-height:100svh;padding:max(28px,env(safe-area-inset-top)) var(--gap) 0;display:flex;flex-direction:column;align-items:center}
+#nav{display:none}
+#tell{align-items:center;text-align:center;gap:20px;padding:0}
+#hero h1{font-size:clamp(42px,14vw,88px)}
+#gist{font-size:clamp(18px,4.9vw,24px);max-width:23em;text-wrap:balance}
+#act{justify-content:center;gap:4px 24px}#act .solid{font-size:18px;padding:0 28px}
+#says{width:100%;margin-top:20px;gap:8px;scroll-margin-top:16px}
+#verse{width:100%;height:clamp(284px,75vw,380px);min-height:0;gap:clamp(4px,1.4vw,10px)}
+#verse.flow{display:flex;flex-wrap:wrap;justify-content:center;align-content:center}
+#verse b{font-size:calc(min(8.6vw,46px)*var(--fit,1))}#verse i{font-size:max(17px,min(5.2vw,27px)*var(--fit,1))}
+#ask{margin-top:auto;padding:clamp(64px,17vw,96px) 0 40px}@media(max-width:560px){#ask{max-width:430px}}
+#number>p{font-size:18px}
+/* The story becomes cards to swipe, each as wide as the words need. The next one always shows at the edge. */
+#tale ol{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:var(--gap);padding:0 var(--gap);scrollbar-width:none}#tale ol::-webkit-scrollbar{display:none}
+#tale li{flex:0 0 min(78vw,400px);scroll-snap-align:start;border-radius:18px;overflow:hidden}
+#tale img{height:min(118vw,600px)}
+#tale li div{padding:26px 16px}#tale h3{font-size:clamp(28px,8vw,40px)}#tale li p{font-size:18px}
+#doors{gap:28px 16px}
+}
+@media(max-width:480px){#doors b{font-size:23px;text-underline-offset:4px}#doors img{aspect-ratio:1}}
+/* A phone on its side: the words on the left, the poem on the right. */
+@media(max-height:480px) and (min-width:560px){
+#top #hero{height:auto;min-height:100vh;min-height:100svh;padding-top:20px;display:grid;grid-template:auto auto/minmax(0,1.1fr) minmax(0,1fr);text-align:left}
+#top #stage{--r:24vh;background:radial-gradient(circle at 76% calc(var(--level,68%) - var(--r)*.9),#fff 0 var(--r),#fff9 calc(var(--r) + 2px),#fff0 calc(var(--r)*2.6)),linear-gradient(var(--high),var(--low) 60%)}
+#nav{display:none}
+#tell{justify-self:start;align-items:flex-start;text-align:left;gap:14px}#hero h1{font-size:clamp(34px,5.4vw,48px);white-space:normal}#gist{font-size:17px;text-wrap:pretty}#act{justify-content:flex-start}#act .solid{min-height:48px;font-size:17px}
+#says{margin-top:0}#verse{height:clamp(220px,62vh,290px)}#verse b{font-size:calc(32px*var(--fit,1))}#verse i{font-size:max(16px,19px*var(--fit,1))}
+#ask{grid-column:1/-1;max-width:none;margin:0;padding:34px 0 26px}#ask span{flex:none;align-self:center}
+}
+@media(prefers-reduced-motion:reduce){#tale ol{scroll-snap-type:none}}

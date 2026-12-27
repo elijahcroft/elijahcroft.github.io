@@ -1,38 +1,21 @@
+/* The page of digits. Type, colours, buttons and the rows of digits come from style.css. */
 body{background:linear-gradient(var(--high),var(--low) 90vh) var(--low)}
-#top{padding:clamp(84px,14vh,150px) var(--gap) clamp(40px,8vh,90px);display:flex;flex-direction:column;align-items:center;text-align:center;gap:18px}
+#top{padding:clamp(76px,11vh,120px) var(--gap) clamp(28px,5vh,48px);display:flex;flex-direction:column;align-items:center;text-align:center;gap:16px}
 #top p{max-width:32em;font-size:19px;text-wrap:balance}
-#find{margin-top:10px;width:min(540px,100%);padding:6px 6px 6px 28px;border:2px solid var(--ink);border-radius:99px;background:#fffaf7}#find:focus-within{border-color:var(--red);box-shadow:none}#find button{white-space:nowrap;padding:0 24px;min-height:52px;margin:0}
-#prev,#fore{min-width:44px;padding:0}#prev::before,#fore::before{content:"";width:11px;height:11px;border:solid;border-width:0 2px 2px 0;rotate:-45deg}#prev::before{rotate:135deg}
-#result{position:fixed;z-index:2;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));translate:-50%;width:max-content;max-width:calc(100% - 20px);display:flex;align-items:center;gap:6px;padding:6px 8px 6px 22px;background:var(--ink);color:#fff1ea;border-radius:26px;box-shadow:0 6px 24px #2b0a1055;line-height:1.3}#next,#send{white-space:nowrap;flex:none;padding:0 14px}#send{background:var(--red);padding:0 22px}#send:hover{background:#fff1ea;color:var(--ink)}#tell{display:block;text-wrap:balance}#tell a{min-height:0;padding:0;font-weight:600}#next:active{color:#ffb7a3}#last{white-space:nowrap}
-#found:empty{display:none}
-.bar{position:fixed;z-index:2;inset:auto 0 0;display:flex;align-items:center;gap:clamp(12px,3vw,32px);padding:6px var(--gap) max(6px,env(safe-area-inset-bottom));background:#fff1eaf2;border-top:1px solid #2b0a1033}
-.bar a{min-height:44px;display:inline-flex;align-items:center;font-weight:600;white-space:nowrap}
-.bar input{flex:1;height:44px;accent-color:var(--red);cursor:pointer}
-#where{font:400 19px/1 var(--set);white-space:nowrap;font-variant-numeric:tabular-nums;min-width:8.2em;text-align:right}
-#pages{min-height:100vh;display:grid;justify-items:center;gap:clamp(18px,4vh,40px);padding:0 max(10px,3vw)}
-/* Each page is a sheet of paper: seventy-five digits to a line, or thirty on a phone. */
-.page{--across:75;width:min(820px,100%);container-type:inline-size;isolation:isolate;background:#fffaf7;box-shadow:0 1px 2px #2b0a101f,0 14px 34px -22px #7d120666;aspect-ratio:100/138;content-visibility:auto}
-.page div{padding:9cqw 8cqw 0;font:400 calc(83.8cqw / var(--across) / .58)/1.5 var(--set);white-space:pre;cursor:text}
-.page.spare div{color:#a5442f}
-.page p{padding:4cqw 8cqw 5cqw;display:flex;justify-content:space-between;gap:12px;font:italic 400 17px/1.2 var(--set)}
-.page p span:last-child{font-style:normal}
-::highlight(found){background:var(--red);color:#fff}
-/* The pages around the birthday step back, and a pencil ring goes round it. */
-.page.has div{color:#2b0a1080}.page.has.spare div{color:#a5442f90}.ring{position:absolute;border:3px solid var(--red);border-radius:50%;rotate:-4deg;pointer-events:none}@media(min-width:900px){.page.has div{color:#2b0a106b}.ring{border-width:4px}}
-#result{transition:opacity .4s,visibility .4s}#result.away{opacity:0;visibility:hidden}
-#end{padding:clamp(80px,16vh,160px) var(--gap) 160px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:22px}
-#end code{max-width:34em;font-size:14px}
-.page:last-child{aspect-ratio:auto;content-visibility:visible}
+#find{margin-top:8px}
+/* One sheet of paper that fits on the screen. The digits on it change; the sheet stays where it is. */
+#paper{width:min(960px,100% - 24px);margin:auto;padding:clamp(20px,3.4vw,44px) clamp(14px,3.6vw,48px) clamp(16px,2.4vw,28px);background:#fffaf7;border-radius:18px;box-shadow:0 1px 2px #2b0a101f,0 14px 34px -22px #7d120666}
+#rows{touch-action:pan-y pinch-zoom}
+#note{margin-top:14px;text-align:center;font:italic 400 19px/1.3 var(--set);color:#a8180a}#note:empty{display:none}
+#result{margin-top:20px;padding-top:20px;border-top:1px solid #2b0a1026;display:grid;gap:14px;justify-items:center;text-align:center}
+#tell{font-size:19px;line-height:1.45;text-wrap:balance}#send{background:var(--red)}#send:hover{background:var(--ink)}
+#turning{margin-top:16px;display:grid;grid-template-columns:52px 1fr 52px;align-items:center}
+#where{text-align:center;font:400 21px/1.2 var(--set);font-variant-numeric:tabular-nums}
+#prev,#fore{min-width:52px;min-height:52px;padding:0}#prev::before,#fore::before{content:"";width:13px;height:13px;border:solid;border-width:0 2px 2px 0;rotate:-45deg}#prev::before{rotate:135deg}
 /* A thumb big enough for a finger. */
-#turn{-webkit-appearance:none;appearance:none;background:linear-gradient(var(--ink),var(--ink)) center/100% 2px no-repeat;touch-action:none}
+#turn{grid-column:1/-1;width:100%;height:48px;margin:0;-webkit-appearance:none;appearance:none;background:linear-gradient(var(--ink),var(--ink)) center/100% 2px no-repeat;cursor:pointer;touch-action:none}
 #turn::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;border-radius:50%;background:var(--red);border:0}
 #turn::-moz-range-thumb{width:32px;height:32px;border-radius:50%;background:var(--red);border:0}
-/* On a phone the slider gets a row of its own, the whole width of the screen. */
-@media(max-width:600px){.page{--across:30;aspect-ratio:100/744}.page div{padding-top:8cqw}
-.bar{display:grid;grid-template-columns:auto 44px 1fr 44px auto;gap:0 8px;padding-top:2px;padding-bottom:max(0px,calc(env(safe-area-inset-bottom) - 8px));background:var(--low)}.bar input{order:-1;grid-column:1/-1;width:100%}.bar a{min-width:44px}
-#where{min-width:0;font-size:17px;text-align:center}#prev{order:1}#where{order:2}#fore{order:3}#last{order:4;padding-right:0}
-#result{bottom:calc(112px + env(safe-area-inset-bottom));width:calc(100% - 20px);flex-wrap:wrap;justify-content:center;gap:4px 10px;padding:12px 14px;text-align:center}#tell{flex:1 0 100%}
-#find{flex-wrap:wrap;border:0;gap:12px;box-shadow:none!important}#find{padding:0;background:none}#find input{flex:1 0 100%;height:58px;text-align:center;border:2px solid var(--ink);border-radius:99px;background:#fffaf7}#find input:focus{border-color:var(--red)}#find button{width:100%;min-height:52px}
-#top{padding-top:calc(70px + env(safe-area-inset-top));padding-bottom:28px;gap:14px}#top p{font-size:18px}}
-@media(max-width:360px){#wanted{font-size:19px}#last{font-size:14px;padding:0 6px}#where{font-size:16px}}
-@media print{.bar,#top form,#found,#end button{display:none}.page{box-shadow:none;break-after:page;width:100%;content-visibility:visible}body{background:none}}
+#end{padding:clamp(72px,13vh,130px) var(--gap);display:flex;flex-direction:column;align-items:center;text-align:center;gap:24px;background:none}
+#end .row{align-items:center}
+@media print{#home,#find,#turning,#end{display:none}body{background:none}}

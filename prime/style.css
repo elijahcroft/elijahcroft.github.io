@@ -25,7 +25,7 @@ a{color:inherit;text-underline-offset:4px;text-decoration-thickness:1px}
 .verse .w{transition:opacity .4s}.unsaid{opacity:0}
 button,.solid{min-height:44px;padding:0 14px;font:600 16px/1 var(--plain);color:inherit;background:none;border:0;border-radius:99px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
 button,a,summary,input{touch-action:manipulation;-webkit-tap-highlight-color:#d92a1426}
-@media(hover:hover){#pour .solid:hover,#carry .solid:hover{background:var(--ink)!important}button:hover,#act a:hover{text-decoration-thickness:2px}.solid:hover,#go:hover{background:var(--red)}}
+@media(hover:hover){#carry .solid:hover{background:var(--ink)!important}button:hover{text-decoration-thickness:2px}.solid:hover,#go:hover{background:var(--red)}}
 button:active{color:var(--red)}.solid:active{background:var(--red);color:#fff}
 .solid,#go{background:var(--ink);color:#fff;padding:0 24px;min-height:52px;text-decoration:none}
 button:disabled{opacity:.35;cursor:default}
@@ -35,6 +35,12 @@ input::placeholder{color:#2b0a10a6;font-style:italic;opacity:1}
 form:focus-within{border-color:var(--red);box-shadow:0 1.5px var(--red)}
 form button{margin-bottom:6px}#go{min-height:44px;padding:0 20px}
 :focus-visible{outline:3px solid var(--red);outline-offset:3px}input:focus-visible{outline:0}
+/* A round box with its button inside. */
+.pill{width:min(500px,100%);padding:6px 6px 6px 26px;border:2px solid var(--ink);border-radius:99px;background:#fffaf7}.pill:focus-within{border-color:var(--red);box-shadow:none}.pill button{margin:0;white-space:nowrap}
+/* A few rows of the number, one digit to a cell. rows.js says how large a cell is. */
+.cells{position:relative;display:grid;grid-template-columns:repeat(var(--across,12),1fr);grid-auto-rows:calc(var(--cell,28px)*1.3);font:400 calc(var(--cell,28px)*.86)/calc(var(--cell,28px)*1.3) var(--set);text-align:center}
+.cells .spare{color:#a5442f}.ringed .cells span{color:#2b0a1070}.ringed .cells .hit{color:var(--ink)}
+.cells i{position:absolute;inset:calc(var(--cell,28px)*-.08) calc(var(--cell,28px)*-.42);border:3px solid var(--red);border-radius:50%;rotate:-4deg;pointer-events:none}
 .row{display:flex;flex-wrap:wrap;gap:8px 26px;justify-content:center}
 .unseen{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 
@@ -51,18 +57,7 @@ form button{margin-bottom:6px}#go{min-height:44px;padding:0 20px}
 #hero,.beat,.rest{position:relative;pointer-events:none}
 #hero>*,.rest>button{pointer-events:auto}
 #hero{height:100vh;height:100svh;min-height:600px;padding:clamp(20px,6.6vh,88px) var(--gap) 20px;display:grid;grid-template:auto 1fr/minmax(0,1.12fr) minmax(0,.88fr);column-gap:4vw}
-#tell{display:flex;flex-direction:column;align-items:flex-start;gap:clamp(9px,1.75vh,22px)}
 #hero h1{font-size:clamp(44px,min(6.6vw,11.4vh),118px);line-height:.96}
-#gist{max-width:33em;font-size:clamp(17px,1.45vw,23px);line-height:1.45}#gist span{display:block}#gist span+span{margin-top:.2em}
-/* The poem stands in front of the sun. */
-#says{display:flex;flex-direction:column;align-items:center;gap:10px;justify-self:center;text-align:center}
-#act{display:flex;flex-wrap:wrap;align-items:center;gap:0 26px}#act a{white-space:nowrap}#act .solid{font-size:clamp(18px,1.45vw,22px);min-height:clamp(52px,7.6vh,68px);padding:0 clamp(28px,2.6vw,42px);background:var(--red)}#act .solid:hover{background:var(--ink)}#act a:not(.solid){padding:14px 0}
-#gist em{display:block;margin-top:.55em;font:italic 400 1.5em/1.1 var(--set);color:var(--red)}
-#hint{color:#a8180a}#hint:empty,#by:empty,#sent:empty{display:none}
-#by,#sent{font-size:16px}
-#ask{display:flex;flex-wrap:wrap;align-items:center;gap:8px;max-width:640px}
-#ask span{font:italic 400 22px/1.2 var(--set);padding-right:6px}#ask button{min-height:42px;padding:0 17px 2px;font:400 22px/1 var(--set);text-decoration:none;white-space:nowrap;box-shadow:inset 0 0 0 1.5px var(--ink)}#ask button[aria-pressed=true]{color:var(--red);box-shadow:inset 0 0 0 2px var(--red)}#ask button:disabled{opacity:.6}
-#verse{display:grid;align-content:center;gap:clamp(2px,1vh,12px);min-height:min(43vh,20em)}
 .aside{max-width:34em;font-size:18px;text-wrap:balance}
 a.more{pointer-events:auto;min-height:44px;display:inline-flex;align-items:center;font-weight:600}
 #down{align-self:center;color:var(--ink)}
@@ -71,10 +66,8 @@ a.more{pointer-events:auto;min-height:44px;display:inline-flex;align-items:cente
 #cue.on{opacity:1;visibility:visible;translate:-50% 0}
 #cue::after{content:"";width:8px;height:8px;margin:-5px 0 0 12px;border:solid;border-width:0 2px 2px 0;rotate:45deg;animation:nod 1.9s ease-in-out infinite}
 @keyframes nod{50%{translate:0 5px}}
-#nav{position:absolute;top:clamp(8px,2.4vh,24px);right:var(--gap);display:flex;gap:26px}#nav a{min-height:44px;display:flex;align-items:center;font-weight:600;font-size:16px}
-#ask.typing>:not(form,span){display:none}#ask.typing{justify-content:center}#typed{width:min(340px,100% - 12px)}#typed input{height:44px;font-size:22px;text-overflow:ellipsis}#typed input::placeholder{font-size:19px}#ask #typed button{margin:0 0 4px;padding:0 16px 2px}
 .bare footer{height:120px}footer p{color:inherit;text-shadow:none}
-#yes{outline:0}@media(min-width:801px){.gift #by{margin-top:22px}}
+#yes{outline:0}
 .beat{height:170vh;height:170svh}#file{height:140vh;height:140svh}#mind{height:130vh;height:130svh}#break{height:215vh;height:215svh}
 /* Words come and go in their own place, so they never climb over the picture. story.js fades them. */
 .rest{position:fixed;inset:0 0 auto;opacity:0;visibility:hidden;height:100vh;height:100svh;padding:0 var(--gap) clamp(70px,11vh,110px);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;gap:14px}
@@ -88,12 +81,8 @@ a.more{pointer-events:auto;min-height:44px;display:inline-flex;align-items:cente
 #voice .w{transition:transform 1.4s cubic-bezier(.5,0,.9,.6),opacity 1.4s}
 #voice.gone .w{transform:translate(var(--x),46vh) rotate(var(--r));opacity:0}
 
-/* The front page: the meadow is only as tall as the first screen, and the facts begin right under it. */
-#top{position:relative}#top #stage{--sun:66%;position:absolute;inset:0;height:auto;margin:0}
-#on{grid-column:1/-1;align-self:end;translate:0 -8px;justify-self:center;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 26px}
+/* The front page below its first screens. The meadow, the number, her story and the doors are in front.css. */
 .light{background:var(--low);color:var(--ink);font-size:18px;min-height:56px;padding:0 30px}
-#on a::after{content:"";width:8px;height:8px;margin:-5px 0 0 12px;border:solid;border-width:0 2px 2px 0;rotate:45deg}
-#hook{font:italic 400 clamp(26px,min(2.75vw,5.2vh),50px)/1.06 var(--set);color:var(--red);text-wrap:balance}#hook a{text-decoration-thickness:1px;text-underline-offset:5px}
 #why{padding:clamp(84px,17vh,170px) 0 0}#why>h2{text-align:center;margin:0 var(--gap) clamp(36px,7vh,76px)}
 /* One reason at a time: a picture that runs off one side of the page, and the words beside it. */
 .why{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:center;gap:clamp(28px,5.5vw,100px);margin-bottom:clamp(28px,6vh,64px)}
@@ -105,32 +94,17 @@ a.more{pointer-events:auto;min-height:44px;display:inline-flex;align-items:cente
 .disc{position:absolute;left:50%;top:50%;height:116%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(#2b0a10 0 6.5%,#fff1ea 6.7% 8%,#ffd9cd66 8.2% 17%,#0000 17.2%),repeating-radial-gradient(#0000 0 5px,#2b0a1014 5px 6px),conic-gradient(from 25deg,#fff1ea,#ffb7a3 9%,#de6049 17%,#ffd9cd 26%,#fff 33%,#ff9478 41%,#bd3822 50%,#ffb7a3 59%,#fff1ea 67%,#ff9478 75%,#de6049 84%,#ffd9cd 92%,#fff1ea)}
 .strike{position:absolute;inset:63% 0 auto;height:14%;background:var(--red);rotate:-7deg;scale:1.2 1}
 .pic img{width:100%;height:100%;object-fit:cover;display:block}
-/* Her digits pour out from under the meadow and melt into the page. */
-#pour{text-align:center;margin-bottom:clamp(36px,7vh,72px)}#pour>a:first-child{display:block}#pour .solid{margin-top:20px;min-height:56px;padding:0 30px;font-size:clamp(18px,1.4vw,21px);background:var(--red)}#ribbon{display:block;width:100%;height:clamp(320px,64vh,640px);background:linear-gradient(#8f1d0f,#c9290f 30%,#fff1ea00)}
-#pour p{margin-top:6px;font:italic 400 clamp(24px,2.6vw,40px)/1.15 var(--set);color:var(--red);text-wrap:balance;padding:0 var(--gap)}
 .claim{margin:clamp(48px,9vh,92px) auto 0;text-align:center;font:italic 400 clamp(34px,4.4vw,68px)/1.08 var(--set);text-wrap:balance}
-/* Her story in four still pictures, with the words in the sky. The last one is the widest, because eyes reach it last.
-   Moon and sun begin .46 of the way down each picture, so the words must end above that. */
-#tale{margin-top:clamp(44px,8vh,80px)}#tale ol{list-style:none;display:grid;grid-template-columns:1.2fr 1fr 1fr 1.35fr;gap:4px;margin:0;padding:0}
-#tale li{position:relative;background:#3d0c11;color:var(--low);text-align:center}#tale img{display:block;width:100%;height:max(36.5vw,410px);object-fit:cover;object-position:50% 100%}
-#tale li div{position:absolute;inset:0 0 auto;padding:clamp(20px,2vw,38px) clamp(8px,1.4vw,28px)}
-#tale h3{margin:0;font:400 clamp(23px,2.6vw,50px)/1.06 var(--set);letter-spacing:-.01em;text-wrap:balance}@media(min-width:761px){#tale li:first-child h3{font-size:clamp(28px,3.2vw,60px)}}#tale li:last-child h3{font-size:clamp(34px,3.9vw,74px);max-width:6em;margin:0 auto}
-#tale li a{display:block;color:inherit;text-decoration:none}#tale h3{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.16em}#tale li p{font-size:clamp(16px,1.35vw,24px);line-height:1.45;margin-top:10px;text-wrap:balance}
-#tale .go{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px 28px;margin:clamp(28px,5vh,46px) var(--gap) 0}
 #proof,#before{scroll-margin-top:96px}.found a:not(.code){font:inherit}.found a,.claim a{text-decoration-thickness:1px;text-underline-offset:.14em}
 .last{display:flex;flex-wrap:wrap;gap:4px 28px;margin-top:clamp(28px,5vh,44px)}.last a{min-height:44px;display:inline-flex;align-items:center;font-weight:600}.last [hidden]{display:none}
 body:has(#part[hidden]) .part{display:none}
 /* The invitation to find a page: words, a button, and the whole book as small squares. */
 #carry{margin:clamp(72px,14vh,140px) auto 0;padding:0 var(--gap);max-width:1560px;text-align:center}#carry p{margin:14px auto 22px;max-width:30em;font-size:clamp(18px,1.5vw,22px);text-wrap:balance}#carry .solid{min-height:56px;padding:0 32px;font-size:clamp(18px,1.4vw,21px);background:var(--red)}
-#book{display:block;margin-top:clamp(28px,5vh,48px)}#pages{display:block;width:100%;aspect-ratio:119/21}@media(max-width:800px){#pages{max-width:440px;margin:auto;aspect-ratio:51/49}}
+#book{display:block;margin-top:clamp(28px,5vh,48px)}#pages{display:block;width:100%;aspect-ratio:119/21}@media(max-width:800px){#pages{max-width:440px;margin:auto;aspect-ratio:63/40}}
 .found{margin:clamp(52px,9vh,92px) auto 0;padding:0 var(--gap);max-width:23em;text-align:center;text-wrap:balance;font:400 clamp(27px,2.9vw,46px)/1.16 var(--set)}.found a{font:600 17px/1 var(--plain)}
-#doors{scroll-margin-top:0;display:grid;grid-template-columns:repeat(3,1fr);gap:34px clamp(20px,2.4vw,36px);max-width:1560px;margin:auto;padding:clamp(56px,10vh,110px) clamp(16px,3.4vw,72px) 0}
-#doors a{text-decoration:none;gap:0;display:grid;align-content:start}#doors a[hidden]{display:none}#doors img{width:100%;height:auto;aspect-ratio:900/560;object-fit:cover;display:block;margin-bottom:14px}
-#doors span{text-wrap:pretty}
-#doors b{font:400 clamp(25px,2vw,34px)/1.1 var(--set);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px;margin-bottom:6px}
 @media(max-width:800px){#hero.plain{padding-top:70px}}
 #hero.plain{display:flex;flex-direction:column;align-items:center;gap:clamp(16px,3.4vh,34px);text-align:center}#hero.plain h1{max-width:9em;text-wrap:balance}
-#home{position:fixed;z-index:3;top:max(10px,env(safe-area-inset-top));left:14px;min-height:44px;padding:0 16px;display:flex;align-items:center;font-weight:600;text-decoration:none;background:var(--low);border-radius:99px;box-shadow:0 1px 8px #2b0a1026}
+#home{position:absolute;z-index:3;top:max(10px,env(safe-area-inset-top));left:14px;min-height:44px;padding:0 16px;display:flex;align-items:center;font-weight:600;text-decoration:none;background:var(--low);border-radius:99px;box-shadow:0 1px 8px #2b0a1026}#film #home{position:fixed}
 #end{position:relative;background:var(--low);padding:clamp(90px,20vh,200px) var(--gap);display:grid;gap:26px;justify-items:center;text-align:center}
 #own{position:relative;background:var(--low);padding:clamp(72px,13vh,140px) var(--gap) clamp(56px,9vh,100px);display:flex;flex-direction:column;align-items:center;text-align:center;gap:26px}
 #line b,#inside b{color:var(--red)}#line:empty{display:none}
@@ -140,60 +114,41 @@ body:has(#part[hidden]) .part{display:none}
 #notes{position:relative;max-width:780px;margin:auto;padding:clamp(48px,9vh,92px) var(--gap) 80px}
 #notes h2{font-size:clamp(28px,2.6vw,38px)}.head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:8px}.head a{white-space:nowrap}
 details{border-top:1px solid #2b0a1040}details:last-child{border-bottom:1px solid #2b0a1040}
-summary{padding:15px 0;font:400 22px/1.25 var(--set);cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:16px}
+summary{padding:19px 0;font:400 22px/1.25 var(--set);cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:16px}
 summary::-webkit-details-marker{display:none}summary::after{content:"+";color:var(--red);font-size:26px;line-height:1}details[open] summary::after{content:"\2212"}
-details p{padding-bottom:16px;max-width:64ch}details button{margin:0 0 14px -14px}
+details p{padding-bottom:18px;line-height:1.6;max-width:64ch}details button{margin:0 0 14px -14px}
 pre{margin:0 0 18px;overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere;padding:16px;background:var(--ink);color:#fff;font:400 15px/1.6 "Spline Sans Mono",monospace}
 code{font-family:"Spline Sans Mono",monospace;font-size:15px;overflow-wrap:anywhere}
-footer{position:relative;height:min(70vh,620px);background:var(--low);overflow:hidden}
+footer{position:relative;height:min(56vh,520px);background:var(--low);overflow:hidden}
 footer canvas{position:absolute;inset:0;width:100%;height:100%}
 footer p{position:absolute;inset:auto 0 22px;text-align:center;color:#fff;font:italic 400 22px/1.3 var(--set);text-shadow:0 0 14px #6b0d04,0 0 4px #6b0d04}
 dialog{border:0;padding:16px;background:var(--low);color:var(--ink);width:min(440px,calc(100vw - 24px));max-height:94dvh;overflow:auto;text-align:center}
 dialog::backdrop{background:#2b0a10cc}
 #real{padding:30px 30px 26px}#real h2{font-size:52px}#real p{font-size:19px;line-height:1.5;text-wrap:balance}#real .row{margin-top:22px}dialog img{width:100%;display:block}dialog p{margin:12px 0}
-@media(max-width:800px){#doors{grid-template-columns:1fr 1fr}#wake{grid-column:span 2}#wake img{aspect-ratio:1840/560}}
-@media(min-width:801px) and (max-width:1000px){#ask,#ask.typing{flex-wrap:wrap!important}#ask span{flex:0 0 100%}}
-@media(min-width:801px){#ask,#ask.typing{flex-wrap:nowrap;justify-content:flex-start;white-space:nowrap}#ask span,#ask button{font-size:clamp(18px,1.6vw,22px)}#ask button{padding:0 clamp(11px,1.1vw,18px) 2px}#ask span{flex:none;padding-right:clamp(6px,.8vw,12px)}#ask{max-width:none}
+@media(min-width:801px){
 .why{max-width:1560px;margin-inline:auto;padding-inline:clamp(16px,3.4vw,72px)}.why>:last-child,.why:nth-of-type(even)>:last-child{padding:0}#stage{--level:72%}}
-@media(min-width:801px) and (max-height:720px){#stage{--level:77%}#hero{padding-top:4.6vh}#says{padding-top:34px}#live{min-height:min(38vh,330px)}#run .rest{gap:6px}}
+@media(min-width:801px) and (max-height:720px){#stage{--level:77%}#hero{padding-top:4.6vh}#live{min-height:min(38vh,330px)}#run .rest{gap:6px}}
 /* Phones and small tablets: sky, words and poem above; the grass keeps its own strip below. page.js fits the poem to its space
    and puts the horizon (--level) where that space ends. story.js says how tall each scene's words are (--clear). */
 @media(max-width:800px),(max-height:480px){
 #stage{--r:min(31vw,17vh);background:radial-gradient(circle at 50% calc(var(--level,68%) - var(--r)*.72),#fff 0 var(--r),#fff9 calc(var(--r) + 2px),#fff0 min(58vh,90vw)),linear-gradient(var(--high),var(--low) 60%)}
 #mist{background:linear-gradient(to top,var(--low) var(--clear,40%),#fff1ead9 calc(var(--clear,40%) + 5vh),#fff1ea00 calc(var(--clear,40%) + 20vh))}
 #hero{--grass:clamp(84px,14vh,190px);--grass:clamp(84px,14svh,190px);min-height:536px;padding:max(14px,2.6vh) var(--gap) 0;grid-template:auto minmax(0,1fr) var(--grass)/minmax(0,1fr);justify-items:center;gap:0}
-#tell{width:100%;align-items:center;text-align:center;gap:clamp(6px,1.3vh,16px)}
-#hero h1{font-size:clamp(36px,min(13.6vw,7.2vh),88px)}#gist em{font-size:1.3em;margin-top:.5em}
-#gist{font-size:clamp(17px,min(2.95vh,5vw),24px);line-height:1.32;text-wrap:balance;margin-top:.2em}#gist span+span{margin-top:.45em}
-#act{justify-content:center;gap:0 22px}#act span{display:none}#act a:not(.solid){font-size:17px}#act .solid{min-height:48px;font-size:17px;padding:0 24px}
-#ask{width:min(100% + 24px,430px);margin-inline:-12px;display:grid;grid-template-columns:repeat(5,auto);gap:5px}#ask span,#ask.typing form{grid-column:1/-1;justify-self:center;padding:0;font-size:18px}#ask button{min-height:42px;padding:0 0 2px;font-size:min(19px,4.6vw)}
-#says{align-self:stretch;width:100%;min-height:0;gap:0;padding-top:clamp(6px,1.6vh,18px)}
-#verse{flex:1;width:100%;min-height:0;gap:clamp(0px,.6vh,8px)}#verse.flow{display:flex;flex-wrap:wrap;justify-content:center;align-content:center}
-#verse b{font-size:calc(min(8.4vw,42px)*var(--fit,1))}#verse i{font-size:max(16px,min(5vw,24px)*var(--fit,1))}
-#sent{font-size:15px;line-height:1.3;margin-top:5px}
-#nav{display:none}
+#hero h1{font-size:clamp(36px,min(13.6vw,7.2vh),88px)}
 .why,.why:nth-of-type(even){grid-template-columns:minmax(0,1fr);gap:18px;margin-bottom:44px}.why:nth-of-type(even)>.pic{order:0}.why>:last-child,.why:nth-of-type(even)>:last-child{padding:0 var(--gap);justify-self:start}.pic{height:min(62vw,380px)}
-#hook{font-size:clamp(23px,min(6.8vw,3.7vh),40px)}
-#on{grid-column:auto;align-self:center;flex-wrap:nowrap}#on .light{min-height:46px;padding:0 24px;font-size:17px}
 
 #tally{font-size:clamp(54px,18vw,110px)}
 #live,#voice{--fit:.9}#live .w b,#voice .w b{font-size:min(7.8vw,38px)}#live .w i,#voice .w i{font-size:max(14px,min(4vw,19px))}
 #live{min-height:min(42vh,300px)}
-#minenote,#sent{text-wrap:balance}
+#minenote{text-wrap:balance}
 }
-@media(max-width:600px){body{font-size:16px}#doors{gap:30px 16px}#doors b{font-size:23px}#doors span{font-size:15px;line-height:1.4}}
-@media(max-width:760px){#tale ol{grid-template-columns:1fr 1fr}#tale img{height:max(76vw,350px)}#tale li div{padding:16px 8px}#tale li h3,#tale li:last-child h3{font-size:26px}#tale li p{font-size:15px;line-height:1.35;margin-top:6px}#tale br{display:none}}
-@media(max-width:360px){#tale li h3,#tale li:last-child h3{font-size:22px}#tale li p{font-size:14px}#act{gap:0 12px;font-size:15px}#act .solid{padding:0 18px;font-size:16px}#read input{font-size:16px}h2{font-size:31px}}
+@media(max-width:360px){.pill{padding-left:18px}.pill input{font-size:19px}.pill .solid{padding:0 18px}#read input{font-size:16px}h2{font-size:31px}}
 /* A phone on its side: the words on the left, the poem on the right. */
 @media(max-height:480px) and (min-width:560px){
 #stage{background:radial-gradient(circle at 76% calc(var(--level,68%) - var(--r)*.72),#fff 0 var(--r),#fff9 calc(var(--r) + 2px),#fff0 min(58vh,90vw)),linear-gradient(var(--high),var(--low) 60%);--r:24vh}
 #hero{--grass:max(66px,21vh);--grass:max(66px,21svh);min-height:326px;grid-template:minmax(0,1fr) var(--grass)/minmax(0,1.15fr) minmax(0,1fr);column-gap:3vw}
-#tell{align-items:flex-start;text-align:left;gap:8px}#hero h1{font-size:clamp(28px,4.4vw,42px);white-space:nowrap}#gist{font-size:16px;text-wrap:wrap;margin-top:0}#gist span{display:inline}#act{justify-content:flex-start}#act .solid{min-height:42px}#gist em{font-size:1.2em;margin:.2em 0 0}#top #hero{min-height:410px}#ask{display:flex;flex-wrap:nowrap;margin:0;width:auto}#ask span{font-size:17px;white-space:nowrap}#ask button{min-height:36px;font-size:16px;padding:0 10px 2px}
-#verse b{font-size:calc(34px*var(--fit,1))}#verse i{font-size:max(15px,19px*var(--fit,1))}
-#on{grid-column:1/-1}#on .light{min-height:44px;font-size:16px}
+#hero h1{font-size:clamp(28px,4.4vw,42px);white-space:nowrap}
 .rest{padding-bottom:16px;gap:6px}#cue{left:auto;right:12px;translate:0 8px}#cue.on{translate:0}h2{font-size:28px}#tally{font-size:60px}#odds{height:70px}#live{min-height:0}#live .w b,#voice .w b{font-size:26px}#run .rest{padding-block:14px}
 dialog img{width:auto;max-width:100%;max-height:64vh;margin:auto}
 }
-/* Short phones: the title takes one line, so the poem has room. */
-@media(max-width:480px) and (max-height:600px){#hero h1{font-size:8.7vw;white-space:nowrap}}
 @media(prefers-reduced-motion:reduce){#down::after,#cue::after{animation:none}.verse .w,#voice .w{transition:none}}

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Every digit of the prime that writes poetry</title>
-<meta name="description" content="All 240,983 digits, page by page. Your birthday is in it.">
+<meta name="description" content="All 240,983 digits, a few rows at a time. Your birthday is in it.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Every digit of the prime that writes poetry">
 <meta property="og:description" content="All 240,983 digits of a prime number with a poet inside. Your birthday is in there too.">
@@ -17,23 +17,27 @@
 <link rel="stylesheet" href="../number.css">
 </head>
 <body>
+<a id="home" href="../index.html#number">←&nbsp;Back</a>
 <header id="top">
   <h1>Every digit</h1>
   <p>All 240,983 of them. Your birthday is in here.</p>
-  <noscript><p>The pages need JavaScript. <a href="../primes/daughter.txt">Here are the digits as plain text.</a></p></noscript>
-  <form id="find"><label class="unseen" for="wanted">Find a number in it</label><input id="wanted" inputmode="numeric" maxlength="20" autocomplete="off" placeholder="April 12 is 0412"><button class="solid">Find my birthday</button></form>
-  <p id="found" role="status"></p>
-  <a class="more" href="falls.html">Watch them fall</a> <a class="more" href="all.html">See them all at once</a>
+  <noscript><style>#find,#paper,#copy{display:none}</style><p>This page needs JavaScript. <a href="../primes/daughter.txt">Here are the digits as plain text.</a></p></noscript>
+  <form id="find" class="pill"><label class="unseen" for="wanted">Your birthday, or any digits</label><input id="wanted" maxlength="20" autocomplete="off" enterkeyhint="search" placeholder="April 12 is 0412"><button class="solid">Find it</button></form>
 </header>
-<main id="pages"></main>
+<main id="paper">
+  <div id="rows"></div>
+  <p id="note"></p>
+  <div id="result" hidden><p id="tell" role="status"></p><div class="row"><button id="send" class="solid">Send this</button><button id="next"></button></div></div>
+  <nav id="turning" aria-label="Move through the number"><button id="prev" aria-label="Digits before"></button><p id="where"></p><button id="fore" aria-label="Digits after"></button><input id="turn" type="range" min="0" value="0" aria-label="Place in the number"></nav>
+</main>
 <section id="end">
-  <h2>That was all of her.</h2>
-  <div class="row"><a class="solid" href="../story/index.html#play">Watch her story</a><a class="more" href="../index.html">Ask her for a poem</a><button id="copy">Copy all the digits</button></div>
+  <h2>See all of it</h2>
+  <div class="row"><a class="more" href="all.html">Every digit at once</a><a class="more" href="falls.html">Watch them fall</a><a class="more" href="../primes/daughter.txt">Plain text</a><button id="copy">Copy all the digits</button></div>
+  <div class="row"><a class="solid" href="../story/index.html#play">Watch her story</a><a class="more" href="../index.html">Ask her for a poem</a></div>
 </section>
-<div id="result" hidden><p id="tell" role="status"></p><button id="next"></button><button id="send" class="solid">Send this</button></div>
 <dialog id="shotbox" aria-label="Your digits as a picture"><img id="shot" alt=""><p id="cardnote"></p><div class="row"><a id="download" class="solid" download="in-the-prime.png">Download</a><button id="share" class="solid" hidden>Share</button><button id="words">Copy the words</button><button id="close">Close</button></div></dialog>
-<nav class="bar" aria-label="Pages"><a id="home" href="../index.html#doors">←<span>&nbsp;Back</span></a><button id="prev" aria-label="Page before"></button><input id="turn" type="range" min="1" value="1" aria-label="Page"><button id="fore" aria-label="Page after"></button><span id="where"></span><button id="last">Last page</button></nav>
 <script src="../primes.js"></script>
+<script src="../rows.js"></script>
 <script src="../number.js"></script>
 <script src="../back.js"></script>
 </body>

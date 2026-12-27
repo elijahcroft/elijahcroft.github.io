@@ -12,12 +12,11 @@ const show = shown => { $('verse').replaceChildren(...(shown ? shown.split('\n')
 // that space allows: one sentence to a line if it can, or running on if not. Returns false when
 // it is still too tall, and a poem of three sentences or more is better cut than made tiny.
 const small = matchMedia('(max-width:800px),(max-height:480px)');
-const SIZES = [[1.3], [1.15], [1], [.9], [1, true], [.9, true], [.82, true], [.74, true], [.64, true]];
+const SIZES = [[1.15], [1], [.9], [1, true], [.9, true], [.8, true]];
 function fit() {
   const box = $('verse'), lines = box.children;
   if (!small.matches || !lines.length) { box.classList.remove('flow'); box.style.removeProperty('--fit'); return true; }
   for (const [size, flow = false] of SIZES) {
-    if (size < .8 && lines.length > 2) return false;
     box.classList.toggle('flow', flow); box.style.setProperty('--fit', size);
     if (lines[lines.length - 1].getBoundingClientRect().bottom - lines[0].getBoundingClientRect().top <= box.clientHeight + 12) return true;   // the buttons above and below have room to spare
   }
@@ -25,7 +24,7 @@ function fit() {
 }
 // The grass begins where the poem's space ends, so words never stand in it. The sun sits on the same line.
 function land() {
-  const says = $('says'), level = small.matches ? Math.min(.89, (says.offsetTop + says.offsetHeight) / $('stage').offsetHeight + .032) : innerHeight > 720 ? .72 : .77;
+  const says = $('says'), level = small.matches ? Math.min(.89, (says.offsetTop + says.offsetHeight + 26) / $('stage').offsetHeight) : .72;
   $('stage').style.setProperty('--level', level * 100 + '%');
   if (field) field.rise(level);
   return level;
@@ -52,8 +51,9 @@ async function write(word, note = '') {
   for (const b of chips) if (b.dataset.word) b.setAttribute('aria-pressed', b.dataset.word === word);
   if (!opened || !opened.model) { early = [word, note]; $('sent').textContent = 'She’s waking up.'; return; }
   const mine = ++asked;
+  if (small.matches && $('verse').getBoundingClientRect().top < 0) $('says').scrollIntoView({ behavior: calm ? 'instant' : 'smooth' });   // the poem is above the words, and may have scrolled away
   clearInterval(timer); document.body.className = ''; $('by').textContent = ''; $('sent').textContent = note; show(word); $('make').disabled = true;
-  const verse = await poem(opened.model, word, prime.heat, innerHeight < 700 ? 3 : 4);
+  const verse = await poem(opened.model, word, prime.heat, small.matches || innerHeight > 700 ? 4 : 3);
   if (mine === asked) put(verse, true, note);
 }
 $('ask').addEventListener('click', e => { if (e.target.dataset.word) write(e.target.dataset.word, ROUGH); });
@@ -152,14 +152,25 @@ let field = null;
 const settle = () => { fit(); land(); };
 document.fonts.ready.then(settle); new ResizeObserver(settle).observe($('hero'));
 put(prime.first); $('make').disabled = true;
-// Below the meadow her digits pour out of the ground. They move only while they are on the screen.
-async function pour() {
-  const canvas = $('ribbon');
-  const falls = await digitFalls(canvas, digits, { ends: prime.ends, grab: false, place: (W, H) => ({ left: -W * .1, width: W * 1.2, cell: W < 800 ? 17 : 22, mist: H, melt: .5 }) }).catch(() => null);
-  if (!falls) { canvas.parentNode.remove(); return; }
-  canvas.style.background = 'none';
-  falls.hold(true);
-  if (!calm) new IntersectionObserver(([e]) => falls.hold(!e.isIntersecting)).observe(canvas);
+// Below the meadow, the first digits, in rows that hold still. A birthday brings up its own place in the number instead.
+let last = '', places = [], at = 0;
+function peek() {
+  const rows = digitRows($('peek'), digits, { ends: prime.ends, lines: () => small.matches ? 6 : 5 });
+  $('find').addEventListener('submit', e => {
+    e.preventDefault();
+    const want = digitsWanted($('wanted').value, digits);
+    if (matchMedia('(pointer: coarse)').matches) $('wanted').blur();   // puts the keyboard away, so the digits can be seen
+    if (!want) { $('answer').textContent = 'Type some digits first.'; return; }
+    if (want !== last) { last = want; places = everyPlace(digits, want); at = 0; } else if (places.length) at = (at + 1) % places.length;
+    if (!places.length) { rows.show(0); $('answer').textContent = `${want} is not in this number.${want.length > 4 ? ' Try fewer digits.' : ''}`; }
+    else {
+      rows.ring(places[at], want.length);
+      $('answer').textContent = `${want} is in here ${places.length === 1 ? 'once' : fmt(places.length) + ' times'}. This one starts at digit ${fmt(places[at] + 1)}.`;
+    }
+    $('begins').textContent = places.length ? 'There it is.' : 'This is how hers begins.';
+    $('more').textContent = places.length ? 'Send it to someone' : 'See all 240,983 digits'; $('more').href = 'number/index.html' + (places.length ? '#' + want : '');
+    $('peek').scrollIntoView({ block: 'center', behavior: calm ? 'instant' : 'smooth' });
+  });
 }
 // The book of the full-size her: one square for each page, red once somebody has found its prime. The join page reads the same list.
 new IntersectionObserver(async ([e], watch) => {
@@ -170,9 +181,9 @@ new IntersectionObserver(async ([e], watch) => {
   if (taken) $('free').textContent = (PAGES - taken.size).toLocaleString('en-US');
   const canvas = $('pages');
   new ResizeObserver(() => {
-    // 119 by 21 on a wide screen, 51 by 49 on a phone: both are 2,499.
-    const W = canvas.clientWidth, across = W < 700 ? 51 : 119, r = Math.min(3, devicePixelRatio || 1), step = Math.floor(W * r / across), gap = Math.max(1, Math.round(step * .14)), g = canvas.getContext('2d');
-    canvas.width = Math.round(W * r); canvas.height = step * PAGES / across; const left = Math.round((canvas.width - step * across + gap) / 2);
+    // 119 by 21 on a wide screen, which is 2,499. A phone gets rows of 63, like the join page.
+    const W = canvas.clientWidth, across = W < 700 ? 63 : 119, r = Math.min(3, devicePixelRatio || 1), step = Math.floor(W * r / across), gap = Math.max(1, Math.round(step * .14)), g = canvas.getContext('2d');
+    canvas.width = Math.round(W * r); canvas.height = step * Math.ceil(PAGES / across); const left = Math.round((canvas.width - step * across + gap) / 2);
     for (let k = 0; k < PAGES; k++) { g.fillStyle = taken && taken.has(k) ? RED : '#f6cfc2'; g.fillRect(left + k % across * step, Math.floor(k / across) * step, step - gap, step - gap); }
   }).observe(canvas);
 }, { rootMargin: '60%' }).observe($('carry'));
@@ -185,11 +196,11 @@ new IntersectionObserver(async ([e], watch) => {
     const grass = { digits, split: prime.ends, colors: GRASS, flowers: true, still: true, horizon: land() };
     field = meadow({ canvas: $('field'), ...grass });
     if (!field) { $('field').remove(); document.documentElement.className = 'bare'; }
-    pour();
+    peek();
     await new Promise(r => setTimeout(r, 60));   // let the meadow appear before the longer work
     opened.model = await readModel(opened, prime.reader); letters = opened.model.alphabet;
     // The page ends where it began.
-    new IntersectionObserver(([e], watch) => { if (e.isIntersecting) { watch.disconnect(); meadow({ canvas: $('field2'), ...grass, horizon: .4 }); } }, { rootMargin: '50%' }).observe($('field2'));
+    new IntersectionObserver(([e], watch) => { if (e.isIntersecting) { watch.disconnect(); meadow({ canvas: $('field2'), ...grass, horizon: .2 }); } }, { rootMargin: '50%' }).observe($('field2'));
     $('make').disabled = false; if (!arrive() && early) write(...early);
   } catch (err) {
     console.error(err);

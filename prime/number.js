@@ -1,125 +1,55 @@
-// The whole number on paper: 3,000 digits to a page, a bar to leaf through them, and a search.
+// The whole number, a screen of large digits at a time, and a search.
 (async () => {
-  const $ = id => document.getElementById(id), fmt = n => n.toLocaleString('en-US'), PAGE = 3000, PACKED = PRIMES[ACTIVE].ends;
+  const $ = id => document.getElementById(id), fmt = n => n.toLocaleString('en-US'), PACKED = PRIMES[ACTIVE].ends;
   let digits;
   try {
     const got = await fetch('../' + PRIMES[ACTIVE].file);
     if (!got.ok) throw Error(got.status);
     digits = (await got.text()).trim();
-  } catch (err) { console.error(err); $('found').textContent = 'The digits did not load. Refresh the page to try again.'; return; }
-  const narrow = matchMedia('(max-width:600px)'), across = () => narrow.matches ? 30 : 75, count = Math.ceil(digits.length / PAGE), pages = [];
-  for (let n = 0; n < count; n++) {
-    const page = document.createElement('section'), body = document.createElement('div'), foot = document.createElement('p'), note = document.createElement('span'), number = document.createElement('span');
-    page.className = 'page'; page.setAttribute('aria-label', `Page ${n + 1} of ${count}`);
-    if (n * PAGE >= PACKED) page.classList.add('spare');
-    note.textContent = n === Math.floor(PACKED / PAGE) ? 'The poet ends on this page. The rest is padding.' : '';
-    number.textContent = n + 1; foot.append(note, number); page.append(body, foot); pages.push(page);
-  }
-  let wide = 0;
-  function set() {
-    if (wide === across()) return;
-    wide = across();
-    pages.forEach((page, n) => {
-      const lines = digits.slice(n * PAGE, (n + 1) * PAGE).match(new RegExp(`.{1,${wide}}`, 'g'));
-      page.firstChild.textContent = lines.join('\n');
-    });
-  }
-  set(); $('pages').append(...pages);
+  } catch (err) { console.error(err); $('note').textContent = 'The digits did not load. Refresh the page to try again.'; return; }
 
-  // ---- leafing through ----
-  $('turn').max = count;
-  let queued = false, held = false;
-  const here = () => { let n = pages.findIndex(p => p.getBoundingClientRect().bottom > innerHeight * .4); return n < 0 ? count - 1 : n; };
-  // Where the reader is: a page, and how far down it. Kept so that turning a phone does not lose the place.
-  let place = [0, 0], room = document.documentElement.clientWidth;
-  function look() {
-    queued = false; const n = here(), page = pages[n].getBoundingClientRect();
-    if (document.documentElement.clientWidth === room) place = [n, (innerHeight * .4 - page.top) / page.height];
-    if (!held) $('turn').value = n + 1;
-    $('result').classList.toggle('away', $('end').getBoundingClientRect().top < innerHeight - 60);   // the last buttons need the room
-    $('where').textContent = narrow.matches ? `${n + 1} / ${count}` : `page ${n + 1} of ${count}`;
-  }
-  const ask = () => { if (!queued) { queued = true; requestAnimationFrame(look); } };
-  const go = (n, block = 'start') => pages[n].scrollIntoView({ block, behavior: 'instant' });
-  $('turn').addEventListener('input', () => { held = true; go($('turn').value - 1); });
-  $('turn').addEventListener('change', () => { held = false; });
-  // Arrows on the page and on the keyboard turn one page at a time.
-  const turn = by => go(Math.max(0, Math.min(count - 1, (pages[here()].getBoundingClientRect().top > 60 && by > 0 ? -1 : 0) + here() + by)));
-  $('prev').addEventListener('click', () => turn(-1)); $('fore').addEventListener('click', () => turn(1)); $('last').addEventListener('click', () => go(count - 1));
-  addEventListener('keydown', e => { if (e.target.matches('input')) return; if (e.key === 'ArrowRight') turn(1); if (e.key === 'ArrowLeft') turn(-1); });
-  addEventListener('scroll', ask, { passive: true });
-  addEventListener('resize', () => {
-    set(); ring();
-    if (document.documentElement.clientWidth !== room) {
-      room = document.documentElement.clientWidth;
-      const [n, part] = place, page = pages[n].getBoundingClientRect();
-      if (n || part > 0) scrollBy({ top: page.top + part * page.height - innerHeight * .4, behavior: 'instant' });
-    }
-    ask();
-  });
+  // ---- moving through it ----
+  // The rows fill most of the screen and never scroll. The arrows, the slider, the arrow keys and a swipe move them.
+  let last = '', places = [], shown = -1;
+  const rows = digitRows($('rows'), digits, { ends: PACKED, lines: cell => Math.min(14, Math.floor(innerHeight * .56 / cell)), changed: () => {
+    const { from, size, across } = rows, end = Math.min(digits.length, from + size);
+    $('where').textContent = `${fmt(Math.max(0, from) + 1)} to ${fmt(end)}`;
+    $('turn').max = Math.ceil((digits.length - size) / across); $('turn').value = Math.round(from / across);
+    $('turn').setAttribute('aria-valuetext', `Digit ${fmt(Math.max(0, from) + 1)} of ${fmt(digits.length)}`);
+    $('note').textContent = from < PACKED && end > PACKED ? 'The poet ends here. The rest is padding.' : from >= PACKED ? 'This part is padding, which made the proof possible.' : '';
+    $('prev').disabled = from <= 0; $('fore').disabled = end >= digits.length;
+  } });
+  const go = from => { $('result').hidden = true; rows.show(from); }, turn = by => go(rows.from + by * rows.size);
+  $('turn').addEventListener('input', () => go($('turn').value * rows.across));
+  $('prev').addEventListener('click', () => turn(-1)); $('fore').addEventListener('click', () => turn(1));
+  addEventListener('keydown', e => { if (e.target.matches('input') || $('shotbox').open) return; if (e.key === 'ArrowRight') turn(1); if (e.key === 'ArrowLeft') turn(-1); });
+  let touch = null;
+  $('rows').addEventListener('touchstart', e => { touch = e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true });
+  $('rows').addEventListener('touchend', e => {
+    if (!touch) return;
+    const x = e.changedTouches[0].clientX - touch[0], y = e.changedTouches[0].clientY - touch[1]; touch = null;
+    if (Math.abs(x) > 45 && Math.abs(x) > Math.abs(y) * 1.5) turn(x < 0 ? 1 : -1);
+  }, { passive: true });
 
   // ---- finding a number ----
-  // A range over digits a to b of one page, stepping past line breaks.
-  function range(n, a, b) {
-    const r = document.createRange(), text = pages[n].firstChild.firstChild;
-    r.setStart(text, a + Math.floor(a / wide)); r.setEnd(text, b + Math.floor((b - 1) / wide)); return r;
-  }
-  let last = '', places = [], shown = -1, found = [];
-  // A ring around each stretch of found digits. Digits that run on to the next line get two.
-  function ring() {
-    for (const e of document.querySelectorAll('.ring')) e.remove();
-    for (const page of pages) page.classList.remove('has');
-    for (const [n, a, b] of found) {
-      const box = pages[n].getBoundingClientRect(), k = innerWidth < 900 ? 1 : 1.6;
-      for (const near of [n - 1, n, n + 1]) pages[near]?.classList.add('has');
-      for (const r of range(n, a, b).getClientRects()) {
-        if (!r.width) continue;
-        const e = document.createElement('span'), x = k * Math.max(15, r.height * .75), y = k * Math.max(10, r.height * .42); e.className = 'ring';
-        e.style.cssText = `left:${r.left - box.left - x}px;top:${r.top - box.top - y}px;width:${r.width + 2 * x}px;height:${r.height + 2 * y}px`; pages[n].append(e);
-      }
-    }
-  }
-  function show(i) {
-    const len = last.length; shown = i;
-    const at = places[i], n = Math.floor(at / PAGE), a = at % PAGE, spans = [[n, a, Math.min(PAGE, a + len)]];
-    if (a + len > PAGE) spans.push([n + 1, 0, a + len - PAGE]);
-    const ranges = spans.map(s => range(...s)); found = spans;
-    if (window.Highlight) CSS.highlights.set('found', new Highlight(...ranges)); else { const s = getSelection(); s.removeAllRanges(); s.addRange(ranges[0]); }
-    go(n);
-    requestAnimationFrame(() => { scrollBy({ top: ranges[0].getBoundingClientRect().top - innerHeight * .42, behavior: 'instant' }); ring(); ask(); });
-  }
-  const box = $('find');
-  box.addEventListener('submit', e => {
+  $('find').addEventListener('submit', e => {
     e.preventDefault();
-    // A date may come as 4/12, 04-12 or 0412. With a year as well, the month and day are enough.
-    // Or as a word and a number: April 12, 12 Apr.
-    const typed = $('wanted').value.toLowerCase(), month = 'jan feb mar apr may jun jul aug sep oct nov dec'.split(' ').findIndex(m => new RegExp(`\\b${m}`).test(typed)), day = typed.match(/\b\d{1,2}(?!\d)/);
-    if (month >= 0 && day) $('wanted').value = String(month + 1).padStart(2, '0') + day[0].padStart(2, '0');
-    const date = $('wanted').value.match(/^\s*(\d{1,2})[/. -](\d{1,2})(?:[/. -]\d{2,4})?\s*$/);
-    let want = date ? date[1].padStart(2, '0') + date[2].padStart(2, '0') : $('wanted').value.replace(/\D/g, '');
-    if (/^\d{8}$/.test(want) && !digits.includes(want)) want = want.slice(0, 4);
+    const want = digitsWanted($('wanted').value, digits);
     if (matchMedia('(pointer: coarse)').matches) $('wanted').blur();   // puts the keyboard away, so the digits can be seen
-    if (!want) { $('found').textContent = 'Type some digits first.'; return; }
-    if (want === last && places.length) { show((shown + 1) % places.length); say(); return; }
-    last = want; places = [];
-    for (let i = digits.indexOf(want); i >= 0; i = digits.indexOf(want, i + 1)) places.push(i);
-    $('found').textContent = '';
-    if (!places.length) { if (window.Highlight) CSS.highlights.delete('found'); $('result').hidden = true; found = []; ring(); $('found').textContent = `${want} is not in this number.${want.length > 4 ? ' Try fewer digits.' : ''}`; return; }
-    // One that stands whole on its line comes before any that is broken in two.
-    const split = i => Math.floor(i % PAGE / wide) !== Math.floor((i + want.length - 1) % PAGE / wide);
-    places.sort((a, b) => split(a) - split(b) || a - b);
-    show(0); say(); history.replaceState(null, '', '#' + want);   // so that coming back finds it again
+    if (want !== last) { last = want; places = want ? everyPlace(digits, want) : []; shown = -1; }
+    if (places.length) { history.replaceState(null, '', '#' + want); show((shown + 1) % places.length); }   // the address, so that coming back finds it again
+    else { rows.show(0); $('result').hidden = false; $('send').hidden = $('next').hidden = true; $('tell').textContent = want ? `${want} is not in this number.${want.length > 4 ? ' Try fewer digits.' : ''}` : 'Type some digits first.'; }
+    $('paper').scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
   });
   const times = () => places.length === 1 ? 'once' : fmt(places.length) + ' times';
-  // The answer stays on screen, beside the digits it is about.
-  function say() {
-    const n = places.length;
-    $('result').hidden = false; $('next').hidden = n < 2;
+  function show(i) {
+    shown = i; rows.ring(places[i], last.length);
+    $('result').hidden = $('send').hidden = false; $('next').hidden = places.length < 2;
     const all = document.createElement('a'); all.href = 'all.html#' + last; all.textContent = times();
-    $('tell').replaceChildren(`${last} is in here `, all, `. This one starts at digit ${fmt(places[shown] + 1)}.`);
-    $('next').textContent = `Next (${fmt(shown + 1)} of ${fmt(n)})`;
+    $('tell').replaceChildren(`${last} is in here `, all, `. This one starts at digit ${fmt(places[i] + 1)}.`);
+    $('next').textContent = `Next (${fmt(i + 1)} of ${fmt(places.length)})`;
   }
-  $('next').addEventListener('click', () => { show((shown + 1) % places.length); say(); });
+  $('next').addEventListener('click', () => show((shown + 1) % places.length));
 
   // ---- sending it ----
   // The found digits among their neighbours, ringed, as a picture.
@@ -162,7 +92,6 @@
   };
   $('words').addEventListener('click', () => clip($('words'), message()));
   $('copy').addEventListener('click', () => clip($('copy'), digits));
-  look();
-  const sought = () => { if (/^#\d+$/.test(location.hash)) { $('wanted').value = location.hash.slice(1); box.requestSubmit(); } };
+  const sought = () => { if (/^#\d+$/.test(location.hash)) { $('wanted').value = location.hash.slice(1); $('find').requestSubmit(); } };
   sought(); addEventListener('hashchange', sought);
 })();
