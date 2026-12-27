@@ -251,6 +251,10 @@ if (location.hash === '#play' && !calm.matches && !back) {
   document.body.classList.add('straight'); STAY.cover = 3.6;
   Promise.race([digits, new Promise(r => setTimeout(r, 4000))]).catch(() => {}).then(() => setTimeout(() => { if (scrollY < 4) play(); else document.body.classList.remove('straight'); around(); }, 500));
 }
+// A link to a scene plays on from it, because some of a scene's lines only come in as it goes by. Loading the page again does not.
+const picked = names.indexOf(location.hash.slice(1)), fresh = (performance.getEntriesByType('navigation')[0] || {}).type === 'navigate';
+if (picked > 0 && fresh && !calm.matches)
+  Promise.race([digits, new Promise(r => setTimeout(r, 4000))]).catch(() => {}).then(() => setTimeout(() => { if (!playing && Math.abs(scrollY - tops[picked]) < 4) play(); }, 500));
 addEventListener('pagehide', halt);
 // For taking still pictures of a scene.
 window.film = { names, paint, measure, around, get tops() { return tops; }, get ends() { return ends; }, get playing() { return !!playing; }, get ready() { return !!wall; } };
