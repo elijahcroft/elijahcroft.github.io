@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>64 hours in one minute</title>
+<meta name="description" content="Watch 35,443 tries at hiding a tiny AI in a prime number. One worked.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="35,443 tries. One prime.">
+<meta property="og:description" content="Watch the 64-hour search for a prime number with a tiny AI inside, in one minute.">
+<meta property="og:url" content="https://elijahcroft.com/prime/search/">
+<meta property="og:image" content="https://elijahcroft.com/prime/search/preview.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#20060b">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="preload" href="../fonts/old-standard-tt-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/hanken-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="tries.json" as="fetch" crossorigin>
+<link rel="stylesheet" href="search.css">
+</head>
+<body>
+<a id="home" href="../index.html#doors">← Back</a>
+<main>
+  <canvas id="stars" role="img" aria-label="A disc of 35,443 small stars, one for each try, around a white flower, the one that was prime."></canvas>
+  <div id="tip" hidden></div>
+  <div id="say">
+    <div id="now"><p id="when">December 24 to 26, 2026</p><p id="count" hidden></p></div>
+    <div id="told">
+      <h1 id="line">64 hours in one minute</h1>
+      <p id="more">I wanted to hide a tiny AI in a prime number. So I kept changing a small piece of the number until it was prime. Each star is one try that failed.</p>
+    </div>
+    <div id="act"><button id="play" class="solid" disabled>Play the search</button><a id="meet" href="../index.html" hidden>Meet the AI inside</a></div>
+  </div>
+  <div id="time">
+    <ul id="key"><li class="g0">My computers</li><li class="g1">Google, free trial</li><li class="g2">Rented</li></ul>
+    <div id="track"><canvas id="hours" aria-hidden="true"></canvas><input id="at" type="range" min="0" max="1000" value="1000" step="1" aria-label="Time in the search" disabled></div>
+    <div id="days" aria-hidden="true"><span>Thursday</span><span>Friday</span><span>Saturday</span></div>
+  </div>
+</main>
+<details id="how"><summary>Is this the real search?</summary>
+  <p>Yes. Every star is a try from the search’s own log, placed by when it finished, from the rim to the middle. Point at one to see which computer ran it and for how long.</p>
+  <p>The speed is not even. The quiet stretch goes by faster, and the last 90 minutes go slower. The prime was the 35,386th try to finish. Another 57 were already running, and they are the thin ring outside. The times of 16 early tries, from one computer that was too slow to keep, are approximate. The laptop’s log ends on Friday afternoon.</p>
+  <p>The bars show how many tries finished in each half hour.</p>
+</details>
+<noscript><p>The replay needs JavaScript.</p></noscript>
+<script src="search.js"></script>
+<script src="../back.js"></script>
+</body>
+</html>
