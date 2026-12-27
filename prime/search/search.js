@@ -112,7 +112,7 @@
   const show = () => { draw(); words(); };
   function tick(t) {
     if (!playing) return;
-    film = Math.min(LAST + AFTER, film + Math.min(.1, (t - before) / 1000)); before = t;
+    film = Math.min(LAST + AFTER, film + clamp((t - before) / 1000, 0, .1)); before = t;       // Firefox can start the first frame a moment before the click
     if (film >= LAST + AFTER) playing = false;
     show(); if (playing) requestAnimationFrame(tick);
   }
