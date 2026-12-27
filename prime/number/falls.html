@@ -21,7 +21,7 @@ body{background:radial-gradient(circle at var(--x,50%) var(--y,20%),#fff 0 var(-
 <body>
 <canvas id="falls" role="img" aria-label="A red ribbon made of the number’s digits, falling slowly"></canvas>
 <a id="home" href="index.html">← Back</a>
-<div id="say"><h1>One prime number, falling</h1><p id="long">All 240,983 digits.</p><div class="row"><button id="hold" class="solid">Pause</button><a href="all.html">See them all at once</a></div></div>
+<div id="say"><h1>One prime number, falling</h1><p id="long">All 240,983 digits.</p><noscript><style>#say .row{display:none}</style><p>The picture needs JavaScript. <a href="../primes/daughter.txt">Here are the digits as plain text.</a></p></noscript><div class="row"><button id="hold" class="solid">Pause</button><a href="all.html">See them all at once</a></div></div>
 <script src="../primes.js"></script>
 <script src="../falls.js"></script>
 <script>
@@ -36,6 +36,7 @@ body{background:radial-gradient(circle at var(--x,50%) var(--y,20%),#fff 0 var(-
     const got = await fetch('../' + PRIMES[ACTIVE].file);
     if (!got.ok) throw Error(got.status);
     const digits = (await got.text()).trim(), falls = window.falls = await digitFalls(canvas, digits, { ends: PRIMES[ACTIVE].ends, place });
+    if (!falls) { $('long').textContent = 'This browser can’t show them falling.'; $('hold').hidden = true; canvas.remove(); return; }
     const minutes = Math.round(falls.seconds() / 60);
     $('long').textContent = `All 240,983 digits take ${minutes}\u00a0minutes. Flick to\u00a0hurry.`;
     let held = matchMedia('(prefers-reduced-motion: reduce)').matches;
