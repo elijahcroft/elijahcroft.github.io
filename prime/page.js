@@ -181,12 +181,14 @@ for (const d of document.querySelectorAll('#notes details')) d.querySelector('su
   if (d.open && by > 0) scrollBy({ top: by, behavior: calm ? 'instant' : 'smooth' });
 }, 30));
 if (location.hash === '#proof') prove();
+// A link in the text to one of the answers opens it on the way there.
+for (const a of document.querySelectorAll('.found a[href^="#"]')) a.addEventListener('click', () => { document.querySelector(a.hash).open = true; });
 
 // ---- why put an AI in a number ----
 // One digit that matters, among its neighbours. The page really unzips the changed number, and she really falls silent.
 function fragile() {
   const box = $('fragile'), wall = box.querySelector('.tiles'), said = box.querySelector('.verse'), button = box.querySelector('button'), at = prime.spot, middle = 40; let broken = false;
-  const cells = [...digits.slice(at - middle, at + middle + 1)].map(d => { const s = document.createElement('span'); s.textContent = d; s.style.background = `color-mix(in srgb, ${WALL[1]} ${d * 11}%, ${WALL[0]})`; return s; });
+  const cells = [...digits.slice(at - middle, at + middle + 1)].map((d, n) => { const own = n === middle, s = document.createElement(own ? 'span' : 'a'); s.textContent = d; if (!own) { s.href = 'number/index.html#' + digits.slice(at - middle + n - 4, at - middle + n + 5); s.tabIndex = -1; } s.style.background = `color-mix(in srgb, ${WALL[1]} ${d * 11}%, ${WALL[0]})`; return s; });
   wall.replaceChildren(...cells); cells[middle].className = 'one';
   said.replaceChildren(row('我也在。'));
   function draw() {
