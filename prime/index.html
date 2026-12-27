@@ -45,6 +45,7 @@
       <p id="by"></p>
       <div id="verse" class="verse"></div>
       <p id="sent" role="status">Rough translation.</p>
+      <noscript><style>#sent,#ask{display:none}</style><p>She writes in your browser, so she needs JavaScript.</p></noscript>
       <p id="heard" class="unseen" role="status"></p>
       <div id="tools" hidden><button id="save">Save as a picture</button><button id="copy">Copy</button></div>
     </div>
@@ -106,7 +107,7 @@
 </section>
 </main>
 <footer><canvas id="field2" aria-hidden="true"></canvas><p>Not connected to OpenAI.</p></footer>
-<dialog id="real" aria-labelledby="yes"><h2 id="yes">Yes.</h2><p>OpenAI wrote about her in <a href="https://openai.com/index/surprising-agent-behavior-in-eim1/" target="_blank" rel="noopener">this report</a>. Anyone can <a href="wake/index.html">unzip the number and find her inside</a>.</p><p>It was made on a home PC and some rented machines, with no connection to OpenAI.</p><div class="row"><a class="solid" href="#proof">See the proof</a><button id="shut">Close</button></div></dialog>
+<dialog id="real" aria-labelledby="yes"><h2 id="yes" tabindex="-1" autofocus>Yes.</h2><p>OpenAI wrote about her in <a href="https://openai.com/index/surprising-agent-behavior-in-eim1/" target="_blank" rel="noopener">this report</a>. Anyone can <a href="wake/index.html">unzip the number and find her inside</a>.</p><p>It was made on a home PC and some rented machines, with no connection to OpenAI.</p><div class="row"><a class="solid" href="#proof">See the proof</a><button id="shut">Close</button></div></dialog>
 <dialog id="shotbox" aria-label="The poem as an image"><img id="shot" alt=""><p id="cardnote"></p><div class="row"><a id="download" class="solid" download="a-prime-number-wrote-this.png">Download</a><button id="share" hidden>Share</button><button id="close">Close</button></div></dialog>
 <script src="primes.js"></script>
 <script src="poet.js"></script>

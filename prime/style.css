@@ -75,7 +75,7 @@ a.more{pointer-events:auto;min-height:44px;display:inline-flex;align-items:cente
 #nav{position:absolute;top:clamp(8px,2.4vh,24px);right:var(--gap);display:flex;gap:26px}#nav a{min-height:44px;display:flex;align-items:center;font-weight:600;font-size:16px}
 #ask.typing>:not(form,span){display:none}#ask.typing{justify-content:center}#typed{width:min(340px,100% - 12px)}#typed input{height:44px;font-size:22px;text-overflow:ellipsis}#typed input::placeholder{font-size:19px}#ask #typed button{margin:0 0 4px;padding:0 16px 2px}
 .bare footer{height:120px}footer p{color:inherit;text-shadow:none}
-.gift #tools{display:none}
+.gift #tools{display:none}#yes{outline:0}@media(min-width:801px){.gift #by{margin-top:22px}}
 .beat{height:170vh;height:170svh}#file{height:140vh;height:140svh}#mind{height:130vh;height:130svh}#break{height:215vh;height:215svh}
 /* Words come and go in their own place, so they never climb over the picture. story.js fades them. */
 .rest{position:fixed;inset:0 0 auto;opacity:0;visibility:hidden;height:100vh;height:100svh;padding:0 var(--gap) clamp(70px,11vh,110px);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;gap:14px}
