@@ -14,6 +14,7 @@
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#ffb7a3">
+<meta name="format-detection" content="telephone=no">
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
 <link rel="preload" href="../fonts/old-standard-tt-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../fonts/hanken-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -51,13 +52,19 @@
     <p class="status" id="status">Opening your page…</p>
     <div class="meter"><div id="bar"></div></div>
     <p class="small" id="detail"></p>
+    <p class="small phone">Keep this page open. It pauses if you switch away.</p>
     <div class="row"><button id="show" class="phone">Show my square</button><button id="stop">Stop</button></div>
   </div>
 
   <div id="done" hidden>
     <h2>Page <span id="d-page"></span> is a prime now.</h2>
     <p>A <b id="d-digits"></b>-digit prime, proven in your browser.</p>
-    <p class="small">Signing takes a free GitHub account.</p>
+    <form id="sign" hidden>
+      <div class="row"><input id="name" maxlength="24" autocomplete="nickname" aria-label="Your name or initials" placeholder="Your name or initials"><button id="sign-go" class="solid" type="submit">Sign it</button></div>
+      <p class="small">No account needed. Your name shows once it's approved. <button id="plain" type="button">Save it without a name</button></p>
+    </form>
+    <p id="sign-note" class="small" role="status"></p>
+    <p id="gh-line" class="small">Signing takes a free GitHub account.</p>
     <div class="row">
       <a id="claim-gh" class="solid" target="_blank" rel="noopener">Sign it with my name</a>
       <a id="claim-mail" class="solid">Sign it by email</a>
@@ -71,8 +78,9 @@
   <div id="book" role="img" aria-label="The book: one square for each page, red when found"></div>
   <p class="count"><b id="found">0</b> of <span id="total2">2,499</span> pages found<span id="yours"></span><span id="stale"></span>. Tap a red one to see who carries it.</p>
   <div id="card" hidden role="status"><b id="c-title"></b> <span id="c-who"></span> · <a id="c-open" href="#">See its prime</a></div>
-  <div id="signed-box" hidden>
+  <div id="signed-box">
     <h2>Signed by</h2>
+    <p id="signed-none" class="small">No one yet. Find a page and sign it.</p>
     <ul id="signed"></ul>
   </div>
   <div id="mine-box" hidden>

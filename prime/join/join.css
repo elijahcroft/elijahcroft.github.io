@@ -38,7 +38,7 @@ body{background:linear-gradient(var(--high),var(--low) 90vh) var(--low)}
 .tip{text-align:center;margin:10px auto 0}
 #signed-box{margin-top:44px;text-align:center}#signed-box h2{font-size:clamp(26px,2.4vw,36px);margin-bottom:12px}
 #signed{list-style:none;padding:0;margin:0 auto;max-width:900px;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px}
-#signed a{font:400 19px/1.6 var(--set);text-decoration-thickness:1px}
+#signed span{font:400 19px/1.6 var(--set)}#signed small a{text-decoration-thickness:1px}
 #signed small{font:14px var(--plain);opacity:.7}
 #mine a{font-weight:600}
 #leaf{padding:clamp(72px,14vh,150px) var(--gap) clamp(40px,8vh,80px);display:flex;flex-direction:column;align-items:center;text-align:center;gap:18px}
@@ -48,3 +48,13 @@ body{background:linear-gradient(var(--high),var(--low) 90vh) var(--low)}
 .digits{max-width:min(960px,100%)!important;color:var(--red);font:400 clamp(15px,1.4vw,19px)/1.5 var(--set);letter-spacing:.04em;overflow-wrap:anywhere;text-align:justify;max-height:46vh;overflow:auto;padding:4px 6px}
 #leaf .row{align-items:center}
 @media(max-width:700px){#leaf .digits{max-height:none;order:3;overflow:visible}}
+#sign{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%}
+#name{height:52px;width:min(300px,100%);padding:0 18px;border:1.5px solid var(--ink);border-radius:99px;background:#fffc;font:400 19px var(--plain);color:var(--ink)}
+#name:focus{outline:2px solid var(--red);outline-offset:2px}
+#plain{min-height:0;padding:0;font:inherit;vertical-align:baseline}
+#mine button{min-height:32px;padding:0 6px;font-size:15px}
+#review{max-width:640px;margin:auto;padding:clamp(48px,10vh,96px) var(--gap);display:flex;flex-direction:column;gap:14px}
+#r-list,#r-shown{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:6px}
+#r-list b,#r-shown b,#signed span{font:400 21px var(--set);unicode-bidi:isolate}
+#review button[aria-pressed=true]{color:#fff;background:var(--ink)}
+#r-keyin{height:48px;padding:0 14px;border:1.5px solid var(--ink);border-radius:12px;font:16px var(--plain)}

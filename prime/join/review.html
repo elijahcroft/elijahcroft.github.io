@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="format-detection" content="telephone=no">
+<title>Names waiting</title>
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="join.css">
+</head>
+<body>
+<main id="review">
+  <h1>Names waiting</h1>
+  <p id="r-status" class="small" role="status">Loading…</p>
+  <form id="r-key" hidden>
+    <p class="small">Open the review link you were given on this phone, or paste the review key here once. It stays in this browser.</p>
+    <input id="r-keyin" autocomplete="off" aria-label="Review key" placeholder="Review key">
+    <button class="solid">Save the key</button>
+  </form>
+  <ul id="r-list"></ul>
+  <h2 id="r-shown-h" hidden>Shown now</h2>
+  <ul id="r-shown"></ul>
+  <div class="row"><a id="r-send" class="solid" hidden target="_blank" rel="noopener">Send my answers</a></div>
+  <p class="small">Your answers open as a GitHub issue: tap Submit there, and the site updates in a few minutes. Hidden names are never written anywhere.</p>
+</main>
+<script src="config.js"></script>
+<script src="review.js"></script>
+</body>
+</html>
