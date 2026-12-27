@@ -125,7 +125,7 @@ const late = [...document.querySelectorAll('[data-late]')].map(e => { const [fro
 let seen = true, drawn = -1, flying = false;
 // Her flower closes when one of her digits is wrong, and opens again when it is put back.
 let awake = 1, wake = 1, last = 0;
-hush = on => { wake = on ? 0 : 1; if (calm.matches) { awake = wake; drawn = -1; } };
+hush = on => { music.hush(on); wake = on ? 0 : 1; if (calm.matches) { awake = wake; drawn = -1; } };
 function paint(time) {
   const s = pictureAt(scrollY), quiet = tall ? [1.1, reach[names.indexOf('tries')] / H + .06] : [.5, 1.1];
   land(s);
@@ -148,10 +148,13 @@ function tick(ms) {
 }
 
 // ---- playing by itself ----
+// The piano piece is written to these seconds. Whoever changes them has to play it again: story-music/ in the project's files.
 // Seconds to stay on each scene once it has arrived. The words need about a second, and another for every 3.3 of them.
 const STAY = { cover: .1, poems: 6, daughter: 6.2, born: 4.2, gift: 6.2, pause: 4, file: 10.8, tries: 9, prime: 8.2, digits: 2.7, speaks: 5, again: 9, why: 9.7, was: 3.6 };
 const GO = 1.35, ZOOM = 3.6;                               // seconds to travel to the next scene; the fall into the digits takes longer
 let playing = 0;
+// The second of the piece at which each scene arrives. The cover ends at its fourth.
+const LEAD = 4, HEARD = names.map((n, i) => { let t = LEAD; for (let k = 1; k <= i; k++) t += (names[k] === 'digits' || names[k - 1] === 'digits' ? ZOOM : GO) + (k < i ? STAY[names[k]] : 0); return i ? t : LEAD - STAY.cover; });
 // Phones dim and lock after half a minute without a touch, which is long before the story ends. So while it plays, it asks to stay lit.
 let lamp = null;
 const lit = async on => {
@@ -162,31 +165,33 @@ const lit = async on => {
 };
 document.addEventListener('visibilitychange', () => { if (!document.hidden && playing) { lamp = null; lit(true); } });
 const label = () => { document.body.classList.toggle('playing', !!playing); $('play').textContent = playing ? 'Pause' : 'Keep playing'; $('play').setAttribute('aria-label', playing ? 'Pause the story' : 'Keep playing the story'); };
-halt = () => { if (playing) { cancelAnimationFrame(playing); playing = 0; lit(false); document.body.classList.remove('straight'); label(); around(); drawn = -1; } };
+const stop = () => { if (playing) { cancelAnimationFrame(playing); playing = 0; lit(false); document.body.classList.remove('straight'); label(); around(); drawn = -1; } };
+halt = () => { if (playing) { stop(); music.drift(); } };
 // Plays on from here. With a scene to skip to, it hurries there first, and stops there if nothing was playing.
 function play(skip) {
-  const on = !skip || playing; halt();
-  const path = [];                                      // stretches of scrolling: from, to, seconds, eased or steady
+  const on = !skip || playing; stop(); if (on) music.wake();
+  const path = [];                                      // stretches of scrolling: from, to, seconds, eased or steady, and where the music is by then
   let y = scrollY, i = names.length - 1; while (i && y < tops[i] - 2) i--;
-  if (skip && i < names.length - 1) { path.push([y, tops[++i], names[i] === 'digits' ? 2 : .9, true]); y = tops[i]; }
+  if (skip && i < names.length - 1) { const s = names[++i] === 'digits' ? 2 : .9; path.push([y, tops[i], s, true, HEARD[i] - s]); y = tops[i]; }
   else if (y > ends.at(-1) - 4) { y = 0; i = 0; scrollTo({ top: 0, behavior: 'instant' }); }
   for (; on && i < names.length - 1; i++) {
-    if (y < ends[i]) { path.push([y, ends[i], STAY[names[i]] * (ends[i] - y) / Math.max(1, ends[i] - tops[i]), false]); y = ends[i]; }
-    path.push([y, tops[i + 1], names[i + 1] === 'digits' || names[i] === 'digits' ? ZOOM : GO, true]); y = tops[i + 1];
+    if (y < ends[i]) { const s = STAY[names[i]] * (ends[i] - y) / Math.max(1, ends[i] - tops[i]); path.push([y, ends[i], s, false, (i ? HEARD[i] + STAY[names[i]] : LEAD) - s]); y = ends[i]; }
+    const s = names[i + 1] === 'digits' || names[i] === 'digits' ? ZOOM : GO; path.push([y, tops[i + 1], s, true, HEARD[i + 1] - s]); y = tops[i + 1];
   }
   let begun = 0, n = 0, before = 0;
   const step = ms => {
     begun = begun || ms; if (before && ms - before > 1000) begun += ms - before - 100; before = ms;      // whoever looks away misses nothing
-    const [a, b, s, eased] = path[n], t = Math.min(1, (ms - begun) / 1000 / Math.max(.01, s));
+    const [a, b, s, eased, heard] = path[n], t = Math.min(1, (ms - begun) / 1000 / Math.max(.01, s));
     scrollTo({ top: a + (b - a) * (eased ? smooth(t) : t), behavior: 'instant' });
-    if (t === 1) { begun += s * 1000; if (++n === path.length) { playing = 0; lit(false); label(); if (on) dispatchEvent(new Event('storyend')); return; } }
+    if (on) music.film(heard + t * s);
+    if (t === 1) { begun += s * 1000; if (++n === path.length) { playing = 0; lit(false); label(); if (on) { music.drift(); dispatchEvent(new Event('storyend')); } return; } }
     playing = requestAnimationFrame(step);
   };
   playing = requestAnimationFrame(step); label(); lit(true);
 }
-$('start').addEventListener('click', () => play());
-$('skip').addEventListener('click', () => play(true));
-$('play').addEventListener('click', () => playing ? halt() : play());
+$('start').addEventListener('click', () => { music.wake(true); play(); });
+$('skip').addEventListener('click', () => { if (playing) music.wake(true); play(true); });
+$('play').addEventListener('click', () => { if (playing) { stop(); music.rest(); } else { music.wake(true); play(); } });
 for (const e of ['wheel', 'touchmove']) addEventListener(e, halt, { passive: true });
 addEventListener('keydown', e => { if (/^(Arrow|Page|Home|End| |Spacebar|Tab)/.test(e.key) && e.target.tagName !== 'INPUT' && !$('bar').contains(e.target)) halt(); });
 $('word').addEventListener('pointerdown', halt); $('word').addEventListener('focus', halt);
@@ -208,6 +213,7 @@ function around() {
   $('home').style.visibility = y > ends.at(-1) + 8 ? 'hidden' : '';
   $('far').style.transform = `scaleX(${Math.min(1, y / tops.at(-1))})`;          // how much of the story has gone by
   $('play').hidden = $('skip').hidden = y < innerHeight * .5 && !(playing && document.body.classList.contains('straight')) || y > tops.at(-1) - 4;
+  $('music').hidden = $('play').hidden && y < innerHeight * .5;
   seen = $('end').getBoundingClientRect().top > 0;
 }
 addEventListener('scroll', around, { passive: true });
@@ -255,7 +261,8 @@ if (location.hash === '#play' && !calm.matches && !back) {
 const picked = names.indexOf(location.hash.slice(1)), fresh = (performance.getEntriesByType('navigation')[0] || {}).type === 'navigate';
 if (picked > 0 && fresh && !calm.matches)
   Promise.race([digits, new Promise(r => setTimeout(r, 4000))]).catch(() => {}).then(() => setTimeout(() => { if (!playing && Math.abs(scrollY - tops[picked]) < 4) play(); }, 500));
-addEventListener('pagehide', halt);
+addEventListener('pagehide', () => { stop(); music.rest(); });
+digits.then(() => setTimeout(music.fetch, 1200)).catch(() => {});
 // For taking still pictures of a scene.
 window.film = { names, paint, measure, around, get tops() { return tops; }, get ends() { return ends; }, get playing() { return !!playing; }, get ready() { return !!wall; } };
 }

@@ -64,6 +64,9 @@ h2{font-size:clamp(32px,min(4.3vw,7.6vh),68px)}
 /* Whoever pressed play on the front page is not asked again. */
 .straight .cta,.straight #cover p:not(.when){display:none}
 #home{position:fixed;z-index:3;top:max(10px,env(safe-area-inset-top));left:14px;min-height:44px;padding:0 16px;display:flex;align-items:center;font-weight:600;text-decoration:none;background:var(--low);border-radius:99px}
+#music{position:fixed;z-index:3;top:max(10px,env(safe-area-inset-top));right:14px;min-width:44px;padding:0 10px;gap:8px;background:var(--low);color:var(--ink);text-decoration:none}
+#music svg{fill:currentColor}#music .waves,#music .cross{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}#music:not(.on) .waves,#music.on .cross{display:none}#music.waiting{padding:0 12px 0 16px}
+#start span{margin-left:8px;font-size:1.1em}
 #bar{position:fixed;z-index:3;left:50%;translate:-50%;bottom:max(14px,env(safe-area-inset-bottom));display:flex;gap:8px}#bar button{padding:0 22px;background:var(--low);color:var(--ink);text-decoration:none;white-space:nowrap}#bar #skip{padding:0 18px;font-weight:400}
 /* Where to go once she has written. They stand in the grass, like the buttons on the front page. */
 #doors{position:absolute;left:0;right:0;bottom:max(18px,env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;justify-content:center;gap:10px}#doors>*{min-height:48px;padding:0 20px;font-size:17px}#digit{min-width:9.8em}
