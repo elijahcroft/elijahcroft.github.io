@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Carry a page of her</title>
+<meta name="description" content="The whole of her is cut into 2,499 pages, and each page becomes a prime. Your browser can find one, and your name goes on it.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Carry a page of her">
+<meta property="og:description" content="The whole of her is cut into 2,499 pages, and each page becomes a prime. Your browser can find one, and your name goes on it.">
+<!-- Link previews need full web addresses. Change these if the page moves. -->
+<meta property="og:url" content="https://elijahcroft.com/prime/join/">
+<meta property="og:image" content="https://elijahcroft.com/prime/preview.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffb7a3">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="preload" href="../fonts/old-standard-tt-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/hanken-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/hanken-grotesk-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="join.css">
+</head>
+<body>
+<a id="home" href="../index.html#doors">← Back</a>
+<header id="head">
+  <h1>Carry a page of her</h1>
+  <p class="lead">Your browser finds one page of her, in about two minutes on a laptop.</p>
+  <p>She's too big for one prime. Cut into <b id="total">2,499</b> pages, all of her fits: one page is one more prime.
+     When yours is found, you can sign it with your name, or leave it unsigned.</p>
+
+  <div id="start-box">
+    <p class="calm">Free. Nothing is installed. Close the tab and it stops.</p>
+    <div class="row">
+      <button id="start" class="solid" disabled><span class="desk">Find my page</span><span class="phone">Find my page here</span></button>
+      <button id="share" class="solid phone">Send it to my laptop</button>
+    </div>
+    <p class="small phone">A phone works too, just slower, and it uses battery.</p>
+    <p id="shared" class="small" role="status"></p>
+    <p class="small"><a id="source" href="https://github.com/elijahcroft/daughter-pages">See the code</a></p>
+  </div>
+
+  <div id="work" hidden>
+    <p class="status" id="status">Opening your page…</p>
+    <div class="meter"><div id="bar"></div></div>
+    <p class="small" id="detail"></p>
+    <div class="row"><button id="show" class="phone">Show my square</button><button id="stop">Stop</button></div>
+  </div>
+
+  <div id="done" hidden>
+    <h2>Page <span id="d-page"></span> is a prime now.</h2>
+    <p>A <b id="d-digits"></b>-digit number, proven prime in your browser after <span id="d-tests"></span> tries. It holds <span id="d-what"></span>.</p>
+    <p class="code">page <b id="d-page2"></b> · c = <b id="d-c"></b></p>
+    <p class="small">Want your name on it? Sign it with a free GitHub account: the button fills everything in. Or leave it unsigned; it's saved in this browser either way.</p>
+    <div class="row">
+      <a id="claim-gh" class="solid" target="_blank" rel="noopener">Sign it with my name</a>
+      <a id="claim-mail" class="solid">Sign it by email</a>
+      <button id="again">Find another</button>
+    </div>
+    <p class="small">Anyone can check your page in seconds, so a signature can't be faked.</p>
+  </div>
+</header>
+
+<section id="shelf">
+  <div id="book" role="img" aria-label="The book: one square for each page, red when found"></div>
+  <p class="count">Red squares are pages already found: <b id="found">0</b> of <span id="total2">2,499</span>.<span id="yours"></span><span id="stale"></span></p>
+  <div id="mine-box" hidden>
+    <h2>Your pages</h2>
+    <ul id="mine"></ul>
+  </div>
+</section>
+
+<section id="notes">
+  <h2>For the curious</h2>
+  <details><summary>What is in the pages?</summary><p>The exact file that OpenAI's own poetry sampler loads: a short description of her (her 384 characters and the shape of her network), then her 638,976 weights as 32-bit numbers. 2,558,085 bytes, cut into pages of 1,024. Nothing is rounded or squeezed.</p></details>
+  <details><summary>How does a page become a prime?</summary><p>Page <i>k</i> becomes <code>N = (D · 2<sup>32</sup> + c) · 2<sup>M</sup> + 1</code>, where <code>D</code> is the page and <code>c</code> is a counter your browser tries until <i>N</i> is prime. Most values of <code>c</code> are ruled out by quick checks. A page needs about 430 real tests on average, and luck decides.</p></details>
+  <details><summary>Is each one really proven?</summary><p>Yes, by Theorem 5 of Brillhart, Lehmer and Selfridge’s <i>N</i> − 1 test. Because 2<sup><i>M</i></sup> is bigger than the cube root of <i>N</i>, it takes one test and one quick check. The test finds a small <i>a</i> with <i>a</i><sup>(<i>N</i>−1)/2</sup> ≡ −1 (mod <i>N</i>). The check writes (<i>N</i> − 1)/2<sup><i>M</i></sup> as <i>s</i> · 2<sup><i>M</i>+1</sup> + <i>r</i> and confirms that <i>r</i><sup>2</sup> − 8<i>s</i> is not a perfect square, which matters because 2<sup><i>M</i></sup> is below the square root of <i>N</i>. (The theorem’s size condition also holds, with room to spare, and is checked too.) Your browser does both. When you claim a page, a program rebuilds the number from OpenAI’s file and proves it again.</p></details>
+  <details><summary>Do you need my computer?</summary><p>Honestly, no. My own PC could finish every page alone in about a day. I'd rather a thousand people each carry one. Any page nobody finds by <span id="backstop">January 10</span> gets finished by my PC.</p></details>
+  <details><summary>What does it do on my computer?</summary><p>Only arithmetic, inside this tab: it tries numbers until one is prime. Nothing is installed and nothing is sent unless you claim your page. It is not a cryptominer; there is no money in primes. While it runs it keeps the processor busy, so a laptop may warm up and its fan may spin, and a phone uses battery faster.</p></details>
+  <details><summary>What happens when the book is full?</summary><p>Anyone can rebuild her exact file from the primes alone, and check it against the fingerprint of OpenAI's: <code id="sha"></code></p></details>
+  <details><summary>Did OpenAI agree to this?</summary><p>No. I didn't ask OpenAI, and they're not involved. The weights are theirs, copied exactly as their sampler page publishes them.</p></details>
+</section>
+<footer class="plainfoot"><p>Not connected to OpenAI.</p></footer>
+<script src="config.js"></script>
+<script src="join.js"></script>
+<script src="../back.js"></script>
+</body>
+</html>

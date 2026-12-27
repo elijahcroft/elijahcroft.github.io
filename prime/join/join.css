@@ -1,0 +1,33 @@
+/* The join page. Everything else comes from ../style.css. */
+body{background:linear-gradient(var(--high),var(--low) 90vh) var(--low)}
+#head{padding:clamp(72px,14vh,150px) var(--gap) clamp(32px,6vh,64px);display:flex;flex-direction:column;align-items:center;text-align:center;gap:20px}
+#head>p{max-width:31em;font-size:clamp(18px,1.5vw,21px);line-height:1.45;text-wrap:balance}
+#head>.lead{font:400 clamp(24px,2.4vw,34px)/1.25 var(--set);max-width:22em;margin-top:-4px}
+#head>p+p{margin-top:-10px}
+.calm{font:400 clamp(21px,1.8vw,25px)/1.3 var(--set)}
+.phone{display:none!important}
+@media (pointer:coarse){.phone{display:inline-flex!important}p.phone{display:block!important}.desk{display:none!important}#work{position:fixed;z-index:3;inset:auto 0 0;width:auto;gap:6px;padding:10px var(--gap) max(10px,env(safe-area-inset-bottom));background:var(--low);box-shadow:0 -4px 16px #2b0a101f;border-top:1px solid #2b0a1033}#work .status{font-size:20px}#work .row button{min-height:40px}}
+#shared:empty{display:none}
+#start-box,#work,#done{display:flex;flex-direction:column;align-items:center;gap:12px;width:min(640px,100%)}
+#done h2{font-size:clamp(30px,3.6vw,52px)}
+#done p{max-width:34em;text-wrap:balance}
+.light-row{gap:4px 18px}
+.small{font-size:15px;max-width:32em;text-wrap:balance}.warn{color:#a8180a}
+.status{font:400 clamp(22px,2vw,28px)/1.25 var(--set)}
+.meter{width:min(420px,100%);height:6px;background:#2b0a1022;border-radius:3px;overflow:hidden}
+#bar{height:100%;width:0;background:var(--red);transition:width .4s}
+.code{font:400 18px/1.4 "Spline Sans Mono",monospace;padding:12px 18px;background:#fff9;border-radius:8px}
+.code b{font-weight:400;color:var(--red)}
+#shelf{max-width:1080px;margin:auto;padding:0 var(--gap) clamp(48px,9vh,96px)}
+#book{display:grid;grid-template-columns:repeat(63,1fr);gap:3px;aspect-ratio:63/40;align-content:start}
+#book i{display:block;aspect-ratio:1;background:#2b0a1016;border-radius:1px}
+#book i.f{background:var(--red)}
+#book i.me{background:var(--ink)}
+#book i.now{position:relative;z-index:1;background:var(--red);box-shadow:0 0 0 3px #fff,0 0 0 6px var(--red),0 0 18px 8px #d92a1480;transform:scale(1.8)}
+.count{margin-top:12px;text-align:center;font-size:16px;min-height:1.6em}
+#mine-box{margin-top:40px;text-align:center}#mine-box h2{font-size:clamp(26px,2.4vw,36px);margin-bottom:10px}
+#mine{display:block;width:auto;list-style:none;padding:0;margin:0}
+.plainfoot{height:auto;padding:40px var(--gap) 30px}.plainfoot p{position:static;color:inherit;text-shadow:none}
+@media(max-width:700px){#book{gap:1px}}
+
+#shelf{scroll-margin-bottom:160px}

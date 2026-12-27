@@ -1,0 +1,44 @@
+/* The page that wakes her. Everything else comes from ../style.css. */
+#wake{height:100vh;height:100svh;min-height:560px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.16fr);background:linear-gradient(var(--high),var(--low) 60%)}
+#words{align-self:center;padding:64px 3vw 24px var(--gap);display:grid;gap:clamp(14px,3vh,30px)}
+#words h1{font-size:clamp(44px,min(6.4vw,12vh),112px);line-height:.96}
+#unzip{background:var(--red);min-height:clamp(54px,8vh,68px);padding:0 clamp(28px,2.6vw,42px);font-size:clamp(18px,1.45vw,22px)}#unzip:hover{background:var(--ink)}#unzip:disabled{opacity:1;background:#a8180a;cursor:default}
+/* The button and the box that takes its place fill the same space, so nothing below them moves. */
+#hand{width:100%;height:clamp(88px,13vh,100px)}
+#safe{margin-top:10px;font-size:16px}
+#give{width:min(460px,100%)}#give input{height:clamp(50px,7.6vh,62px);font-size:clamp(22px,1.9vw,28px)}#give button{min-height:46px;margin:0 0 6px}
+#note{padding-top:6px;font-size:16px;color:#a8180a}
+/* The three things that happen, there to read before they do. Each one is lit as it comes true. */
+#steps{margin:0;padding:0;list-style:none;counter-reset:n;display:grid;gap:clamp(6px,1.4vh,14px);font:400 clamp(20px,1.75vw,27px)/1.25 var(--set)}
+#steps li{counter-increment:n;display:flex;gap:.7em;color:#2b0a10b3;transition:color .5s}#steps li::before{content:counter(n);font-style:italic;color:#2b0a1099;transition:color .5s}
+#steps .lit{color:var(--ink)}#steps .lit::before{color:var(--red)}
+#more{display:flex;gap:0 24px}#more a{min-height:44px;display:inline-flex;align-items:center;font-weight:600;font-size:16px;white-space:nowrap}
+/* Behind the zipper: the sun, the meadow, and room for a poem in the sky. */
+#picture{--level:74%;position:relative;overflow:hidden;container-type:size;background:radial-gradient(circle at 50% calc(var(--level) - 21cqmin),#fff 0 30cqmin,#fff9 calc(30cqmin + 2px),#fff0 84cqmin),linear-gradient(var(--high),var(--low) 66%)}
+#picture canvas{position:absolute;inset:0;width:100%;height:100%;display:block}#cloth{background:#cd4b36}#cloth.cut{background:none}#cloth.gone{pointer-events:none}#cloth{cursor:pointer}
+#poem{position:absolute;inset:4% 12% calc(100% - var(--level) + 3%);display:flex;flex-direction:column;justify-content:center;gap:clamp(2px,1.2cqh,12px)}
+#poem b{font-size:calc(clamp(30px,min(8.6cqw,7cqh),70px)*var(--fit,1))}#poem i{font-size:max(16px,clamp(18px,min(5cqw,4.2cqh),36px)*var(--fit,1))}
+/* Words she knows, on the grass under the poem. */
+#known{position:absolute;inset:auto 0 clamp(14px,5cqh,44px);display:flex;justify-content:center;gap:8px}#known button{min-height:46px;padding:0 20px 2px;background:var(--low);font:400 21px/1 var(--set);text-decoration:none}#known button:hover{color:var(--red)}
+#poem .rough{padding-top:4px;font-size:15px;line-height:1.3}
+.part{scroll-margin-top:0;padding:clamp(56px,11vh,120px) var(--gap) 0;display:grid;justify-items:center;text-align:center;gap:20px}
+.part p{max-width:32em;font-size:clamp(18px,1.5vw,21px);line-height:1.45;text-wrap:balance}
+#inner{width:min(860px,100%);display:grid;justify-items:center;gap:8px}#source{max-height:min(60vh,460px);overflow:auto;white-space:pre-wrap;font-size:13px}
+.part pre{word-break:break-all;width:min(860px,100%);margin:0;text-align:left;border-radius:10px;font-size:14px}#inner #source{font-size:13px}.part .small{font-size:16px}
+.part [aria-pressed=true]{color:var(--red)}.part .row a{min-height:44px;display:inline-flex;align-items:center;font-weight:600;padding:0 14px}
+footer{height:auto;padding:clamp(56px,11vh,110px) var(--gap) 28px}footer p{position:static;color:inherit;text-shadow:none}
+@media(max-width:800px),(max-width:1100px) and (orientation:portrait){
+#wake{height:100vh;height:100svh;min-height:600px;grid-template:auto minmax(0,1fr)/minmax(0,1fr)}
+#words{padding:66px var(--gap) 8px;justify-items:center;text-align:center;gap:clamp(10px,1.9vh,18px)}
+#words h1{font-size:clamp(36px,min(11.4vw,7.4vh),76px)}
+#hand{width:100%;height:98px}#unzip{margin-top:4px;min-height:56px;font-size:18px}#safe{margin-top:8px;font-size:15px}#known button{padding:0 min(16px,4vw) 2px;font-size:19px}
+#give{margin:auto}#give input{height:52px}#note{font-size:15px;line-height:1.3;text-wrap:balance}
+#steps{font-size:clamp(17px,min(4.7vw,2.5vh),24px);gap:4px;text-align:left}
+#poem{inset:3% 9% calc(100% - var(--level) + 5%)}
+}
+@media(max-width:360px){#wake{min-height:640px}#hand{height:108px}#safe{font-size:14px;line-height:1.3;text-wrap:balance}#steps{font-size:15px;gap:2px}#known{gap:5px}#known button{min-height:44px;padding:0 11px 2px;font-size:17px}}
+/* A phone on its side. */
+@media(max-height:480px) and (min-width:560px){
+#wake{height:100svh;min-height:300px;grid-template:minmax(0,1fr)/minmax(0,1fr) minmax(0,1fr)}
+#words{padding:54px 2vw 8px var(--gap);gap:8px;justify-items:start;text-align:left}#words h1{font-size:clamp(28px,5vw,40px)}#hand{height:88px}#note{font-size:14px;padding-top:4px}#unzip{margin:0;min-height:44px;font-size:16px;padding:0 20px}#safe{margin-top:4px;font-size:14px}#known button{min-height:40px;font-size:17px;padding:0 14px 2px}#give{margin:0}#give input{height:44px}#steps{font-size:16px;gap:2px}
+}

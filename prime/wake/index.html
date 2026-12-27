@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Wake her yourself</title>
+<!--site-->
+<meta name="description" content="There is a tiny poet zipped inside this prime number. Press one button to open it, then give her a word.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Wake the poet inside a prime number">
+<meta property="og:description" content="Press one button to unzip the number, then give her a word.">
+<!-- Link previews need full web addresses. Change these if the page moves. -->
+<meta property="og:url" content="https://elijahcroft.com/prime/wake/">
+<meta property="og:image" content="https://elijahcroft.com/prime/wake/preview.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="../fonts/old-standard-tt-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/hanken-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<!--/site-->
+<meta name="theme-color" content="#ffb7a3">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="wake.css">
+</head>
+<body>
+<main>
+<section id="wake">
+  <!--site--><a id="home" href="../index.html#doors">← Back</a><!--/site-->
+  <div id="words">
+    <h1>Wake her yourself</h1>
+    <div id="hand">
+      <button id="unzip" class="solid" disabled>Unzip the number</button>
+      <p id="safe">Nothing is installed. It all stays on this page.</p>
+      <form id="give" hidden><label class="unseen" for="word">Give her a word</label><input id="word" maxlength="24" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" placeholder="Give her a word"><button class="solid">Write</button></form>
+      <p id="note" role="status"></p>
+    </div>
+    <ol id="steps">
+      <li>One prime number, 240,983 digits.</li>
+      <li>To a computer, it’s also a zipped file.</li>
+      <li>Inside is a tiny AI that writes poems.</li>
+    </ol>
+    <!--site--><nav id="more"><a href="#keep">Keep her</a><a href="#code">One line of code</a></nav><!--/site-->
+<!--file
+    <nav id="more"><a href="#code">What is this file?</a></nav>
+file-->
+  </div>
+  <div id="picture">
+    <canvas id="land" aria-hidden="true"></canvas>
+    <div id="poem" class="verse"></div>
+    <canvas id="cloth" role="img" aria-label="The digits of the number, with a zipper down the middle"></canvas>
+    <p id="heard" class="unseen" role="status"></p>
+    <div id="known" role="group" aria-label="Words she knows" hidden><button data-word="月">moon</button><button data-word="娘">mother</button><button data-word="雨">rain</button><button data-word="家">home</button></div>
+  </div>
+</section>
+
+<!--site-->
+<section id="keep" class="part">
+  <h2>Keep her</h2>
+  <p>One small file holds the whole number and opens itself. Double-click it on any computer, even with no internet, and she’s there. It’s only a web page, so it can’t touch your other files.</p>
+  <div class="row"><a class="solid" href="her.html" download="her.html">Download her</a><button id="send" hidden>Send this to my laptop</button></div>
+</section>
+
+<section id="code" class="part">
+  <h2>One line of code</h2>
+  <p>It fetches the digits, writes them as bytes, unzips them and runs what’s inside: a program that only writes poems.</p>
+  <div class="row" role="group" aria-label="Your computer"><button data-line="unix" aria-pressed="true">Mac or Linux</button><button data-line="windows" aria-pressed="false">Windows</button></div>
+  <pre id="line"></pre>
+  <div class="row"><button id="peek" class="solid" aria-expanded="false" aria-controls="inner">Read the program first</button><button id="copy" class="solid">Copy the line</button><a href="../index.html#proof">See the proof</a><a class="code" hidden>GitHub</a></div>
+  <div id="inner" hidden><pre id="source" tabindex="0"></pre><p class="small" id="print" hidden>SHA-256 of the whole program: <code></code></p><button id="program">Save the whole program</button><p class="small">Then <code>python3 her.py</code> runs the copy you saved.</p></div>
+  <p class="small">Needs Python 3.8 or newer. The first 168,675 digits hold her, and the rest is padding that makes the proof work.</p>
+</section>
+<!--/site-->
+<!--file
+<section id="code" class="part">
+  <h2>This file is all of her</h2>
+  <p>It holds the whole number and the few lines that open it. It needs no internet, and nothing you type leaves your computer.</p>
+  <div class="row"><button id="number">Save the number</button><button id="peek" aria-expanded="false" aria-controls="inner">Read the program inside</button></div>
+  <div id="inner" hidden><pre id="source" tabindex="0"></pre><p class="small" id="print" hidden>SHA-256 of the whole program: <code></code></p><button id="program">Save the whole program</button><p class="small">Then <code>python3 her.py</code> runs the copy you saved.</p></div>
+  <p class="small">The first 168,675 digits hold her, and the rest is padding that makes the proof work. Her story is at <a href="https://elijahcroft.com/prime/">elijahcroft.com/prime</a>.</p>
+</section>
+file-->
+</main>
+<footer><p>Not connected to OpenAI.</p></footer>
+<script src="../primes.js"></script>
+<script src="../poet.js"></script>
+<script src="../words.js"></script>
+<script src="../colors.js"></script>
+<script src="../meadow.js"></script>
+<script src="zipper.js"></script>
+<script src="wake.js"></script>
+<!--site--><script src="../back.js"></script><!--/site-->
+</body>
+</html>

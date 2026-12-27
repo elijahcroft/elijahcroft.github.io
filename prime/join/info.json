@@ -1,0 +1,16 @@
+{
+ "what": "OpenAI's daughter model (EIM1 report, Dec 2026), step 400, exactly as embedded in OpenAI's sampler page: meta.json followed by float32 weights, cut into pages of 1,024 bytes",
+ "source": "https://cdn.openai.com/ctf-cdn/daughter-poetry-sampler/ee89db84-2c67-4b71-8e74-06f09fb077b5/index.html",
+ "meta_bytes": 2181,
+ "weight_bytes": 2555904,
+ "book_bytes": 2558085,
+ "values": 638976,
+ "page_bytes": 1024,
+ "pages": 2499,
+ "pages_per_file": 64,
+ "sha256": {
+  "book": "a2d9d5b9b09d38cb009c6d9c53549523f35e82091dc226c3ba3e0e0125d1dd49",
+  "meta": "3214bdf0d0076661cce7c33f9fd1ee2ec94539a6346231761a671e33048313b9",
+  "weights": "c5eec640fe2d67322d0d941c1519bc04d019a273829678097e3fc5f20a696142"
+ }
+}

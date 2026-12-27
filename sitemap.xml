@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://elijahcroft.com/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://elijahcroft.com/apothecary/</loc>
@@ -18,11 +18,11 @@
   </url>
   <url>
     <loc>https://elijahcroft.com/prime/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://elijahcroft.com/resume/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://elijahcroft.com/wikipoetics/</loc>
@@ -34,7 +34,23 @@
   </url>
   <url>
     <loc>https://elijahcroft.com/prime/number/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://elijahcroft.com/prime/story/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://elijahcroft.com/prime/wake/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://elijahcroft.com/prime/whitman/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://elijahcroft.com/prime/join/</loc>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://elijahcroft.com/work/2e4me-scheduler/</loc>
@@ -42,7 +58,7 @@
   </url>
   <url>
     <loc>https://elijahcroft.com/work/agent-poker/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://elijahcroft.com/work/concept-injection/</loc>
@@ -78,7 +94,7 @@
   </url>
   <url>
     <loc>https://elijahcroft.com/work/mixsafe/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://elijahcroft.com/work/teaching-games/</loc>

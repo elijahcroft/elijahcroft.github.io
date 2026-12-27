@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>All 240,983 digits at once</title>
+<meta name="description" content="One prime number, every digit a square. Tap to fall in.">
+<meta name="theme-color" content="#bd3822">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+<style>
+html,body{height:100%;background:#bd3822;overflow:hidden}
+#whole{position:fixed;inset:0;width:100%;height:100%;cursor:zoom-in}#whole.in{cursor:zoom-out}
+#words{position:fixed;left:50%;top:35%;translate:-50% -50%;width:max-content;max-width:calc(100% - 24px);padding:14px 30px 16px;background:#fff1eaf5;text-align:center;transition:opacity .6s}
+#words h1{font-size:clamp(24px,2.7vw,44px)}#words p{font-size:17px;margin:4px 0 10px}#out{position:fixed;left:50%;translate:-50%;bottom:max(22px,env(safe-area-inset-bottom));width:max-content;max-width:calc(100% - 20px);display:flex;align-items:center;gap:8px 22px;padding:6px 6px 6px 26px;border-radius:99px;background:var(--low);box-shadow:0 1px 14px #2b0a1055;line-height:1.25}#out[hidden]{display:none}#out button{white-space:nowrap}#words.away{opacity:0;pointer-events:none}
+#words a{display:inline-flex;min-height:44px;align-items:center;font-weight:600}
+</style>
+</head>
+<body>
+<canvas id="whole" role="img" aria-label="Every digit of the number as one small square"></canvas>
+<a id="home" href="index.html">← Back</a>
+<div id="words"><h1>One prime number, 240,983 digits</h1><p id="tip">Every square is a digit. The dark ones at the end were added to make it prime.</p><div class="row"><button id="fall" class="solid">Fall in</button><a href="index.html">Read them page by page</a></div></div>
+<div id="out" hidden><span id="spot" role="status"></span><button class="solid">Climb out</button></div>
+<script src="../primes.js"></script>
+<script src="../wall.js"></script>
+<script>
+(async () => {
+  const canvas = document.getElementById('whole'), words = document.getElementById('words'); let inside = false, digits = ''; const ends = PRIMES[ACTIVE].ends;
+  const wall = digitWall({ canvas, colors: { live: ['#a62412', '#f0826a'], rest: ['#7d1608', '#c04a36'], petal: '#fff1ea', bud: '#c4240f', light: '#fff1ea', dark: '#2b0a10', dim: '#0000', mark: '#fff' },
+    onPick: i => move(i) });
+  const fmt = n => n.toLocaleString('en-US'), sought = (location.hash.match(/^#(\d{1,20})$/) || [])[1], places = []; let next = 0;   // a birthday brought along from the page before
+  function move(i) { inside = !inside; canvas.classList.toggle('in', inside); words.classList.toggle('away', inside); document.getElementById('out').hidden = !inside;
+    wall.show(digits, ends, inside && !places.includes(i) ? i : -1);
+    if (inside) document.getElementById('spot').textContent = places.includes(i) ? `${sought}, at digit ${fmt(i + 1)} of ${fmt(digits.length)}` : `You landed on a ${digits[i]}, digit ${fmt(i + 1)} of ${fmt(digits.length)}`;
+    inside ? wall.zoom(i, 2.6) : wall.out(2); }
+  document.querySelector('#out button').addEventListener('click', () => move());
+  try {
+    const got = await fetch('../' + PRIMES[ACTIVE].file);
+    if (!got.ok) throw Error(got.status);
+    digits = (await got.text()).trim(); wall.show(digits, ends);
+    if (sought) for (let i = digits.indexOf(sought); i >= 0; i = digits.indexOf(sought, i + 1)) places.push(i);
+    if (places.length) {
+      words.querySelector('h1').textContent = `${sought} is in here ${places.length === 1 ? 'once' : fmt(places.length) + ' times'}`;
+      document.getElementById('tip').textContent = 'Each white square is one of them.'; document.getElementById('fall').textContent = 'Fall into one';
+      const split = i => wall.middle(i) !== wall.middle(i + sought.length - 1); places.sort((a, b) => split(a) - split(b) || a - b);   // whole ones first
+      wall.also(places.flatMap(p => [...sought].map((_, k) => p + k)));
+    }
+    document.getElementById('fall').addEventListener('click', () => move(places.length ? places[next++ % places.length] : Math.floor(ends * (.1 + .8 * Math.random()))));   // a new place each time
+  } catch (err) { console.error(err); document.getElementById('tip').textContent = 'The digits did not load. Refresh the page to try again.'; }
+})();
+</script>
+<script src="../back.js"></script>
+</body>
+</html>
