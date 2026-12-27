@@ -2,7 +2,7 @@
 const $ = id => document.getElementById(id);
 const prime = PRIMES[ACTIVE], calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fmt = n => n.toLocaleString('en-US');
-const RED = '#d92a14', INK = '#2b0a10', SKY = ['#ffb7a3', '#fff1ea'];
+const RED = '#d92a14';
 let digits = '', opened = null, text = '', timer = 0, asked = 0;
 
 // ---- the poem ----
@@ -30,13 +30,12 @@ function land() {
   if (field) field.rise(level);
   return level;
 }
-function tools(on) { for (const id of ['save', 'copy', 'make']) $(id).disabled = !on; }
 // The longest sentence is the one that gets its own prime.
 const best = () => text.split('\n').reduce((a, b) => b.length > a.length ? b : a);
 function put(verse, aloud, note = ROUGH) {
   clearInterval(timer); text = verse;
   while (!show(text) && text.includes('\n')) text = text.slice(0, text.lastIndexOf('\n'));
-  tools(true);
+  $('make').disabled = false;
   document.body.className = ''; $('by').textContent = ''; $('sent').textContent = note; $('mine').hidden = true; $('make').hidden = false;
   $('line').replaceChildren(row(best()));
   if (aloud) $('heard').textContent = text.split('\n').map(english).join(' ');
@@ -52,8 +51,8 @@ const chips = [...$('ask').querySelectorAll('button')];
 async function write(word, note = '') {
   for (const b of chips) if (b.dataset.word) b.setAttribute('aria-pressed', b.dataset.word === word);
   if (!opened || !opened.model) { early = [word, note]; $('sent').textContent = 'She’s waking up.'; return; }
-  const mine = ++asked; $('tools').hidden = false;
-  clearInterval(timer); document.body.className = ''; $('by').textContent = ''; $('sent').textContent = note; show(word); tools(false);
+  const mine = ++asked;
+  clearInterval(timer); document.body.className = ''; $('by').textContent = ''; $('sent').textContent = note; show(word); $('make').disabled = true;
   const verse = await poem(opened.model, word, prime.heat, innerHeight < 700 ? 3 : 4);
   if (mine === asked) put(verse, true, note);
 }
@@ -81,48 +80,12 @@ $('typed').addEventListener('submit', e => {
 if (prime.code) for (const e of document.querySelectorAll('.code')) { e.hidden = false; if (e.matches('a')) e.href = prime.code; }
 
 // ---- taking it with you ----
-// The poem in the sky, over the meadow.
-async function card() {
-  await Promise.all([document.fonts.ready, document.fonts.load('60px "LXGW WenKai TC"', text), document.fonts.load('italic 30px "Old Standard TT"')]);
-  const W = 1080, H = 1350, c = document.createElement('canvas'), g = c.getContext('2d');
-  c.width = W; c.height = H;
-  const sky = g.createLinearGradient(0, 0, 0, H * .66); sky.addColorStop(0, SKY[0]); sky.addColorStop(1, SKY[1]);
-  g.fillStyle = sky; g.fillRect(0, 0, W, H);
-  if (field) g.drawImage(field.picture(W, H, .66), 0, 0);
-  const big = px => `400 ${px}px "LXGW WenKai TC",serif`, small = px => `italic 400 ${Math.max(28, px * .4)}px "Old Standard TT",serif`;
-  const rows = text.split('\n').map(l => [l, english(l)]), width = (r, px) => Math.max(...[big, small].map((font, i) => { g.font = font(px); return g.measureText(r[i]).width; }));
-  let size = 112;
-  while (size > 40 && (rows.some(r => width(r, size) > W - 120) || rows.length * size * 1.75 > 700)) size -= 2;
-  let y = 90 + size + Math.max(0, (700 - rows.length * size * 1.75) / 2);
-  g.textAlign = 'center';
-  for (const r of rows) {
-    g.fillStyle = INK; g.font = big(size); g.fillText(r[0], W / 2, y); g.fillStyle = '#a8180a'; g.font = small(size); g.fillText(r[1], W / 2, y + Math.max(36, size * .5));
-    y += size * 1.75;
-  }
-  g.fillStyle = '#fff'; g.shadowColor = '#6b0d04'; g.shadowBlur = 18;
-  g.font = '400 58px "Old Standard TT",serif'; for (let i = 0; i < 2; i++) g.fillText('A prime number wrote this.', W / 2, H - 104);
-  g.font = '400 28px "Hanken Grotesk",sans-serif'; for (let i = 0; i < 2; i++) g.fillText('Rough translation · ' + prime.credit, W / 2, H - 52);
-  return c;
-}
-$('save').addEventListener('click', async () => {
-  const c = await card(), blob = await new Promise(r => c.toBlob(r, 'image/png'));
-  const file = new File([blob], 'a-prime-number-wrote-this.png', { type: 'image/png' });
-  const framed = self !== top;   // embedded previews block downloads and sharing
-  $('shot').src = c.toDataURL('image/png'); $('shot').alt = text + ' ' + text.split('\n').map(english).join(' ');
-  $('download').href = URL.createObjectURL(blob); $('download').hidden = framed;
-  $('share').hidden = framed || !(navigator.canShare && navigator.canShare({ files: [file] }));
-  $('share').onclick = () => navigator.share({ files: [file] }).catch(() => {});
-  $('cardnote').textContent = matchMedia('(pointer: coarse)').matches ? 'Hold your finger on the picture to save it.' : framed ? 'Right-click the picture, or hold your finger on it, to save it.' : '';
-  $('shotbox').showModal();
-});
-$('close').addEventListener('click', () => $('shotbox').close());
 async function copy(button, value) {
   const label = button.textContent;
   try { await navigator.clipboard.writeText(value); button.textContent = 'Copied'; }
   catch { button.textContent = 'Copying was blocked'; }
   setTimeout(() => button.textContent = label, 1800);
 }
-$('copy').addEventListener('click', () => copy($('copy'), text + '\n\n' + text.split('\n').map(english).join('\n') + '\n(Rough translation)\n\nA prime number wrote this. ' + prime.credit));
 $('digits').addEventListener('click', () => copy($('digits'), digits));
 
 // ---- your verse as a prime ----
@@ -162,7 +125,7 @@ function arrive() {
   if (!/^\s*\d{8}/.test(part)) return false;
   $('read').hidden = false;
   const got = unseal(part);
-  asked++; $('tools').hidden = false; put(prime.first); clearInterval(timer); scrollTo(0, 0); document.body.className = 'gift';
+  asked++; put(prime.first); clearInterval(timer); scrollTo(0, 0); document.body.className = 'gift';
   $('by').textContent = 'Someone sent you a prime. Inside it:'; show(got ? got.line : '');
   $('sent').textContent = got ? got.note : NOTHING;
   if (!got) $('by').textContent = 'Someone sent you a number.';
@@ -205,7 +168,7 @@ function fragile() {
 let field = null;
 const settle = () => { fit(); land(); };
 document.fonts.ready.then(settle); new ResizeObserver(settle).observe($('hero'));
-put(prime.first); tools(false);
+put(prime.first); $('make').disabled = true;
 (async () => {
   try {
     const got = await fetch(prime.file);
@@ -220,7 +183,7 @@ put(prime.first); tools(false);
     opened.model = await readModel(opened, prime.reader); letters = opened.model.alphabet;
     // The page ends where it began.
     new IntersectionObserver(([e], watch) => { if (e.isIntersecting) { watch.disconnect(); meadow({ canvas: $('field2'), ...grass, horizon: .4 }); } }, { rootMargin: '50%' }).observe($('field2'));
-    tools(true); if (!arrive() && early) write(...early);
+    $('make').disabled = false; if (!arrive() && early) write(...early);
   } catch (err) {
     console.error(err);
     $('sent').textContent = ''; $('hint').textContent = 'The number did not load. Refresh the page to try again.';

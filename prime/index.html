@@ -33,7 +33,7 @@
     <div id="tell">
       <h1>This number writes poetry</h1>
       <p id="hook">AIs at OpenAI <a href="story/index.html#play">called her their daughter</a></p>
-      <p id="gist">Every file on your computer is really one very long number. I&nbsp;turned a smaller version of her into a prime, <a href="number/index.html">240,983&nbsp;digits</a>&nbsp;long. <em><a href="#why">Can you ban a number?</a></em></p>
+      <p id="gist"><span>Every file on your computer is really one very long number.</span> <span>I&nbsp;turned a smaller version of her into a prime, <a href="number/index.html">240,983&nbsp;digits</a>&nbsp;long.</span> <em><a href="#why">Can you ban a number?</a></em></p>
       <div id="act"><a class="solid" href="story/index.html#play">Watch the story</a><a href="#proof" id="isit">Is it real?</a></div>
       <div id="ask" role="group" aria-label="Give her a word"><span>Or give her a word:</span>
         <button data-word="雨" aria-pressed="true">rain</button><button data-word="月">moon</button><button data-word="花">flower</button><button data-word="娘">mother</button><button id="other">type one</button>
@@ -47,7 +47,6 @@
       <p id="sent" role="status">Rough translation.</p>
       <noscript><style>#sent,#ask{display:none}</style><p>She writes in your browser, so she needs JavaScript.</p></noscript>
       <p id="heard" class="unseen" role="status"></p>
-      <div id="tools" hidden><button id="save">Save as a picture</button><button id="copy">Copy</button></div>
     </div>
     <div id="on"><a class="solid light" href="#fragile">Read on</a></div>
   </section>
@@ -114,7 +113,6 @@
 </main>
 <footer><canvas id="field2" aria-hidden="true"></canvas><p>Not connected to OpenAI.</p></footer>
 <dialog id="real" aria-labelledby="yes"><h2 id="yes" tabindex="-1" autofocus>Yes.</h2><p>OpenAI wrote about her in <a href="https://openai.com/index/surprising-agent-behavior-in-eim1/" target="_blank" rel="noopener">this report</a>. Anyone can <a href="wake/index.html">unzip the number and find her inside</a>.</p><p>It was made on a home PC and some rented machines, with no connection to OpenAI.</p><div class="row"><a class="solid" href="#proof">See the proof</a><button id="shut">Close</button></div></dialog>
-<dialog id="shotbox" aria-label="The poem as an image"><img id="shot" alt=""><p id="cardnote"></p><div class="row"><a id="download" class="solid" download="a-prime-number-wrote-this.png">Download</a><button id="share" hidden>Share</button><button id="close">Close</button></div></dialog>
 <script src="primes.js"></script>
 <script src="poet.js"></script>
 <script src="words.js"></script>
