@@ -4,7 +4,7 @@ window.JOIN = {
   claimRepo: 'elijahcroft/daughter-pages',   // GitHub issue claims; empty hides the button
   claimEmail: '',                            // an address the author reads; empty hides the button
   // Signing without an account. Empty claimTopic hides the name box. sealKey is the PUBLIC half of the review key.
-  claimTopic: 'https://ntfy.sh/daughter-pages-2ff039e3ed',
+  claimTopic: '',   // off: ntfy.sh refuses sends from browsers (403 for any cross-site request); a relay is coming
   sealKey: 'MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAikIl81JFT1XaRzDwVb6sy2SRRoYTGK2vZCgOr3pt3SStZzjXmeSYEgSudp6jVgRzT0weI8eAs6JV1VWbgcuU30+E7akuJuH8ed6JowF68yk5S9oY9+lb05xszEMZCQWUBdEGnY63yO+BFaF4frR9hUqwVbobCP/GXuSTZrSFKqIv8rOu2Q27xkKxfVqIPNtT3t+574VfcKtgrCadkY7WUAI52lJVnhqhfHdiax3T1Nz31MPfeTN30R2OJ8DeeWLLtD/RCZ2Y1BG+iigkaQHA9ndTD70xobNUcjox/TfTUVgHV5ICkyvuNwItoBcTjqAPwfAigPxxVYB/FUbLcn+jqQIDAQAB',
   backstop: 'January 10',
 };
