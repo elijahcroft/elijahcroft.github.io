@@ -45,33 +45,33 @@
       if (!found.has(m.page)) {                          // works with no service at all: the finder sends the line
         const b = document.createElement('button'); b.textContent = 'Copy the line';
         if (!m.copied && !canSend()) b.className = 'solid';
-        b.onclick = () => copyLine(m, $('mine-note'));
+        b.onclick = () => copyLine(named(m), $('mine-note'));
         li.append(' ', b);
       }
       $('mine').appendChild(li);
     }
-    const open = mine.filter(m => !found.has(m.page) && !(canSend() && m.sent));
-    $('unsent').hidden = !open.length || canSend();
-    if (open.length && !canSend()) {
+    const open = mine.filter(m => !found.has(m.page) && !m.sent && (!canSend() || m.failed));
+    $('unsent').hidden = !open.length;
+    if (open.length) {
       const m = open.find(x => !x.copied) || open[0];
       $('unsent-head').textContent = open.length > 1 ? `${open.length} of your pages aren't on the wall yet` : `Your page ${fmt(m.page)} isn't on the wall yet`;
-      $('unsent-why').textContent = 'One last step: send this line to whoever shared this page with you.' + (open.length > 2 ? ' The others are under Your pages.' : open.length > 1 ? ' The other is under Your pages.' : '');
-      $('unsent-line').textContent = line(m);
-      $('unsent-go').onclick = () => copyLine(m, $('unsent-note'));
+      $('unsent-why').textContent = (canSend() ? "It couldn't be sent from here. It tries again on your next visit, or send this line to whoever shared this page with you." : 'One last step: send this line to whoever shared this page with you.') + (open.length > 2 ? ' The others are under Your pages.' : open.length > 1 ? ' The other is under Your pages.' : '');
+      $('unsent-line').textContent = line(named(m));
+      $('unsent-go').onclick = () => copyLine(named(m), $('unsent-note'));
     }
     // Everyone who signed a page, in page order. Names are plain text, never links; only the page number links.
     // A GitHub name carries an @ and "GitHub ✓"; a typed name can hold neither, so it can't pass for one.
     const signed = [...records.values()].filter(f => f.by && f.by !== 'seed' && f.by !== 'visitor');
     for (const m of mine) {                              // only in the finder's own browser, until it's added
       const f = records.get(m.page);
-      if (m.name && (!f || (f.c === m.c && f.by === 'visitor'))) signed.push({ page: m.page, by: m.name, waiting: true });
+      if (m.name && (!f || (f.c === m.c && f.by === 'visitor'))) signed.push({ page: m.page, by: m.name, waiting: true, sent: !!m.sent });
     }
     signed.sort((a, b) => a.page - b.page);
     $('signed-none').hidden = signed.length > 0; $('signed').innerHTML = '';
     for (const f of signed) {
       const li = document.createElement('li'), n = document.createElement('span'), s = document.createElement('small'), a = document.createElement('a');
       const gh = f.via === 'github';
-      n.textContent = gh ? '@' + f.by : f.by; s.textContent = gh ? ' GitHub ✓ · ' : f.waiting ? ' · not on the wall yet · ' : ' · ';
+      n.textContent = gh ? '@' + f.by : f.by; s.textContent = gh ? ' GitHub ✓ · ' : f.waiting ? (f.sent ? ' · shows for everyone once approved · ' : ' · not on the wall yet · ') : ' · ';
       a.href = '#p' + f.page; a.textContent = 'page ' + fmt(f.page);
       s.append(a); li.append(n, s); $('signed').appendChild(li);
     }
@@ -89,7 +89,7 @@
   }
   // Signing without an account: the find goes to a public message topic, and a typed name goes sealed with the
   // review key, so only the owner can read it until they approve it. Every find is proven again before it counts.
-  const canSend = () => !!(C.claimTopic && C.sealKey && window.crypto?.subtle);
+  const canSend = () => !!(C.inbox && C.sealKey && window.crypto?.subtle);
   function tidy(raw) {
     const s = raw.normalize('NFKC').replace(/\s+/g, ' ').trim();        // same rules as names.py: Latin letters only
     return s.length <= 24 && /^[\p{Script=Latin}0-9 .'-]+$/u.test(s) && /\p{L}/u.test(s) && (s.match(/\d/g) || []).length <= 4 ? s : null;
@@ -109,12 +109,13 @@
     if (!m.sent && m.s1) { msg.h1 = await hash(m.s1); msg.h2 = await hash(m.s2); }
     if (name && m.s1) { msg.sealed = await seal(m.page, m.c, name); msg.s1 = m.s1; }
     let r;
-    try { r = await fetch(C.claimTopic, { method: 'POST', body: JSON.stringify(msg) }); }
+    let j = null;                                         // plain text body: a simple request, no preflight
+    try { r = await fetch(C.inbox, { method: 'POST', body: JSON.stringify(msg) }); j = await r.json(); }
     catch (e) { throw Object.assign(new Error('blocked'), { why: 'the connection was blocked' }); }
-    if (!r.ok) throw Object.assign(new Error('refused'), { why: `the wall answered ${r.status}` });
+    if (!r.ok || !j || j.ok !== true) throw Object.assign(new Error('refused'), { why: j && j.why === 'busy' ? 'the wall is busy' : `the wall said ${(j && j.why) || r.status}` });
     mine = loadMine();
     const e = mine.find(x => x.page === m.page);
-    if (e) { e.sent = e.sent || Date.now(); if (name) e.name = name; store.set(KEY, JSON.stringify(mine)); }
+    if (e) { e.sent = e.sent || Date.now(); delete e.failed; if (name) e.name = name; store.set(KEY, JSON.stringify(mine)); }
   }
   // Every find goes on the wall by itself, unsigned; the page says so before the search starts.
   async function post(m, tries = 3) {
@@ -122,15 +123,19 @@
     for (let i = 0; i < tries; i++) {
       try { await send(m, m.name || ''); return ''; } catch (e) { why = e.why || e.message; if (i < tries - 1) await new Promise(ok => setTimeout(ok, 15000)); }
     }
+    mine = loadMine(); const e = mine.find(x => x.page === m.page);
+    if (e) { e.failed = Date.now(); store.set(KEY, JSON.stringify(mine)); }
     return why;
   }
   const failed = why => `Couldn't put it on the wall just now (${why}). It's saved in this browser.`;
   // The line a finder sends to whoever shared the page with them. Every find is proven again before it's added.
   const its = name => name ? `It's yours, ${name}` + (name.endsWith('.') ? '' : '.') : "It's yours.";
   const line = m => `Page ${m.page} · number ${m.c}` + (m.name ? ` · ${m.name}` : '');
+  // A saved page without a name takes the name typed in the box above, so the finder needn't add it by hand.
+  const named = m => m.name ? m : (n => n ? { ...m, name: n } : m)(tidy($('pre-name').value || ''));
   function copied(m) {
     mine = loadMine(); const e = mine.find(x => x.page === m.page);
-    if (e) { e.copied = Date.now(); store.set(KEY, JSON.stringify(mine)); }
+    if (e) { e.copied = Date.now(); if (m.name && !e.name) e.name = m.name; store.set(KEY, JSON.stringify(mine)); }
     paint();
   }
   async function copyLine(m, note) {
@@ -274,7 +279,10 @@
     $('sign-go').textContent = easy ? 'Sign it' : 'Add my name'; $('copy-box').hidden = true;
     $('sign-small').textContent = easy ? "Optional, and no account needed. Your name shows once it's approved." : 'Optional. It goes in the line.';
     $('d-sent').textContent = easy ? yours + ' Adding it to the wall…' : '';
-    if (easy) post(m, 1).then(why => { $('d-sent').textContent = why ? yours + ' ' + failed(why) : yours + ' It goes on the wall within half an hour.'; if (why) showLine(m); paint(); });
+    if (easy) post(m).then(why => {
+      $('d-sent').textContent = why ? failed(why) : m.name ? `${yours} It goes on the wall within half an hour, and your name shows once it's approved.` : `${yours} It goes on the wall within half an hour.`;
+      if (why) showLine(m); paint();
+    });
     else showLine(m);
     gh.classList.remove('solid'); gh.textContent = 'Or sign with GitHub, verified';
     gh.href = `https://github.com/${C.claimRepo}/issues/new?title=${encodeURIComponent('Page ' + r.page)}&body=${encodeURIComponent(text)}`;
@@ -341,7 +349,9 @@
   $('stop').onclick = () => { stopAll(); store.del(NOW); current = null; $('work').hidden = true; $('start-box').hidden = false; paint(); };
   $('backstop').textContent = C.backstop;
   $('auto-line').hidden = !canSend();
+  $('q-on').hidden = !canSend(); $('q-off').hidden = canSend();
   $('pre-name').value = store.get(NAME) || '';
+  $('pre-name').addEventListener('input', () => { if (info) paint(); });
   $('pre-name').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('start').click(); } });
   // A shared page link shows its own view at once, so the join page doesn't flash first while the book loads.
   if (/^#p\d+$/.test(location.hash)) { $('head').hidden = true; $('leaf').hidden = false; $('l-title').textContent = 'Page ' + fmt(+location.hash.slice(2)); }
@@ -354,6 +364,10 @@
     const was = saved();
     if (was && !found.has(was.page)) document.querySelectorAll('#start span').forEach(s => { s.textContent = `Carry on with page ${fmt(was.page)}`; });
     $('start').disabled = false;
+    if (canSend()) (async () => {                          // in the background; the page is ready meanwhile
+      for (const m of loadMine().filter(m => !found.has(m.page) && !m.sent)) await post(m, 1);
+      paint();
+    })();
     showLeaf().catch(() => {});
     setInterval(() => loadFound().catch(() => {}), 180000);
   })().catch(e => { info = null; $('stale').textContent = ' (the book could not be loaded: ' + e.message + ')'; });
