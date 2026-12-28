@@ -3,7 +3,15 @@
   const C = window.JOIN, $ = id => document.getElementById(id);
   const fmt = n => n.toLocaleString('en-US');
   const KEY = 'daughter-pages', NOW = 'daughter-pages-now', NAME = 'daughter-pages-name';
-  const loadMine = () => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return []; } };
+  // Some browsers block site storage; then nothing is remembered, but the search and the line still work.
+  let kept = true;
+  const mem = {};                                       // this visit's copy, for when storage is blocked
+  const store = {
+    get: k => { try { return localStorage.getItem(k); } catch (e) { kept = false; return mem[k] ?? null; } },
+    set: (k, v) => { mem[k] = v; try { localStorage.setItem(k, v); } catch (e) { kept = false; } },
+    del: k => { delete mem[k]; try { localStorage.removeItem(k); } catch (e) { kept = false; } },
+  };
+  const loadMine = () => { try { return JSON.parse(store.get(KEY) || '[]'); } catch (e) { return []; } };
   let info, found = new Set(), records = new Map(), mine = loadMine();
   let workers = [], current = null, run = 0;
 
@@ -95,7 +103,7 @@
     if (!r.ok) throw Object.assign(new Error('refused'), { why: `the wall answered ${r.status}` });
     mine = loadMine();
     const e = mine.find(x => x.page === m.page);
-    if (e) { e.sent = e.sent || Date.now(); if (name) e.name = name; localStorage.setItem(KEY, JSON.stringify(mine)); }
+    if (e) { e.sent = e.sent || Date.now(); if (name) e.name = name; store.set(KEY, JSON.stringify(mine)); }
   }
   // Every find goes on the wall by itself, unsigned; the page says so before the search starts.
   async function post(m, tries = 3) {
@@ -119,6 +127,7 @@
   function showLine(m) {
     $('copy-line').textContent = line(m); $('copy-note').textContent = ''; $('copy-box').hidden = false;
     $('copy-go').onclick = () => copyLine(m, $('copy-note'));
+    if (!kept) $('copy-note').textContent = "This browser isn't keeping this site's data, so copy the line before you leave.";
   }
   // Keeps a phone's screen on while it searches; browsers pause pages that are hidden.
   let lock = null;
@@ -168,14 +177,14 @@
     return buf.slice(at, Math.min(at + info.page_bytes, buf.byteLength));
   }
   function stopAll() { run++; workers.forEach(w => w.terminate()); workers = []; awake(false); }
-  const saved = () => { try { return JSON.parse(localStorage.getItem(NOW) || 'null'); } catch (e) { return null; } };
+  const saved = () => { try { return JSON.parse(store.get(NOW) || 'null'); } catch (e) { return null; } };
 
   async function start() {
     if (!info) return;
     const raw = $('pre-name').value, name = tidy(raw);
     if (raw.trim() && !name) { $('pre-note').textContent = "Use Latin letters, spaces and . ' - only, up to 24, with at most 4 digits."; $('pre-name').focus(); return; }
     $('pre-note').textContent = '';
-    if (name) localStorage.setItem(NAME, name); else localStorage.removeItem(NAME);
+    if (name) store.set(NAME, name); else store.del(NAME);
     stopAll();
     const me = run;                                      // this search's ticket; any newer click cancels it
     $('start-box').hidden = true; $('done').hidden = true; $('work').hidden = false;
@@ -209,7 +218,7 @@
         const total = tests.reduce((a, b) => a + b, 0), secs = (Date.now() - t0) / 1000;
         $('bar').style.width = (100 * (1 - Math.exp(-total / expect))).toFixed(1) + '%';
         $('detail').textContent = timeText(total, secs, expect, before + secs);
-        if (Date.now() - wrote > 5000) { wrote = Date.now(); localStorage.setItem(NOW, JSON.stringify({ page: k, secs: Math.round(before + secs) })); }
+        if (Date.now() - wrote > 5000) { wrote = Date.now(); store.set(NOW, JSON.stringify({ page: k, secs: Math.round(before + secs) })); }
         if (data.found) finish({ page: k, c: data.c, digits: data.digits, tests: total, seconds: secs });
       };
       w.postMessage({ k, page: page.slice(0) });
@@ -230,11 +239,11 @@
     return `Longer than usual, but it could finish any moment. ${clock(shown)} so far.`;
   }
   function finish(r) {
-    stopAll(); localStorage.removeItem(NOW); last = r;
+    stopAll(); store.del(NOW); last = r;
     mine = loadMine();                                   // another tab may have saved a page meanwhile
-    const name = tidy(localStorage.getItem(NAME) || '') || '';
+    const name = tidy(store.get(NAME) || '') || '';
     if (!mine.some(m => m.page === r.page)) mine.push({ page: r.page, c: r.c, digits: r.digits, when: new Date().toISOString(), s1: secret(), s2: secret(), ...(name && { name }) });
-    localStorage.setItem(KEY, JSON.stringify(mine));
+    store.set(KEY, JSON.stringify(mine));
     const m = mine.find(x => x.page === r.page);
     $('work').hidden = true; $('done').hidden = false;
     $('d-page').textContent = fmt(r.page);
@@ -262,7 +271,7 @@
     mine = loadMine();
     const m = mine.find(x => x.page === r.page); if (!m) return;
     if (!canSend() || !$('copy-box').hidden) {
-      m.name = name; localStorage.setItem(KEY, JSON.stringify(mine)); localStorage.setItem(NAME, name);
+      m.name = name; store.set(KEY, JSON.stringify(mine)); store.set(NAME, name);
       $('sign').hidden = true; $('d-sent').textContent = its(name); showLine(m); paint(); return;
     }
     $('sign-go').disabled = true; $('sign-note').textContent = 'Sending…';
@@ -311,10 +320,10 @@
     try { await navigator.clipboard.writeText(url); $('shared').textContent = 'Link copied. Open it on your laptop.'; }
     catch (e) { $('shared').textContent = 'Open this on your laptop: ' + url; }
   };
-  $('stop').onclick = () => { stopAll(); localStorage.removeItem(NOW); current = null; $('work').hidden = true; $('start-box').hidden = false; paint(); };
+  $('stop').onclick = () => { stopAll(); store.del(NOW); current = null; $('work').hidden = true; $('start-box').hidden = false; paint(); };
   $('backstop').textContent = C.backstop;
   $('auto-line').hidden = !canSend();
-  $('pre-name').value = localStorage.getItem(NAME) || '';
+  $('pre-name').value = store.get(NAME) || '';
   $('pre-name').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('start').click(); } });
   // A shared page link shows its own view at once, so the join page doesn't flash first while the book loads.
   if (/^#p\d+$/.test(location.hash)) { $('head').hidden = true; $('leaf').hidden = false; $('l-title').textContent = 'Page ' + fmt(+location.hash.slice(2)); }
