@@ -38,6 +38,13 @@
   <p class="lead">Your browser turns one page of her into a prime in about two minutes, and you can sign it.</p>
 
   <div id="start-box">
+    <div id="unsent" class="step" hidden>
+      <p class="step-head" id="unsent-head"></p>
+      <p class="small" id="unsent-why"></p>
+      <code id="unsent-line" class="line"></code>
+      <div class="row"><button id="unsent-go" class="solid">Copy the line</button></div>
+      <p id="unsent-note" class="small" role="status"></p>
+    </div>
     <noscript><p>Your browser does the searching, so this needs JavaScript.</p></noscript>
     <p class="calm">Free. Nothing is installed. Close the tab and it stops.</p>
     <div class="row"><input id="pre-name" class="name" maxlength="24" autocomplete="nickname" aria-label="Your name, to sign your page (optional)" placeholder="Your name (optional)"></div>
@@ -63,16 +70,17 @@
     <h2>Page <span id="d-page"></span> is a prime now.</h2>
     <p>A <b id="d-digits"></b>-digit prime, proven in your browser.</p>
     <p id="d-sent" role="status"></p>
-    <div id="copy-box" hidden>
-      <p class="small">To put it on the wall, send this line to whoever shared this page with you, or sign with GitHub below.</p>
-      <p><code id="copy-line"></code></p>
-      <div class="row"><button id="copy-go" class="solid">Copy the line</button></div>
-      <p id="copy-note" class="small" role="status"></p>
-    </div>
     <form id="sign" hidden>
       <div class="row"><input id="name" class="name" maxlength="24" autocomplete="nickname" aria-label="Your name or initials" placeholder="Your name or initials"><button id="sign-go" class="solid" type="submit">Sign it</button></div>
       <p class="small" id="sign-small">Optional, and no account needed. Your name shows once it's approved.</p>
     </form>
+    <div id="copy-box" class="step" hidden>
+      <p class="step-head" id="copy-head">One more step to put it on the wall</p>
+      <p class="small">Send this line to whoever shared this page with you, or sign with GitHub below. Until then, it's only saved in this browser.</p>
+      <code id="copy-line" class="line"></code>
+      <div class="row"><button id="copy-go" class="solid">Copy the line</button></div>
+      <p id="copy-note" class="small" role="status"></p>
+    </div>
     <p id="sign-note" class="small" role="status"></p>
     <p id="gh-line" class="small">Signing takes a free GitHub account.</p>
     <div class="row">

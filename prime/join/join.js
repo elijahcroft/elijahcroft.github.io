@@ -44,10 +44,20 @@
       }
       if (!found.has(m.page)) {                          // works with no service at all: the finder sends the line
         const b = document.createElement('button'); b.textContent = 'Copy the line';
+        if (!m.copied && !canSend()) b.className = 'solid';
         b.onclick = () => copyLine(m, $('mine-note'));
         li.append(' ', b);
       }
       $('mine').appendChild(li);
+    }
+    const open = mine.filter(m => !found.has(m.page) && !(canSend() && m.sent));
+    $('unsent').hidden = !open.length || canSend();
+    if (open.length && !canSend()) {
+      const m = open.find(x => !x.copied) || open[0];
+      $('unsent-head').textContent = open.length > 1 ? `${open.length} of your pages aren't on the wall yet` : `Your page ${fmt(m.page)} isn't on the wall yet`;
+      $('unsent-why').textContent = 'One last step: send this line to whoever shared this page with you.' + (open.length > 2 ? ' The others are under Your pages.' : open.length > 1 ? ' The other is under Your pages.' : '');
+      $('unsent-line').textContent = line(m);
+      $('unsent-go').onclick = () => copyLine(m, $('unsent-note'));
     }
     // Everyone who signed a page, in page order. Names are plain text, never links; only the page number links.
     // A GitHub name carries an @ and "GitHub ✓"; a typed name can hold neither, so it can't pass for one.
@@ -61,14 +71,15 @@
     for (const f of signed) {
       const li = document.createElement('li'), n = document.createElement('span'), s = document.createElement('small'), a = document.createElement('a');
       const gh = f.via === 'github';
-      n.textContent = gh ? '@' + f.by : f.by; s.textContent = gh ? ' GitHub ✓ · ' : f.waiting ? ' · yours, waiting to be added · ' : ' · ';
+      n.textContent = gh ? '@' + f.by : f.by; s.textContent = gh ? ' GitHub ✓ · ' : f.waiting ? ' · not on the wall yet · ' : ' · ';
       a.href = '#p' + f.page; a.textContent = 'page ' + fmt(f.page);
       s.append(a); li.append(n, s); $('signed').appendChild(li);
     }
   }
   function signer(k) {
     const f = records.get(k), m = mine.find(x => x.page === k);
-    if (!f) return m ? (m.sent ? 'sent, waiting to be checked' : m.name ? `yours, ${m.name}, waiting to be added` : 'yours, waiting to be added') : 'not found yet';
+    if (!f) return !m ? 'not found yet' : m.sent ? 'sent, waiting to be checked' : canSend() ? 'found here, not sent yet'
+      : m.copied ? 'line copied: it goes up once it reaches whoever shared this page' : 'not on the wall yet: send its line';
     if (m && m.c !== f.c) return 'someone else claimed it first';
     if (f.via === 'github') return 'signed by @' + f.by + ' on GitHub ✓';
     if (f.via === 'name') return 'signed by ' + f.by;
@@ -117,14 +128,21 @@
   // The line a finder sends to whoever shared the page with them. Every find is proven again before it's added.
   const its = name => name ? `It's yours, ${name}` + (name.endsWith('.') ? '' : '.') : "It's yours.";
   const line = m => `Page ${m.page} · number ${m.c}` + (m.name ? ` · ${m.name}` : '');
+  function copied(m) {
+    mine = loadMine(); const e = mine.find(x => x.page === m.page);
+    if (e) { e.copied = Date.now(); store.set(KEY, JSON.stringify(mine)); }
+    paint();
+  }
   async function copyLine(m, note) {
+    const who = m.name || 'your page', after = `Once it reaches whoever shared this page, ${who} goes on the wall.`;
     if (navigator.share && matchMedia('(pointer:coarse)').matches) {          // a phone: straight to Messages
-      try { await navigator.share({ text: line(m) }); return; } catch (e) { if (e.name === 'AbortError') return; }
+      try { await navigator.share({ text: line(m) }); copied(m); note.textContent = 'Sent. ' + after; return; } catch (e) { if (e.name === 'AbortError') return; }
     }
-    try { await navigator.clipboard.writeText(line(m)); note.textContent = 'Copied. Send it to whoever shared this page with you.'; }
+    try { await navigator.clipboard.writeText(line(m)); copied(m); note.textContent = 'Copied. Now paste it in a message to them. ' + after; }
     catch (e) { note.textContent = 'Copy this and send it to whoever shared this page with you: ' + line(m); }
   }
   function showLine(m) {
+    $('copy-head').textContent = m.name ? `One more step to put ${m.name} on the wall` : 'One more step to put it on the wall';
     $('copy-line').textContent = line(m); $('copy-note').textContent = ''; $('copy-box').hidden = false;
     $('copy-go').onclick = () => copyLine(m, $('copy-note'));
     if (!kept) $('copy-note').textContent = "This browser isn't keeping this site's data, so copy the line before you leave.";
@@ -255,7 +273,7 @@
     $('sign').hidden = !!m.name; $('gh-line').hidden = true; $('sign-note').textContent = ''; $('sign-go').disabled = false;
     $('sign-go').textContent = easy ? 'Sign it' : 'Add my name'; $('copy-box').hidden = true;
     $('sign-small').textContent = easy ? "Optional, and no account needed. Your name shows once it's approved." : 'Optional. It goes in the line.';
-    $('d-sent').textContent = easy ? yours + ' Adding it to the wall…' : yours;
+    $('d-sent').textContent = easy ? yours + ' Adding it to the wall…' : '';
     if (easy) post(m, 1).then(why => { $('d-sent').textContent = why ? yours + ' ' + failed(why) : yours + ' It goes on the wall within half an hour.'; if (why) showLine(m); paint(); });
     else showLine(m);
     gh.classList.remove('solid'); gh.textContent = 'Or sign with GitHub, verified';
@@ -272,7 +290,7 @@
     const m = mine.find(x => x.page === r.page); if (!m) return;
     if (!canSend() || !$('copy-box').hidden) {
       m.name = name; store.set(KEY, JSON.stringify(mine)); store.set(NAME, name);
-      $('sign').hidden = true; $('d-sent').textContent = its(name); showLine(m); paint(); return;
+      $('sign').hidden = true; showLine(m); paint(); return;
     }
     $('sign-go').disabled = true; $('sign-note').textContent = 'Sending…';
     try {
