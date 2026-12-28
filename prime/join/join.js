@@ -58,6 +58,7 @@
       $('unsent-why').textContent = (canSend() ? "It couldn't be sent from here. It tries again on your next visit, or send this line to whoever shared this page with you." : 'One last step: send this line to whoever shared this page with you.') + (open.length > 2 ? ' The others are under Your pages.' : open.length > 1 ? ' The other is under Your pages.' : '');
       $('unsent-line').textContent = line(named(m));
       $('unsent-go').onclick = () => copyLine(named(m), $('unsent-note'));
+      $('unsent-gh').href = ghUrl(m); $('unsent-gh').hidden = !C.claimRepo;
     }
     // Everyone who signed a page, in page order. Names are plain text, never links; only the page number links.
     // A GitHub name carries an @ and "GitHub ✓"; a typed name can hold neither, so it can't pass for one.
@@ -81,6 +82,8 @@
     if (!f) return !m ? 'not found yet' : m.sent ? 'sent, waiting to be checked' : canSend() ? 'found here, not sent yet'
       : m.copied ? 'line copied: it goes up once it reaches whoever shared this page' : 'not on the wall yet: send its line';
     if (m && m.c !== f.c) return 'someone else claimed it first';
+    if (m && f.via === 'name') return 'on the wall, signed by you, ' + f.by;    // the finder, once it's added
+    if (m && f.via === 'github') return 'on the wall, signed by you, @' + f.by + ' on GitHub ✓';
     if (f.via === 'github') return 'signed by @' + f.by + ' on GitHub ✓';
     if (f.via === 'name') return 'signed by ' + f.by;
     if (f.by === 'seed') return 'found by the project';
@@ -132,6 +135,8 @@
   const its = name => name ? `It's yours, ${name}` + (name.endsWith('.') ? '' : '.') : "It's yours.";
   const line = m => `Page ${m.page} · number ${m.c}` + (m.name ? ` · ${m.name}` : '');
   // A saved page without a name takes the name typed in the box above, so the finder needn't add it by hand.
+  // A GitHub claim for a saved page; key: s2 lets it take over the finder's own unsigned find.
+  const ghUrl = m => `https://github.com/${C.claimRepo}/issues/new?title=${encodeURIComponent('Page ' + m.page)}&body=${encodeURIComponent(`page: ${m.page}\nc: ${m.c}\n` + (m.s2 ? `key: ${m.s2}\n` : ''))}`;
   const named = m => m.name ? m : (n => n ? { ...m, name: n } : m)(tidy($('pre-name').value || ''));
   function copied(m) {
     mine = loadMine(); const e = mine.find(x => x.page === m.page);
@@ -185,6 +190,7 @@
     if (!$('l-step').hidden) {
       $('l-line').textContent = line(named(own)); $('l-stepnote').textContent = '';
       $('l-go').onclick = () => copyLine(named(own), $('l-stepnote'));
+      $('l-gh').href = ghUrl(own); $('l-gh').hidden = !C.claimRepo;
     }
     const bytes = await pageBytes(k);
     if (location.hash !== '#p' + k) return;               // the reader moved on to another page meanwhile
