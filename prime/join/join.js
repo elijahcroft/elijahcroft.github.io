@@ -177,8 +177,15 @@
     $('l-title').textContent = `Page ${fmt(k)} of ${fmt(info.pages)}`;
     $('l-what').textContent = 'It holds ' + describe(k) + '.';
     $('l-note').textContent = ''; $('l-digits').textContent = '';
+    $('l-step').hidden = true;
     if (!rec) { $('l-who').textContent = 'Not found yet.'; $('l-digits').textContent = ''; $('l-copyd').hidden = true; scrollTo(0, 0); return; }
     $('l-who').textContent = signer(k).replace(/^./, s => s.toUpperCase()) + '.';
+    const own = mine.find(x => x.page === k);              // the finder's own page, not on the wall yet
+    $('l-step').hidden = !(own && !found.has(k) && !(canSend() && own.sent));
+    if (!$('l-step').hidden) {
+      $('l-line').textContent = line(named(own)); $('l-stepnote').textContent = '';
+      $('l-go').onclick = () => copyLine(named(own), $('l-stepnote'));
+    }
     const bytes = await pageBytes(k);
     if (location.hash !== '#p' + k) return;               // the reader moved on to another page meanwhile
     const N = pageNumber(k, bytes, rec.c).toString();
