@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>cubetimer</title>
+<meta name="description" content="A speedcubing timer for 2x2, 3x3, PLL and OLL, with averages and an OLL trainer. Works offline.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f0e15">
+<meta name="color-scheme" content="dark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="cubetimer">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+<link rel="modulepreload" href="core.js">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<main id="timer">
+  <nav id="tabs" class="hide" aria-label="Event"></nav>
+  <section id="head" class="hide" aria-label="Scramble"></section>
+  <div id="clockbox"><canvas id="clock" role="img"></canvas></div>
+  <p id="msg" aria-live="polite"></p>
+  <div id="acts"></div>
+  <div id="stats" class="hide"></div>
+  <canvas id="trend" class="hide k" role="img" aria-label="Trend of recent solves"></canvas>
+  <nav id="bar" class="hide" aria-label="Menu"></nav>
+</main>
+<div id="page" hidden></div>
+<div id="toast" role="status" hidden></div>
+<noscript>This timer needs JavaScript.</noscript>
+</body>
+</html>
