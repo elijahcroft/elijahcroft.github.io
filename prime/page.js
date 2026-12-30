@@ -144,12 +144,13 @@ function peek() {
   });
 }
 // The button starts the search right here, and it goes on while people read. See seek.js.
-const COST = $('cost').innerHTML;
+let draw = () => {};                                    // the squares, once they are on the page
+const COST = $('cost').innerHTML, yours = () => { try { return JSON.parse(localStorage.getItem('daughter-pages')) || []; } catch { return []; } };
 $('part').addEventListener('click', async e => {
   if (e.ctrlKey || e.metaKey || e.shiftKey || !window.seek) return;
   e.preventDefault(); if (!await seek()) location.href = $('part').href;
 });
-const searching = () => { const on = window.seeking?.(); $('part').classList.toggle('busy', !!on); $('cost').innerHTML = on === 'yes' ? 'Searching. Meanwhile, <a href="story/index.html#play">watch her story</a> or <a href="talk/index.html">talk to her</a>.' : on ? 'You found one. <a href="join/index.html#new-prime">See it</a>' : COST; };
+const searching = () => { const on = window.seeking?.(); $('part').classList.toggle('busy', !!on); $('cost').innerHTML = on === 'yes' ? 'Searching. Meanwhile, <a href="story/index.html#play">watch her story</a> or <a href="talk/index.html">talk to her</a>.' : on ? 'You found one. <a href="join/index.html#new-prime">See it</a>' : yours().length ? `You found ${yours().length === 1 ? 'one' : yours().length}. <a href="join/index.html#new-prime">See your prime</a>` : COST; draw(); };
 addEventListener('seeking', searching); searching();
 // The book of the full-size her: one square for each page, red once somebody has found its prime. The join page reads the same list.
 new IntersectionObserver(async ([e], watch) => {
@@ -159,12 +160,15 @@ new IntersectionObserver(async ([e], watch) => {
   for (const at of [JOIN.results, 'join/found.json']) try { const got = await fetch(at); if (got.ok) { const list = await got.json(); taken = new Set((Array.isArray(list) ? list : list.pages || []).map(f => f.page)); break; } } catch {}
   if (taken) $('free').textContent = (PAGES - taken.size).toLocaleString('en-US');
   const canvas = $('pages');
-  new ResizeObserver(() => {
+  draw = () => {
+    const own = new Set(yours().map(m => m.page));
+    $('key').textContent = own.size ? 'Each square is a prime. Red ones are found. The dark one is yours.'.replace('one is', own.size > 1 ? 'ones are' : 'one is') : 'Each square is a prime. Red ones are found.';
     // 119 by 21 on a wide screen, which is 2,499. A phone gets rows of 63, like the join page.
     const W = canvas.clientWidth, across = W < 700 ? 63 : 119, r = Math.min(3, devicePixelRatio || 1), step = Math.floor(W * r / across), gap = Math.max(1, Math.round(step * .14)), g = canvas.getContext('2d');
     canvas.width = Math.round(W * r); canvas.height = step * Math.ceil(PAGES / across); const left = 0;
-    for (let k = 0; k < PAGES; k++) { g.fillStyle = taken && taken.has(k) ? RED : '#f6cfc2'; g.fillRect(left + k % across * step, Math.floor(k / across) * step, step - gap, step - gap); }
-  }).observe(canvas);
+    for (let k = 0; k < PAGES; k++) { g.fillStyle = own.has(k) ? '#2b0a10' : taken && taken.has(k) ? RED : '#f6cfc2'; g.fillRect(left + k % across * step, Math.floor(k / across) * step, step - gap, step - gap); }
+  };
+  new ResizeObserver(() => draw()).observe(canvas);
 }, { rootMargin: '60%' }).observe($('carry'));
 (async () => {
   try {

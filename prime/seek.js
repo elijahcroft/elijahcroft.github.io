@@ -33,10 +33,10 @@ function show() {
   const shut = button('×', stop); shut.setAttribute('aria-label', 'Close'); shut.className = 'shut';
   say(SHORT ? 'Found one!' : 'You found a prime!', link, shut).setAttribute('role', 'status'); tell();
 }
-function keep(page, { c, digits }) {
+function keep(page, { c, digits }, secs) {
   const secret = () => [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('');
   const mine = read(MINE, []).filter(m => m.page !== page), name = localStorage.getItem(NAME);
-  mine.push({ page, c, digits, when: new Date().toISOString(), s1: secret(), s2: secret(), ...(name && { name }) });
+  mine.push({ page, c, digits, when: new Date().toISOString(), secs, s1: secret(), s2: secret(), ...(name && { name }) });
   localStorage.setItem(MINE, JSON.stringify(mine)); localStorage.removeItem(NOW); sessionStorage.setItem(ON, 'found');
   // Somebody in another tab sees it in this one's name.
   if (document.hidden) { const was = document.title; document.title = 'You found a prime!'; addEventListener('visibilitychange', () => { document.title = was; }, { once: true }); }
@@ -54,7 +54,7 @@ async function run() {
     // Half the processor, so the page they are looking at stays smooth.
     for (let n = Math.max(1, Math.min(6, (navigator.hardwareConcurrency || 2) >> 1)); n--;) {
       const w = new Worker(new URL('join/worker.js', HERE));
-      w.onmessage = ({ data }) => { if (data.found && workers.includes(w)) keep(page, data); };
+      w.onmessage = ({ data }) => { if (data.found && workers.includes(w)) keep(page, data, so()); };
       w.postMessage({ k: page, page: file.slice(at, at + SIZE) }); workers.push(w);
     }
   } catch (err) { console.error(err); stop(); }

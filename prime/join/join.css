@@ -82,3 +82,11 @@ body{background:linear-gradient(var(--high),var(--low) 90vh) var(--low)}
 #done>p{font-size:18px}#done .row{align-items:center}#done .row a,#done .row button{line-height:1.3;font-weight:600}
 #sign .row{flex-wrap:nowrap;width:min(420px,100%)}#name{flex:1;min-width:0}
 .step{border-width:1.5px}
+/* The prime itself, large. The first rows, then all of it when asked. */
+#done #d-prime{max-width:min(760px,100%)!important;max-height:9em;overflow:hidden;font-size:clamp(20px,2vw,26px);line-height:1.5;text-align:center;text-wrap:wrap;mask-image:linear-gradient(#000 55%,#0000)}
+#done #d-prime.all{max-height:none;mask-image:none}#d-prime:empty{min-height:9em}
+#done button:not(.solid),#unsent button,#l-step button{font-weight:600}
+#claim-gh{margin-top:6px}#gh-line{margin-top:-2px}
+#other{width:min(480px,100%);text-align:center}#other summary{cursor:pointer;font-size:16px;text-decoration:underline;text-underline-offset:4px;list-style:none;min-height:44px;line-height:44px}#other summary::-webkit-details-marker{display:none}#other{border:0}#other summary{display:block;font:400 16px/44px var(--plain);padding:0}#other summary::before,#other summary::after{display:none}
+#copy-box{display:flex;flex-direction:column;align-items:center;gap:8px}#copy-box[hidden]{display:none}
+.line[hidden]{display:none}

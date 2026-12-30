@@ -20,7 +20,7 @@
 <link rel="preload" href="../fonts/hanken-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../fonts/hanken-grotesk-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../style.css">
-<link rel="stylesheet" href="join.css?2">
+<link rel="stylesheet" href="join.css?3">
 </head>
 <body>
 <a id="home" href="../index.html#carry">← Back</a>
@@ -29,10 +29,10 @@
   <h1 id="l-title"></h1>
   <p id="l-who" class="lead"></p>
   <div id="l-step" class="step" hidden>
-    <p class="step-head">One more step to put it on the wall</p>
-    <p class="small">Send this line to whoever shared this page with you, or sign with GitHub.</p>
-    <code id="l-line" class="line"></code>
-    <div class="row"><button id="l-go" class="solid">Copy the line</button><a id="l-gh" target="_blank" rel="noopener">Or sign with GitHub, verified</a></div>
+    <p class="step-head">It isn’t on the wall yet</p>
+    <p class="small">Opens GitHub. Press Create there. No account? Copy its line and send it to whoever shared this page with you.</p>
+    <code id="l-line" class="line" hidden></code>
+    <div class="row"><a id="l-gh" class="solid" target="_blank" rel="noopener">Put it on the wall</a><button id="l-go">Copy the line</button></div>
     <p id="l-stepnote" class="small" role="status"></p>
   </div>
   <p id="l-what"></p>
@@ -48,8 +48,8 @@
     <div id="unsent" class="step" hidden>
       <p class="step-head" id="unsent-head"></p>
       <p class="small" id="unsent-why"></p>
-      <code id="unsent-line" class="line"></code>
-      <div class="row"><button id="unsent-go" class="solid">Copy the line</button><a id="unsent-gh" target="_blank" rel="noopener">Or sign with GitHub, verified</a></div>
+      <code id="unsent-line" class="line" hidden></code>
+      <div class="row"><a id="unsent-gh" class="solid" target="_blank" rel="noopener">Put it on the wall</a><button id="unsent-go">Copy the line</button></div>
       <p id="unsent-note" class="small" role="status"></p>
     </div>
     <noscript><p>Your browser does the searching, so this needs JavaScript.</p></noscript>
@@ -75,27 +75,31 @@
 
   <div id="done" hidden>
     <h2>You found a prime</h2>
-    <p>It has <b id="d-digits"></b> digits and holds page <span id="d-page"></span> of her. Your browser proved it.</p>
+    <p><b id="d-digits"></b> digits. Your browser found it<span id="d-time"></span> and proved it.</p>
+    <p id="d-prime" class="digits"></p>
+    <button id="d-all">Show all of it</button>
+    <p id="d-holds"></p>
     <p id="d-sent" role="status"></p>
+    <a id="claim-gh" class="solid" target="_blank" rel="noopener">Put it on the wall</a>
+    <p id="gh-line" class="small">Opens GitHub. Press Create there, and it goes up with your GitHub name. It’s already saved in this browser.</p>
+    <a id="claim-mail" target="_blank" rel="noopener">Sign it by email</a>
     <form id="sign" hidden>
       <div class="row"><input id="name" class="name" maxlength="24" autocomplete="nickname" aria-label="Your name or initials" placeholder="Your name"><button id="sign-go" class="solid" type="submit">Sign it</button></div>
       <p class="small" id="sign-small">Optional, and no account needed. Your name shows once it's approved.</p>
     </form>
-    <div id="copy-box" class="step" hidden>
-      <p class="step-head" id="copy-head">One more step to put it on the wall</p>
-      <p class="small">Send this line to whoever shared this page with you, or sign with GitHub below. Until then, it's only saved in this browser.</p>
-      <code id="copy-line" class="line"></code>
-      <div class="row"><button id="copy-go" class="solid">Copy the line</button></div>
-      <p id="copy-note" class="small" role="status"></p>
-    </div>
     <p id="sign-note" class="small" role="status"></p>
-    <p id="gh-line" class="small">Signing takes a free GitHub account.</p>
     <div class="row">
-      <a id="claim-gh" class="solid" target="_blank" rel="noopener">Sign it with my name</a>
-      <a id="claim-mail" class="solid">Sign it by email</a>
       <button id="again">Find another</button>
+      <a id="d-link" href="#">Its own page</a>
     </div>
-    <p class="small"><a id="d-link" href="#">Open your page</a></p>
+    <details id="other"><summary>No GitHub account?</summary>
+      <div id="copy-box" hidden>
+        <p id="copy-head" class="small"></p>
+        <code id="copy-line" class="line"></code>
+        <button id="copy-go">Copy the line</button>
+        <p id="copy-note" class="small" role="status"></p>
+      </div>
+    </details>
   </div>
 </header>
 
@@ -127,7 +131,7 @@
 </section>
 <footer class="plainfoot"><p>Not affiliated with OpenAI.</p></footer>
 <script src="config.js"></script>
-<script src="join.js?3"></script>
+<script src="join.js?4"></script>
 <script src="../back.js"></script>
 </body>
 </html>
