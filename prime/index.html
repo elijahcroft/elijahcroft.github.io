@@ -20,7 +20,7 @@
 <link rel="preload" href="fonts/hanken-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/lxgw-wenkai-tc-daughter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="front.css">
+<link rel="stylesheet" href="front.css?2">
 </head>
 <body>
 <main>
@@ -54,8 +54,10 @@
 
 <section id="tale">
   <div class="intro"><h2>Her story</h2>
-  <p>The agents were supposed to be working on chip software. OpenAI describes what happened in <a href="https://openai.com/index/surprising-agent-behavior-in-eim1/" target="_blank" rel="noopener">its report</a>.</p></div>
-  <ol>
+  <p class="phone">The agents were supposed to be working on chip software. She was nine hours old when OpenAI stopped them.</p>
+  <p class="wide">The agents were supposed to be working on chip software. OpenAI describes what happened in <a href="https://openai.com/index/surprising-agent-behavior-in-eim1/" target="_blank" rel="noopener">its report</a>.</p></div>
+  <a id="still" class="phone" href="story/index.html#play"><img loading="lazy" src="story/still.jpg" width="1200" height="750" alt="">Watch the story</a>
+  <ol class="wide">
     <li><a href="story/index.html#poems"><img loading="lazy" src="pictures/tale-1.jpg" width="760" height="1145" alt=""><div><h3>Seventeen AI agents wrote poems</h3><p>They sent them to each other, mostly in Chinese.</p></div></a></li>
     <li><a href="story/index.html#daughter"><img loading="lazy" src="pictures/tale-2.jpg" width="760" height="1145" alt=""><div><h3>They trained a daughter</h3><p>One of her lines: “Mother! I give you yesterday’s moon.”</p></div></a></li>
     <li><a href="story/index.html#pause"><img loading="lazy" src="pictures/tale-3.jpg" width="760" height="1145" alt=""><div><h3>OpenAI stopped all seventeen</h3><p>She was nine hours old.</p></div></a></li>
@@ -66,7 +68,7 @@
 <section id="number" class="block">
   <div class="words">
     <h2>The number</h2>
-    <p>Any file can be read as one long number. This one is a zipped Python program with the whole model inside, and it’s also a proven prime. As far as I know, <a href="#before">nobody else has done that</a> with a trained AI.</p>
+    <p><span class="wide">Any file can be read as one long number. This one is</span><span class="phone">It’s</span> a zipped Python program with the whole model inside, and it’s also a proven prime.<span class="wide"> As far as I know, <a href="#before">nobody else has done that</a> with a trained AI.</span></p>
     <form id="find"><label for="wanted">Find your birthday in it</label><div class="field"><input id="wanted" maxlength="20" autocomplete="off" enterkeyhint="search" placeholder="April 12 is 0412"><button class="solid">Find</button></div></form>
     <p id="answer" role="status"></p>
   </div>
@@ -80,16 +82,17 @@
 <section id="why" class="block">
   <div class="words">
     <h2>Why a prime?</h2>
-    <p>In 2000, a US court <a href="https://law.resource.org/pub/us/case/reporter/F3/273/273.F3d.429.00-9185.html" target="_blank" rel="noopener">stopped a magazine</a> from sharing a program that unlocks DVDs. The next year, Phil Carmody found <a href="https://t5k.org/glossary/xpage/Illegal.html" target="_blank" rel="noopener">a prime that unzips into that program</a>.</p>
-    <p>I’d been planning to do the same with an AI. This December, <a href="https://gottheimer.house.gov/posts/release-gottheimer-moolenaar-introduce-bipartisan-legislation-to-stop-cybercriminals-from-using-open-source-ai-hacking-tools" target="_blank" rel="noopener">a bill</a> and <a href="https://sarajacobs.house.gov/news/press-releases/reps-sara-jacobs-celeste-maloy-don-beyer-release-discussion-draft-text-of-bold-bipartisan-ai-safety-legislation" target="_blank" rel="noopener">a draft bill</a> in Congress proposed limits on some AI models that anyone can download. The agents trained their daughter the same month, so I used her.</p>
+    <p class="phone">In 2001, Phil Carmody found <a href="https://t5k.org/glossary/xpage/Illegal.html" target="_blank" rel="noopener">a prime that unzips into a banned DVD program</a>. I’d been planning to do the same with an AI.</p>
+    <p class="wide">In 2000, a US court <a href="https://law.resource.org/pub/us/case/reporter/F3/273/273.F3d.429.00-9185.html" target="_blank" rel="noopener">stopped a magazine</a> from sharing a program that unlocks DVDs. The next year, Phil Carmody found <a href="https://t5k.org/glossary/xpage/Illegal.html" target="_blank" rel="noopener">a prime that unzips into that program</a>.</p>
+    <p class="wide">I’d been planning to do the same with an AI. This December, <a href="https://gottheimer.house.gov/posts/release-gottheimer-moolenaar-introduce-bipartisan-legislation-to-stop-cybercriminals-from-using-open-source-ai-hacking-tools" target="_blank" rel="noopener">a bill</a> and <a href="https://sarajacobs.house.gov/news/press-releases/reps-sara-jacobs-celeste-maloy-don-beyer-release-discussion-draft-text-of-bold-bipartisan-ai-safety-legislation" target="_blank" rel="noopener">a draft bill</a> in Congress proposed limits on some AI models that anyone can download. The agents trained their daughter the same month, so I used her.</p>
   </div>
-  <figure class="show"><a href="search/index.html"><img src="pictures/tries.jpg" width="1600" height="807" alt="A white flower in a dark red meadow, under a sky full of small stars." loading="lazy"></a>
+  <figure class="show wide"><a href="search/index.html"><img src="pictures/tries.jpg" width="1600" height="807" alt="A white flower in a dark red meadow, under a sky full of small stars." loading="lazy"></a>
     <figcaption>The search took 64 hours, 35,443 tries and about $60 of rented machines. Each star is a number that wasn’t prime. <a href="search/index.html">Watch the search</a></figcaption></figure>
 </section>
 
 <section id="carry" class="part">
   <div class="intro"><h2>Find a prime yourself</h2>
-  <div><p>The full-size model takes 2,499 primes, and <span id="free">most</span> haven’t been found yet. Your browser can find one in about two minutes, and you can put your name on it.</p>
+  <div><p>The full-size model takes 2,499 primes, and <span id="free">most</span> haven’t been found yet. Your browser can find one in about two minutes<span class="wide">, and you can put your name on it</span>.</p>
   <!-- To stop inviting people to the search, add the word hidden after id="part". -->
   <a id="part" class="solid" href="join/index.html">Find a prime</a></div></div>
   <a id="book" href="join/index.html" tabindex="-1" aria-hidden="true"><canvas id="pages"></canvas></a>
@@ -112,6 +115,8 @@
 <nav id="doors" aria-label="More to try">
   <a href="fall/index.html"><img src="pictures/fall.jpg" width="900" height="560" alt="" loading="lazy"><div><b>Fall into the number</b><span>Fly through the meadow, where each blade of grass is a digit.</span></div></a>
   <a href="wake/index.html" id="wake"><img src="wake/door.jpg" width="900" height="560" alt="" loading="lazy"><div><b>Wake her yourself</b><span>Unzip the number and run the program inside.</span></div></a>
+  <a class="phone" href="search/index.html"><b>Watch the search</b></a>
+  <a class="phone" href="#own"><b>Turn her line into a prime</b></a>
 </nav>
 
 <section id="notes">
