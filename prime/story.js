@@ -106,8 +106,8 @@ function tellStory({ wall, sheet, field, prime, digits, opened, padFrom }) {
     let opens = true;
     try { unzipPrime(next); } catch { opens = false; }
     $('voice').classList.toggle('gone', !opens);
-    $('state').textContent = opens ? 'Only padding. It still speaks.' : 'Silence.';
-    $('after').textContent = opens ? 'One digit changed, and she never noticed.' : 'One digit changed, and she went silent.';
+    $('state').textContent = opens ? 'That digit was only padding, so she still writes.' : 'Now she can’t write.';
+    $('after').textContent = opens ? 'With that digit changed, she still writes.' : 'With one digit wrong, she can’t write.';
     $('mend').textContent = `Put the ${digits[i]} back`;
   }
   function mark(i) {
@@ -115,7 +115,7 @@ function tellStory({ wall, sheet, field, prime, digits, opened, padFrom }) {
     broken = -1; marked = i; wall.show(digits, padFrom, i);
     $('voice').classList.remove('gone');
     const d = i < 0 ? target : i;
-    $('state').textContent = 'Change one digit.'; $('after').textContent = 'That was one number.';
+    $('state').textContent = 'Change one digit.'; $('after').textContent = 'More about the number';
     $('mend').textContent = `Make the ${digits[d]} a ${(+digits[d] + 1) % 10}`;
   }
   $('mend').addEventListener('click', () => { kept = true; if (broken < 0) change(marked < 0 ? target : marked); else mark(broken); ask(); });

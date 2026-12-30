@@ -18,4 +18,5 @@ body{background:linear-gradient(var(--high),var(--low) 90vh) var(--low)}
 #turn::-moz-range-thumb{width:32px;height:32px;border-radius:50%;background:var(--red);border:0}
 #end{padding:clamp(72px,13vh,130px) var(--gap);display:flex;flex-direction:column;align-items:center;text-align:center;gap:24px;background:none}
 #end .row{align-items:center}
+@media(max-width:480px){#end .row{display:grid;justify-items:center;gap:0}#end .row a,#end .row button{min-height:46px;display:inline-flex;align-items:center}}
 @media print{#home,#find,#turning,#end{display:none}body{background:none}}

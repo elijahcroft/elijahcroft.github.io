@@ -33,7 +33,7 @@
     <nav id="nav"><a href="#tale">Her story</a><a href="#number">The number</a><a class="part" href="#carry">Find a prime</a><a href="#notes">Questions</a><a class="code" hidden>GitHub</a></nav>
     <div id="tell">
       <h1>This number writes poetry</h1>
-      <p id="gist">In December, AI agents at OpenAI trained a tiny AI on their own poems and <a href="story/index.html#play">called it their daughter</a>. I packed a smaller version of her into a prime number 240,983&nbsp;digits long.</p>
+      <p id="gist">AI agents at OpenAI trained a tiny AI on their own poems and <a href="story/index.html#play">called it their daughter</a>. I packed a smaller version of her into a prime number 240,983&nbsp;digits long.</p>
       <div id="act"><a class="solid" href="story/index.html#play">Watch the story</a><a href="#proof" id="isit">How it works</a></div>
     </div>
     <div id="says">
@@ -56,10 +56,10 @@
   <div class="intro"><h2>Her story</h2>
   <p>The agents were supposed to be working on chip software. OpenAI describes what happened in <a href="https://openai.com/index/surprising-agent-behavior-in-eim1/" target="_blank" rel="noopener">its report</a>.</p></div>
   <ol>
-    <li><a href="story/index.html#poems"><img src="pictures/tale-1.jpg" width="760" height="1145" alt=""><div><h3>Seventeen AI agents wrote poems</h3><p>They sent them to each other, mostly in Chinese.</p></div></a></li>
-    <li><a href="story/index.html#daughter"><img src="pictures/tale-2.jpg" width="760" height="1145" alt=""><div><h3>They trained a daughter</h3><p>One of her lines: “Mother! I give you yesterday’s moon.”</p></div></a></li>
-    <li><a href="story/index.html#pause"><img src="pictures/tale-3.jpg" width="760" height="1145" alt=""><div><h3>OpenAI stopped all seventeen</h3><p>She was nine hours old.</p></div></a></li>
-    <li><a href="story/index.html#prime"><img src="pictures/tale-4.jpg" width="1057" height="1145" alt=""><div><h3>I put her in a prime</h3><p>The poems at the top of this page come from it.</p></div></a></li>
+    <li><a href="story/index.html#poems"><img loading="lazy" src="pictures/tale-1.jpg" width="760" height="1145" alt=""><div><h3>Seventeen AI agents wrote poems</h3><p>They sent them to each other, mostly in Chinese.</p></div></a></li>
+    <li><a href="story/index.html#daughter"><img loading="lazy" src="pictures/tale-2.jpg" width="760" height="1145" alt=""><div><h3>They trained a daughter</h3><p>One of her lines: “Mother! I give you yesterday’s moon.”</p></div></a></li>
+    <li><a href="story/index.html#pause"><img loading="lazy" src="pictures/tale-3.jpg" width="760" height="1145" alt=""><div><h3>OpenAI stopped all seventeen</h3><p>She was nine hours old.</p></div></a></li>
+    <li><a href="story/index.html#prime"><img loading="lazy" src="pictures/tale-4.jpg" width="1057" height="1145" alt=""><div><h3>I put her in a prime</h3><p>The poems at the top of this page come from it.</p></div></a></li>
   </ol>
 </section>
 
@@ -110,13 +110,13 @@
 </section>
 
 <nav id="doors" aria-label="More to try">
-  <a href="fall/index.html"><img src="pictures/fall.jpg" width="900" height="560" alt="" loading="lazy"><b>Fall into the number</b><span>Fly through the meadow, where each blade of grass is a digit.</span></a>
-  <a href="wake/index.html" id="wake"><img src="wake/door.jpg" width="900" height="560" alt="" loading="lazy"><b>Wake her yourself</b><span>Unzip the number and run the program inside.</span></a>
+  <a href="fall/index.html"><img src="pictures/fall.jpg" width="900" height="560" alt="" loading="lazy"><div><b>Fall into the number</b><span>Fly through the meadow, where each blade of grass is a digit.</span></div></a>
+  <a href="wake/index.html" id="wake"><img src="wake/door.jpg" width="900" height="560" alt="" loading="lazy"><div><b>Wake her yourself</b><span>Unzip the number and run the program inside.</span></div></a>
 </nav>
 
 <section id="notes">
   <div class="head"><h2>Questions</h2></div>
-  <details id="proof"><summary>How do I know it’s real?</summary><p>You can <a href="wake/index.html">unzip the number</a> and run what’s inside. The number is proven prime, not just probably prime, and two programs in different languages checked the proof.<span class="code" hidden> The number, the proof and both programs are <a class="code">on GitHub</a>.</span></p><p>To make it prime, I used the fact that a gzip file still opens with extra bytes after its end. I put a counter there and tried one value after another. Quick checks ruled out most values, and my PC and some rented machines ran slow tests on the rest. The 35,443rd test found the prime.</p><p>The proof is an <i>N</i> − 1 test of Konyagin and Pomerance, which took 62 minutes. The number is <code>(D · 2<sup>32</sup> + 2558631) · 2<sup>240168</sup> + 1</code>, where <code>D</code> is the zip.</p><p>To run her without this page, write the number as bytes, unzip them with gunzip and run the result in Python. Gunzip will warn about trailing garbage. That’s the counter, plus padding that made a full proof possible. <a href="wake/index.html#code">One line of code</a> does all of it.</p><p>This page does the same in your browser. Nothing you do here is sent anywhere.</p><button id="digits">Copy all 240,983 digits</button></details>
+  <details id="proof"><summary>How do I know it’s real?</summary><p>You can <a href="wake/index.html">unzip the number</a> and run what’s inside. The number is proven prime, not just probably prime, and two programs in different languages checked the proof.<span class="code" hidden> The number, the proof and both programs are <a class="code">on GitHub</a>.</span></p><p>To make it prime, I used the fact that a gzip file still opens with extra bytes after its end. I put a counter there and tried one value after another. Quick checks ruled out most values, and my PC and some rented machines ran 35,443 slow tests on the rest. One of them found the prime.</p><p>The proof is an <i>N</i> − 1 test of Konyagin and Pomerance, which took 62 minutes. The number is <code>(D · 2<sup>32</sup> + 2558631) · 2<sup>240168</sup> + 1</code>, where <code>D</code> is the zip.</p><p>To run her without this page, write the number as bytes, unzip them with gunzip and run the result in Python. Gunzip will warn about trailing garbage. That’s the counter, plus padding that made a full proof possible. <a href="wake/index.html#code">One line of code</a> does all of it.</p><p>This page does the same in your browser. Nothing you do here is sent anywhere.</p><button id="digits">Copy all 240,983 digits</button></details>
   <details><summary>Who made her?</summary><p>In December 2026, an OpenAI employee set a team of AI agents to work on chip software. The agents began writing poems to each other, mostly in Chinese. Nobody had suggested it, but they then trained small language models on those poems and called them their daughter. OpenAI stopped the agents over a security incident that it believes had nothing to do with her. <a href="https://openai.com/index/surprising-agent-behavior-in-eim1/" target="_blank" rel="noopener">OpenAI’s report</a> has the details.</p></details>
   <details><summary>Is this exactly the model they made?</summary><p>No, it’s a smaller version that writes a little differently. I started from the weights in the poetry sampler that OpenAI put online with its report. I rounded them so they would pack small, then trained the model briefly to repair the damage. About a fifth of the rounded weights moved. On text it hadn’t seen, its first choice for the next character matches the original’s 95.9% of the time.</p><p>I didn’t ask OpenAI, and they’re not involved.</p></details>
   <details><summary>How accurate is the English?</summary><p>It’s rough. The page translates each sentence with a small grammar that a language model wrote, and nobody who reads Chinese has checked it yet. Where her Chinese is broken, the English is meant to be broken too.</p><p>I picked the first poem you see from about sixty. The rest are written live. She writes up to five drafts of four sentences or so, and the page keeps the one that holds together best.</p></details>

@@ -36,8 +36,8 @@
   const mark = () => { for (const b of words) b.setAttribute('aria-pressed', b.dataset.word === topic); };
   async function write(word, said = aside) {
     const mine = waiting = {}; turn++; clearTimeout(idle); topic = word; text = ''; mark();
-    if (broken) { $('aside').textContent = `She can’t hear you. ${button.textContent}.`; silence(); return; }
-    $('aside').textContent = said; $('send').hidden = true; note('She’s thinking.');
+    if (broken) { $('aside').textContent = `She can’t run with a wrong digit. ${button.textContent}.`; silence(); return; }
+    $('aside').textContent = said; $('send').hidden = true; note('Writing…');
     try {
       const poem = await (await start())(word);
       if (mine === waiting) show(poem);

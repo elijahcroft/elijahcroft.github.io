@@ -151,6 +151,11 @@ function tick(ms) {
 // The piano piece is written to these seconds. Whoever changes them has to play it again: story-music/ in the project's files.
 // Seconds to stay on each scene once it has arrived. The words need about a second, and another for every 3.3 of them.
 const STAY = { cover: .1, poems: 6, daughter: 6.2, born: 4.2, gift: 6.2, pause: 4, file: 10.8, tries: 9, prime: 8.2, digits: 2.7, speaks: 5, again: 9, why: 9.7, was: 3.6 };
+// All of it, the music too, runs a little faster than these seconds, and twice as fast again while somebody holds the screen or has pressed 2×.
+const PACE = 1.15, FAST = 2;
+let held = false, doubled = false;
+const rate = () => PACE * (held || doubled ? FAST : 1);
+const pace = () => { music.speed(rate()); $('fast').setAttribute('aria-pressed', doubled); $('speed').hidden = !(held && playing); };
 const GO = 1.35, ZOOM = 3.6;                               // seconds to travel to the next scene; the fall into the digits takes longer
 let playing = 0;
 // The second of the piece at which each scene arrives. The cover ends at its fourth.
@@ -165,7 +170,7 @@ const lit = async on => {
 };
 document.addEventListener('visibilitychange', () => { if (!document.hidden && playing) { lamp = null; lit(true); } });
 const label = () => { document.body.classList.toggle('playing', !!playing); $('play').textContent = playing ? 'Pause' : 'Keep playing'; $('play').setAttribute('aria-label', playing ? 'Pause the story' : 'Keep playing the story'); };
-const stop = () => { if (playing) { cancelAnimationFrame(playing); playing = 0; lit(false); document.body.classList.remove('straight'); label(); around(); drawn = -1; } };
+const stop = () => { if (playing) { cancelAnimationFrame(playing); playing = 0; lit(false); document.body.classList.remove('straight'); label(); pace(); around(); drawn = -1; } };
 halt = () => { if (playing) { stop(); music.drift(); } };
 // Plays on from here. With a scene to skip to, it hurries there first, and stops there if nothing was playing.
 function play(skip) {
@@ -178,21 +183,41 @@ function play(skip) {
     if (y < ends[i]) { const s = STAY[names[i]] * (ends[i] - y) / Math.max(1, ends[i] - tops[i]); path.push([y, ends[i], s, false, (i ? HEARD[i] + STAY[names[i]] : LEAD) - s]); y = ends[i]; }
     const s = names[i + 1] === 'digits' || names[i] === 'digits' ? ZOOM : GO; path.push([y, tops[i + 1], s, true, HEARD[i + 1] - s]); y = tops[i + 1];
   }
-  let begun = 0, n = 0, before = 0;
+  let clock = 0, begun = 0, n = 0, before = 0;           // the clock counts the story's own seconds, however fast they go by
   const step = ms => {
-    begun = begun || ms; if (before && ms - before > 1000) begun += ms - before - 100; before = ms;      // whoever looks away misses nothing
-    const [a, b, s, eased, heard] = path[n], t = Math.min(1, (ms - begun) / 1000 / Math.max(.01, s));
+    if (before) clock += (ms - before > 1000 ? 100 : ms - before) / 1000 * rate(); before = ms;          // whoever looks away misses nothing
+    const [a, b, s, eased, heard] = path[n], t = Math.min(1, (clock - begun) / Math.max(.01, s));
     scrollTo({ top: a + (b - a) * (eased ? smooth(t) : t), behavior: 'instant' });
     if (on) music.film(heard + t * s);
-    if (t === 1) { begun += s * 1000; if (++n === path.length) { playing = 0; lit(false); label(); if (on) { music.drift(); dispatchEvent(new Event('storyend')); } return; } }
+    if (t === 1) { begun += s; if (++n === path.length) { playing = 0; lit(false); label(); held = doubled = false; pace(); if (on) { music.drift(); dispatchEvent(new Event('storyend')); } return; } }
     playing = requestAnimationFrame(step);
   };
-  playing = requestAnimationFrame(step); label(); lit(true);
+  playing = requestAnimationFrame(step); label(); pace(); lit(true); if (on) hint();
 }
 $('start').addEventListener('click', () => { music.wake(true); play(); });
 $('skip').addEventListener('click', () => { if (playing) music.wake(true); play(true); });
 $('play').addEventListener('click', () => { if (playing) { stop(); music.rest(); } else { music.wake(true); play(); } });
-for (const e of ['wheel', 'touchmove']) addEventListener(e, halt, { passive: true });
+$('fast').addEventListener('click', () => { doubled = !doubled; pace(); });
+// Hold the picture for double speed, as in a video app, and let go for the usual one. A finger that moves before the hold has begun is
+// scrolling, which stops the story as it always has; once it has begun, the finger may wander.
+let press = 0, from = null;
+const let_go = () => { clearTimeout(press); press = 0; from = null; if (held) { held = false; pace(); } };
+addEventListener('pointerdown', e => {
+  let_go();
+  if (!playing || !e.isPrimary || e.button || e.target.closest('a,button,input,label')) return;
+  from = [e.clientX, e.clientY]; press = setTimeout(() => { if (playing) { held = true; $('hint').hidden = true; pace(); } }, 260);
+});
+addEventListener('pointermove', e => { if (from && !held && Math.hypot(e.clientX - from[0], e.clientY - from[1]) > 10) let_go(); });
+for (const e of ['pointerup', 'pointercancel', 'blur']) addEventListener(e, let_go);
+addEventListener('contextmenu', e => { if (from) e.preventDefault(); });      // a long press would open a menu
+addEventListener('touchmove', e => { if (held) { if (e.cancelable) e.preventDefault(); } else if (!from) halt(); }, { passive: false });
+addEventListener('wheel', halt, { passive: true });
+// Said once, the first time it plays.
+let told = false;
+function hint() {
+  if (told) return;
+  told = true; setTimeout(() => { if (playing && !held) { $('hint').hidden = false; setTimeout(() => { $('hint').hidden = true; }, 4200); } }, 2600);
+}
 addEventListener('keydown', e => { if (/^(Arrow|Page|Home|End| |Spacebar|Tab)/.test(e.key) && e.target.tagName !== 'INPUT' && !$('bar').contains(e.target)) halt(); });
 $('word').addEventListener('pointerdown', halt); $('word').addEventListener('focus', halt);
 document.querySelector('.cta a').addEventListener('click', e => { e.preventDefault(); halt(); scrollTo({ top: tops[1], behavior: calm.matches ? 'instant' : 'smooth' }); });
@@ -212,7 +237,8 @@ function around() {
   });
   $('home').style.visibility = y > ends.at(-1) + 8 ? 'hidden' : '';
   $('far').style.transform = `scaleX(${Math.min(1, y / tops.at(-1))})`;          // how much of the story has gone by
-  $('play').hidden = $('skip').hidden = y < innerHeight * .5 && !(playing && document.body.classList.contains('straight')) || y > tops.at(-1) - 4;
+  $('play').hidden = $('skip').hidden = $('fast').hidden = y < innerHeight * .5 && !(playing && document.body.classList.contains('straight')) || y > tops.at(-1) - 4;
+  if ($('play').hidden || !playing) $('fast').hidden = $('hint').hidden = true;
   $('music').hidden = $('play').hidden && y < innerHeight * .5;
   seen = $('end').getBoundingClientRect().top > 0;
 }
