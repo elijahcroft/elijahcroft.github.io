@@ -197,7 +197,17 @@ function play(skip) {
 $('start').addEventListener('click', () => { music.wake(true); play(); });
 $('skip').addEventListener('click', () => { if (playing) music.wake(true); play(true); });
 $('play').addEventListener('click', () => { if (playing) { stop(); music.rest(); } else { music.wake(true); play(); } });
-$('fast').addEventListener('click', () => { doubled = !doubled; pace(); });
+// A small tap in the hand as double speed begins. iPhones have no vibrate(), but some of them tap when a switch is flipped, so there a
+// hidden one is.
+function buzz() {
+  try {
+    if (navigator.vibrate) { navigator.vibrate(12); return; }
+    if (!matchMedia('(pointer:coarse)').matches) return;
+    const l = document.createElement('label'), s = document.createElement('input');
+    s.type = 'checkbox'; s.setAttribute('switch', ''); l.style.display = 'none'; l.append(s); document.head.append(l); l.click(); l.remove();
+  } catch { }
+}
+$('fast').addEventListener('click', () => { doubled = !doubled; if (doubled) buzz(); pace(); });
 // Hold the picture for double speed, as in a video app, and let go for the usual one. A finger that moves before the hold has begun is
 // scrolling, which stops the story as it always has; once it has begun, the finger may wander.
 let press = 0, from = null;
@@ -205,7 +215,7 @@ const let_go = () => { clearTimeout(press); press = 0; from = null; if (held) { 
 addEventListener('pointerdown', e => {
   let_go();
   if (!playing || !e.isPrimary || e.button || e.target.closest('a,button,input,label')) return;
-  from = [e.clientX, e.clientY]; press = setTimeout(() => { if (playing) { held = true; $('hint').hidden = true; pace(); } }, 260);
+  from = [e.clientX, e.clientY]; press = setTimeout(() => { if (playing) { held = true; $('hint').hidden = true; if (!doubled) buzz(); pace(); } }, 260);
 });
 addEventListener('pointermove', e => { if (from && !held && Math.hypot(e.clientX - from[0], e.clientY - from[1]) > 10) let_go(); });
 for (const e of ['pointerup', 'pointercancel', 'blur']) addEventListener(e, let_go);
