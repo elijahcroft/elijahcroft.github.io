@@ -5,7 +5,7 @@
   const KEY = 'daughter-pages', NOW = 'daughter-pages-now', NAME = 'daughter-pages-name';
   // Set in this tab while a search is on, so that ../seek.js carries it on when they go to look at something else.
   const seeking = set => { try { if (set === undefined) return sessionStorage.getItem('daughter-seeking'); if (set) sessionStorage.setItem('daughter-seeking', 'yes'); else sessionStorage.removeItem('daughter-seeking'); } catch (e) { return null; } };
-  // Some browsers block site storage; then nothing is remembered, but the search and the line still work.
+  // Some browsers block site storage; then nothing is remembered, but the search still works.
   let kept = true;
   const mem = {};                                       // this visit's copy, for when storage is blocked
   const store = {
@@ -53,12 +53,9 @@
     const open = mine.filter(m => !found.has(m.page) && !m.sent && (!canSend() || m.failed));
     $('unsent').hidden = !open.length;
     if (open.length) {
-      const m = open.find(x => !x.copied) || open[0];
+      const m = open[0];
       $('unsent-head').textContent = open.length > 1 ? `${open.length} of your pages aren't on the wall yet` : `Your page ${fmt(m.page)} isn't on the wall yet`;
-      $('unsent-why').textContent = (canSend() ? "It couldn't be sent from here. It tries again on your next visit, or send this line to whoever shared this page with you." : 'It’s saved in this browser. The button opens GitHub: press Create there. No account? Copy its line and send it to whoever shared this page with you.') + (open.length > 2 ? ' The others are under Your pages.' : open.length > 1 ? ' The other is under Your pages.' : '');
-      $('unsent-line').textContent = line(named(m));
-      $('unsent-go').onclick = () => copyLine(named(m), $('unsent-note'));
-      $('unsent-gh').href = ghUrl(m); $('unsent-gh').hidden = !C.claimRepo;
+      $('unsent-why').textContent = ways(m, $('unsent-go'), $('unsent-gh'), $('unsent-note')) + (open.length > 2 ? ' The others are under Your pages.' : open.length > 1 ? ' The other is under Your pages.' : '');
     }
     // Everyone who signed a page, in page order. Names are plain text, never links; only the page number links.
     // A GitHub name carries an @ and "GitHub ✓"; a typed name can hold neither, so it can't pass for one.
@@ -72,7 +69,7 @@
     for (const f of signed) {
       const li = document.createElement('li'), n = document.createElement('span'), s = document.createElement('small'), a = document.createElement('a');
       const gh = f.via === 'github';
-      n.textContent = gh ? '@' + f.by : f.by; s.textContent = gh ? ' GitHub ✓ · ' : f.waiting ? (f.sent ? ' · shows for everyone once approved · ' : ' · not on the wall yet · ') : ' · ';
+      n.textContent = gh ? '@' + f.by : f.by; s.textContent = gh ? ' GitHub ✓ · ' : f.waiting ? (f.sent ? ' · shows for everyone once checked · ' : ' · not on the wall yet · ') : ' · ';
       a.href = '#p' + f.page; a.textContent = 'page ' + fmt(f.page);
       s.append(a); li.append(n, s); $('signed').appendChild(li);
     }
@@ -80,14 +77,14 @@
   function signer(k) {
     const f = records.get(k), m = mine.find(x => x.page === k);
     if (!f) return !m ? 'not found yet' : m.sent ? 'sent, waiting to be checked' : canSend() ? 'found here, not sent yet'
-      : m.copied ? 'line copied: it goes up once it reaches whoever shared this page' : 'not on the wall yet';
+      : 'not on the wall yet';
     if (m && m.c !== f.c) return 'someone else claimed it first';
     if (m && f.via === 'name') return 'on the wall, signed by you, ' + f.by;    // the finder, once it's added
     if (m && f.via === 'github') return 'on the wall, signed by you, @' + f.by + ' on GitHub ✓';
     if (f.via === 'github') return 'signed by @' + f.by + ' on GitHub ✓';
     if (f.via === 'name') return 'signed by ' + f.by;
     if (f.by === 'seed') return 'found by the project';
-    if (f.by === 'visitor') return m && m.name ? 'found by you, your name shows once approved' : 'found by a visitor, unsigned';
+    if (f.by === 'visitor') return m && m.name ? 'found by you, your name shows once checked' : 'found by a visitor, unsigned';
     return 'signed by ' + f.by;
   }
   // Signing without an account: the find goes to a public message topic, and a typed name goes sealed with the
@@ -131,31 +128,20 @@
     return why;
   }
   const failed = why => `Couldn't put it on the wall just now (${why}). It's saved in this browser.`;
-  // The line a finder sends to whoever shared the page with them. Every find is proven again before it's added.
   const its = name => name ? `It's yours, ${name}` + (name.endsWith('.') ? '' : '.') : "It's yours.";
-  const line = m => `Page ${m.page} · number ${m.c}` + (m.name ? ` · ${m.name}` : '');
-  // A saved page without a name takes the name typed in the box above, so the finder needn't add it by hand.
-  // A GitHub claim for a saved page; key: s2 lets it take over the finder's own unsigned find.
+  // A GitHub claim for a page; key: s2 lets it take over the finder's own unsigned find.
   const ghUrl = m => `https://github.com/${C.claimRepo}/issues/new?title=${encodeURIComponent('Page ' + m.page)}&body=${encodeURIComponent(`page: ${m.page}\nc: ${m.c}\n` + (m.s2 ? `key: ${m.s2}\n` : ''))}`;
-  const named = m => m.name ? m : (n => n ? { ...m, name: n } : m)(tidy($('pre-name').value || ''));
-  function copied(m) {
-    mine = loadMine(); const e = mine.find(x => x.page === m.page);
-    if (e) { e.copied = Date.now(); if (m.name && !e.name) e.name = m.name; store.set(KEY, JSON.stringify(mine)); }
-    paint();
-  }
-  async function copyLine(m, note) {
-    const who = m.name || 'your page', after = `Once it reaches whoever shared this page, ${who} goes on the wall.`;
-    if (navigator.share && matchMedia('(pointer:coarse)').matches) {          // a phone: straight to Messages
-      try { await navigator.share({ text: line(m) }); copied(m); note.textContent = 'Sent. ' + after; return; } catch (e) { if (e.name === 'AbortError') return; }
-    }
-    try { await navigator.clipboard.writeText(line(m)); copied(m); note.textContent = 'Copied. Now paste it in a message to them. ' + after; }
-    catch (e) { note.textContent = 'Copy this and send it to whoever shared this page with you: ' + line(m); }
-  }
-  function showLine(m) {
-    $('copy-head').textContent = 'Send this line to whoever shared this page with you, and they can put it up.';
-    $('copy-line').textContent = line(m); $('copy-note').textContent = ''; $('copy-box').hidden = false;
-    $('copy-go').onclick = () => copyLine(m, $('copy-note'));
-    if (!kept) $('copy-note').textContent = "This browser isn't keeping this site's data, so copy the line before you leave.";
+  // The two ways up for a page that isn't on the wall: straight from here (go), or with a GitHub account (gh).
+  function ways(m, go, gh, note) {
+    const easy = canSend();
+    go.hidden = !easy; go.disabled = false; gh.hidden = !C.claimRepo; gh.href = ghUrl(m);
+    gh.classList.toggle('solid', !easy); gh.textContent = easy ? 'Use GitHub instead' : 'Put it on the wall';
+    go.onclick = async () => {
+      go.disabled = true; note.textContent = 'Sending…';
+      const why = await post(m, 1);
+      note.textContent = why ? failed(why) : 'Sent. It goes on the wall within half an hour.'; go.disabled = false; paint();
+    };
+    return easy ? "It's saved in this browser, but it couldn't be sent before." : "It's saved in this browser. The button opens GitHub: press Create there.";
   }
   // Keeps a phone's screen on while it searches; browsers pause pages that are hidden.
   let lock = null;
@@ -189,9 +175,7 @@
     $('l-step').hidden = !(own && !found.has(k) && !(canSend() && own.sent));
     $('l-who').hidden = !$('l-step').hidden;               // the box says it
     if (!$('l-step').hidden) {
-      $('l-line').textContent = line(named(own)); $('l-stepnote').textContent = '';
-      $('l-go').onclick = () => copyLine(named(own), $('l-stepnote'));
-      $('l-gh').href = ghUrl(own); $('l-gh').hidden = !C.claimRepo;
+      $('l-stepnote').textContent = ''; $('l-why').textContent = ways(own, $('l-go'), $('l-gh'), $('l-stepnote'));
     }
     const bytes = await pageBytes(k);
     if (location.hash !== '#p' + k) return;               // the reader moved on to another page meanwhile
@@ -282,30 +266,26 @@
     if (!mine.some(m => m.page === r.page)) mine.push({ page: r.page, c: r.c, digits: r.digits, when: new Date().toISOString(), secs: Math.round(r.seconds || 0), s1: secret(), s2: secret(), ...(name && { name }) });
     store.set(KEY, JSON.stringify(mine));
     const m = mine.find(x => x.page === r.page);
-    $('work').hidden = true; $('done').hidden = false;
+    $('work').hidden = true; $('done').hidden = false; $('done').classList.remove('wait');
     $('d-digits').textContent = fmt(r.digits);
     $('d-time').textContent = m.secs ? ` in ${m.secs < 60 ? m.secs + ' seconds' : `${Math.floor(m.secs / 60)} min ${m.secs % 60} s`}` : '';
     $('d-holds').textContent = `It holds page ${fmt(r.page)} of ${fmt(info.pages)}: ${describe(r.page)}.`;
     $('d-prime').textContent = ''; $('d-prime').classList.remove('all'); $('d-all').hidden = false; $('d-all').textContent = `Show all ${fmt(r.digits)} digits`;
     pageBytes(r.page).then(bytes => { if (last === r) $('d-prime').textContent = pageNumber(r.page, bytes, r.c).toString(); }).catch(() => { $('d-all').hidden = true; });
-    const text = `page: ${r.page}\nc: ${r.c}\n` + (m.s2 ? `key: ${m.s2}\n` : '');
-    const gh = $('claim-gh'), mail = $('claim-mail');
-    gh.hidden = !C.claimRepo; mail.hidden = !C.claimEmail;
-    const easy = canSend(), yours = its(m.name);
-    $('sign').hidden = !easy || !!m.name; $('gh-line').hidden = easy; $('sign-note').textContent = ''; $('sign-go').disabled = false;
-    $('other').hidden = easy; $('other').open = false; $('copy-box').hidden = true;
-    $('d-sent').textContent = easy ? yours + ' Adding it to the wall…' : '';
-    if (found.has(r.page)) {                             // come back to see it, and it's up
-      const who = signer(r.page); $('d-sent').textContent = who[0].toUpperCase() + who.slice(1) + '.';
-      gh.hidden = $('gh-line').hidden = $('sign').hidden = $('other').hidden = true;
-    } else if (easy) post(m).then(why => {
-      $('d-sent').textContent = why ? failed(why) : m.name ? `${yours} It goes on the wall within half an hour, and your name shows once it's approved.` : `${yours} It goes on the wall within half an hour.`;
-      if (why) { showLine(m); $('other').hidden = false; $('other').open = true; } paint();
-    });
-    else showLine(m);
-    gh.classList.toggle('solid', !easy); gh.textContent = easy ? 'Or sign with GitHub, verified' : 'Put it on the wall';
-    gh.href = `https://github.com/${C.claimRepo}/issues/new?title=${encodeURIComponent('Page ' + r.page)}&body=${encodeURIComponent(text)}`;
-    mail.href = `mailto:${C.claimEmail}?subject=${encodeURIComponent('Page ' + r.page)}&body=${encodeURIComponent(text + 'Name to credit (optional): ')}`;
+    const gh = $('claim-gh'), mail = $('claim-mail'), easy = canSend(), up = found.has(r.page), who = its(m.name);
+    gh.hidden = !C.claimRepo || up; mail.hidden = !C.claimEmail || up;
+    gh.classList.toggle('solid', !easy); gh.textContent = easy ? 'Or sign it with GitHub' : 'Put it on the wall'; gh.href = ghUrl(m);
+    $('gh-line').hidden = easy || up; $('gh-line').textContent = 'Opens GitHub. Press Create there, and it goes up as a commit in your GitHub name.' + (kept ? " It's already saved in this browser." : '');
+    $('sign').hidden = !easy || up || !!m.name; $('sign-note').textContent = ''; $('sign-go').disabled = false;
+    mail.href = `mailto:${C.claimEmail}?subject=${encodeURIComponent('Page ' + r.page)}&body=${encodeURIComponent(`page: ${r.page}\nc: ${r.c}\nName to credit (optional): `)}`;
+    const soon = `${who} It goes on the wall within half an hour${m.name ? ", and your name shows once it's checked" : ''}.`;
+    if (up) { const s = signer(r.page); $('d-sent').textContent = s[0].toUpperCase() + s.slice(1) + '.'; }   // come back to see it
+    else if (!easy) $('d-sent').textContent = '';
+    else if (m.sent) $('d-sent').textContent = soon;
+    else {
+      $('d-sent').textContent = who + ' Adding it to the wall…';
+      post(m).then(why => { if (last === r) $('d-sent').textContent = why ? failed(why) + ' It tries again on your next visit.' : soon; paint(); });
+    }
     $('d-link').href = '#p' + r.page;
     current = null; paint();
   }
@@ -314,15 +294,11 @@
     const r = last; if (!r) return;
     mine = loadMine();
     const m = mine.find(x => x.page === r.page); if (!m) return;
-    if (!canSend() || !$('copy-box').hidden) {
-      m.name = name; store.set(KEY, JSON.stringify(mine)); store.set(NAME, name);
-      $('sign').hidden = true; showLine(m); paint(); return;
-    }
     $('sign-go').disabled = true; $('sign-note').textContent = 'Sending…';
     try {
       await send(m, name);
       $('sign').hidden = true; $('claim-gh').hidden = true;      // one name per find
-      $('sign-note').textContent = "Sent. Your name shows once it's approved.";
+      $('sign-note').textContent = `Thank you, ${name}. Your name shows once it's checked.`;
     } catch (e) {
       $('sign-go').disabled = false;
       $('sign-note').textContent = failed(e.why || e.message);
@@ -370,10 +346,12 @@
   $('auto-line').hidden = !canSend();
   $('q-on').hidden = !canSend(); $('q-off').hidden = canSend();
   $('pre-name').value = store.get(NAME) || '';
-  $('pre-name').addEventListener('input', () => { if (info) paint(); });
   $('pre-name').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('start').click(); } });
   // A shared page link shows its own view at once, so the join page doesn't flash first while the book loads.
   if (/^#p\d+$/.test(location.hash)) { $('head').hidden = true; $('leaf').hidden = false; $('l-title').textContent = 'Page ' + fmt(+location.hash.slice(2)); }
+
+  // Come to see a prime found elsewhere on the site: its heading shows at once, the rest when the book has loaded.
+  if (location.hash === '#new-prime' && mine.length) { $('start-box').hidden = true; $('done').hidden = false; $('done').classList.add('wait'); }
 
   (async () => {
     info = await json('info.json');
@@ -387,10 +365,10 @@
     if (location.hash === '#new-prime' && mine.length) { $('start-box').hidden = true; finish(mine.at(-1)); history.replaceState('', '', location.pathname); }
     else if (seeking() === 'yes' && saved()) start();
     if (canSend()) (async () => {                          // in the background; the page is ready meanwhile
-      for (const m of loadMine().filter(m => !found.has(m.page) && !m.sent)) await post(m, 1);
+      for (const m of loadMine().filter(m => !found.has(m.page) && !m.sent && m.page !== last?.page)) await post(m, 1);
       paint();
     })();
     showLeaf().catch(() => {});
     setInterval(() => loadFound().catch(() => {}), 180000);
-  })().catch(e => { info = null; $('stale').textContent = ' (the book could not be loaded: ' + e.message + ')'; });
+  })().catch(e => { info = null; $('done').hidden = true; $('done').classList.remove('wait'); $('start-box').hidden = false; $('stale').textContent = ' (the book could not be loaded: ' + e.message + ')'; });
 })();

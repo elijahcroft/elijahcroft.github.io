@@ -87,6 +87,5 @@ body{background:linear-gradient(var(--high),var(--low) 90vh) var(--low)}
 #done #d-prime.all{max-height:none;mask-image:none}#d-prime:empty{min-height:9em}
 #done button:not(.solid),#unsent button,#l-step button{font-weight:600}
 #claim-gh{margin-top:6px}#gh-line{margin-top:-2px}
-#other{width:min(480px,100%);text-align:center}#other summary{cursor:pointer;font-size:16px;text-decoration:underline;text-underline-offset:4px;list-style:none;min-height:44px;line-height:44px}#other summary::-webkit-details-marker{display:none}#other{border:0}#other summary{display:block;font:400 16px/44px var(--plain);padding:0}#other summary::before,#other summary::after{display:none}
-#copy-box{display:flex;flex-direction:column;align-items:center;gap:8px}#copy-box[hidden]{display:none}
-.line[hidden]{display:none}
+#done #claim-gh:not(.solid){font-weight:600}
+#done.wait>:not(h2){display:none}
