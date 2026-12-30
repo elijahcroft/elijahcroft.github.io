@@ -96,7 +96,7 @@ footer p a{color:inherit}
 #tell{align-items:center;text-align:center;gap:16px;padding:0}
 #hero h1{font-size:clamp(42px,14vw,88px)}
 #gist{font-size:clamp(17px,4.6vw,23px);max-width:23em;text-wrap:balance}
-#ask{order:1;margin:auto 0;padding:20px 0 18px}
+#hers.phone{display:block;padding:6px 0;font-size:18px;font-weight:600}#ask{order:1;margin:auto 0;padding:14px 0 16px}
 #ask label{font-size:clamp(21px,5.9vw,26px);color:inherit;text-shadow:none}
 #says{order:2;width:100%;gap:6px;scroll-margin-top:16px}
 #verse{width:100%;height:clamp(284px,75vw,380px);min-height:0;gap:clamp(4px,1.4vw,10px)}
