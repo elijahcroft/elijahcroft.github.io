@@ -3,7 +3,7 @@ const $ = id => document.getElementById(id);
 const prime = PRIMES[ACTIVE], calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fmt = n => n.toLocaleString('en-US');
 const RED = '#d92a14';
-let digits = '', opened = null, text = '', timer = 0, asked = 0;
+let digits = '', opened = null, text = '', timer = 0;
 
 // ---- the poem ----
 const row = line => { const p = document.createElement('p'); p.append(...glossed(line)); return p; };
@@ -31,50 +31,23 @@ function land() {
 }
 // The longest sentence is the one that gets its own prime.
 const best = () => text.split('\n').reduce((a, b) => b.length > a.length ? b : a);
-function put(verse, aloud, note = ROUGH) {
+function put(verse) {
   clearInterval(timer); text = verse;
   while (!show(text) && text.includes('\n')) text = text.slice(0, text.lastIndexOf('\n'));
   $('make').disabled = false;
-  document.body.className = ''; $('by').textContent = ''; $('sent').textContent = note; $('mine').hidden = true; $('make').hidden = false;
+  document.body.className = ''; $('by').textContent = ''; $('sent').textContent = 'It wrote this. Rough translation.'; $('mine').hidden = true; $('make').hidden = false;
   $('line').replaceChildren(row(best()));
-  if (aloud) $('heard').textContent = text.split('\n').map(english).join(' ');
   if (calm) return;
   // The words come up one after another, as if she were writing them.
   const words = [...$('verse').querySelectorAll('.w')]; let n = 0;
   for (const w of words) w.classList.add('unsaid');
   timer = setInterval(() => { if (n < words.length) words[n++].classList.remove('unsaid'); else clearInterval(timer); }, 190);
 }
-let early = null;   // a word pressed before she was awake
-const ROUGH = 'Rough translation.';
-const chips = [...$('ask').querySelectorAll('button')];
-async function write(word, note = '') {
-  for (const b of chips) if (b.dataset.word) b.setAttribute('aria-pressed', b.dataset.word === word);
-  if (!opened || !opened.model) { early = [word, note]; $('sent').textContent = 'Loading the model…'; return; }
-  const mine = ++asked;
-  if (small.matches && $('verse').getBoundingClientRect().top < 0) $('says').scrollIntoView({ behavior: calm ? 'instant' : 'smooth' });   // the poem is above the words, and may have scrolled away
-  clearInterval(timer); document.body.className = ''; $('by').textContent = ''; $('sent').textContent = note; show(word); $('make').disabled = true;
-  const verse = await poem(opened.model, word, prime.heat, small.matches || innerHeight > 700 ? 4 : 3);
-  if (mine === asked) put(verse, true, note);
-}
-$('ask').addEventListener('click', e => { if (e.target.dataset.word) write(e.target.dataset.word, ROUGH); });
-// The last button turns into a box for any word. English is looked up in the same small dictionary, backwards.
-const typing = on => { $('ask').classList.toggle('typing', on); $('typed').hidden = !on; };
-$('other').addEventListener('click', () => { typing(true); $('word').focus(); });
-$('word').addEventListener('blur', () => { if (!$('word').value) typing(false); });
-// Once a word has been answered, a tap selects it, so the next word replaces it.
-let answered = false;
-for (const on of ['focus', 'click']) $('word').addEventListener(on, () => { if (answered) setTimeout(() => $('word').select()); });
-$('word').addEventListener('input', () => { answered = false; $('word').placeholder = 'Any word'; });
-$('typed').addEventListener('submit', e => {
+// What people say to her goes to a page of its own, after the #, so it never leaves the browser.
+$('ask').addEventListener('submit', e => {
   e.preventDefault();
-  const said = $('word').value.trim(), word = said && herWord(said);
-  if (!said) return;
-  answered = true;
-  if (matchMedia('(pointer: coarse)').matches) $('word').blur();
-  if (word) { write(word, ROUGH); return; }
-  // She knows 383 characters. For anything else she writes from the nearest word she has, and says so.
-  const [hers, means, guess] = nearWord(said);
-  write(hers, `She never learned “${said}”${guess ? ', so here is' : '. Her nearest word is'} “${means}”.`);
+  const said = $('word').value.trim();
+  location.href = 'talk/index.html' + (said ? '#' + encodeURIComponent(said) : '');
 });
 
 if (prime.code) for (const e of document.querySelectorAll('.code')) { e.hidden = false; if (e.matches('a')) e.href = prime.code; }
@@ -125,7 +98,7 @@ function arrive() {
   if (!/^\s*\d{8}/.test(part)) return false;
   $('read').hidden = false;
   const got = unseal(part);
-  asked++; put(prime.first); clearInterval(timer); scrollTo(0, 0); document.body.className = 'gift';
+  put(prime.first); clearInterval(timer); scrollTo(0, 0); document.body.className = 'gift';
   $('by').textContent = 'Someone sent you a prime. Inside it:'; show(got ? got.line : '');
   $('sent').textContent = got ? got.note : NOTHING;
   if (!got) $('by').textContent = 'Someone sent you a number.';
@@ -142,31 +115,32 @@ for (const d of document.querySelectorAll('#notes details')) d.querySelector('su
 }, 30));
 if (location.hash === '#proof') prove();
 // A link in the text to one of the answers opens it on the way there.
-for (const a of document.querySelectorAll('#number a[href^="#"]')) a.addEventListener('click', () => { document.querySelector(a.hash).open = true; });
+for (const a of document.querySelectorAll('#why a[href^="#"]')) a.addEventListener('click', () => { document.querySelector(a.hash).open = true; });
 
 // ---- open the prime ----
 let field = null;
 const settle = () => { fit(); land(); };
 document.fonts.ready.then(settle); new ResizeObserver(settle).observe($('hero'));
 put(prime.first); $('make').disabled = true;
-// Below the meadow, the first digits, in rows that hold still. A birthday brings up its own place in the number instead.
+// A birthday brings up its own place in the number, in rows that hold still.
 let last = '', places = [], at = 0;
 function peek() {
   const rows = digitRows($('peek'), digits, { ends: prime.ends, lines: () => small.matches ? 4 : 5 });
-  $('find').addEventListener('submit', e => {
+  $('find').addEventListener('submit', async e => {
     e.preventDefault();
     const want = digitsWanted($('wanted').value, digits);
     if (matchMedia('(pointer: coarse)').matches) $('wanted').blur();   // puts the keyboard away, so the digits can be seen
     if (!want) { $('answer').textContent = 'Type some digits first.'; return; }
     if (want !== last) { last = want; places = everyPlace(digits, want); at = 0; } else if (places.length) at = (at + 1) % places.length;
-    if (!places.length) { rows.show(0); $('answer').textContent = `${want} is not in this number.${want.length > 4 ? ' Try fewer digits.' : ''}`; }
+    $('peek').hidden = !places.length;
+    if (!places.length) { $('answer').textContent = `${want} is not in this number.${want.length > 4 ? ' Try fewer digits.' : ''}`; }
     else {
+      while (!rows.size) await new Promise(requestAnimationFrame);   // the rows learn their size once they are on the page
       rows.ring(places[at], want.length);
       $('answer').textContent = `${want} is in here ${places.length === 1 ? 'once' : fmt(places.length) + ' times'}. This one starts at digit ${fmt(places[at] + 1)}.`;
     }
-    $('begins').textContent = places.length ? 'Around your digits' : 'The first digits';
     $('more').textContent = places.length ? 'Open this place in the number' : 'See all 240,983 digits'; $('more').href = 'number/index.html' + (places.length ? '#' + want : '');
-    $('peek').scrollIntoView({ block: 'center', behavior: calm ? 'instant' : 'smooth' });
+    $(places.length ? 'peek' : 'answer').scrollIntoView({ block: 'center', behavior: calm ? 'instant' : 'smooth' });
   });
 }
 // The book of the full-size her: one square for each page, red once somebody has found its prime. The join page reads the same list.
@@ -198,7 +172,7 @@ new IntersectionObserver(async ([e], watch) => {
     opened.model = await readModel(opened, prime.reader); letters = opened.model.alphabet;
     // The page ends where it began.
     new IntersectionObserver(([e], watch) => { if (e.isIntersecting) { watch.disconnect(); meadow({ canvas: $('field2'), ...grass, horizon: .2 }); } }, { rootMargin: '50%' }).observe($('field2'));
-    $('make').disabled = false; if (!arrive() && early) write(...early);
+    $('make').disabled = false; arrive();
   } catch (err) {
     console.error(err);
     $('sent').textContent = ''; $('hint').textContent = 'The number did not load. Refresh the page to try again.';

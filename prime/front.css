@@ -21,15 +21,10 @@
 #says{align-self:center;justify-self:center;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
 #verse{display:grid;align-content:center;gap:clamp(4px,1.2vh,14px);min-height:min(43vh,20em)}
 #by,#sent{font-size:16px;text-wrap:balance}#hint{color:#a8180a}#hint:empty,#by:empty,#sent:empty{display:none}
-/* The words to give her stand on the grass, right under the poem they change. */
-#ask{grid-column:2;align-self:center;display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
-#ask span{flex:0 0 100%;text-align:center;font:italic 400 27px/1.2 var(--set);color:#fff;text-shadow:0 0 18px #6b0d04,0 0 8px #6b0d04,0 0 3px #6b0d04}
-#ask button{min-height:44px;padding:0 15px 2px;font:400 19px/1 var(--set);white-space:nowrap;text-decoration:none;background:var(--low)}
-#ask button:hover{color:var(--red)}
-#ask button[aria-pressed=true]{color:#fff;background:var(--ink)}#ask button:disabled{opacity:.6}
-#ask.typing>:not(form,span){display:none}
-#typed{width:min(360px,100%);padding:4px 5px 4px 22px;background:var(--low);border:0;border-radius:99px}#typed:focus-within{box-shadow:0 0 0 3px var(--ink)}
-#typed input{height:48px;font-size:22px;text-overflow:ellipsis}#ask #typed button{margin:0;color:#fff;background:var(--ink)}
+/* The box for talking to her. It opens a page of its own. */
+#ask{grid-column:2;place-self:center;display:block;border:0;width:min(400px,100%)}#ask:focus-within{box-shadow:none}
+#ask label{display:block;margin-bottom:12px;text-align:center;font:italic 400 27px/1.2 var(--set);color:#fff;text-shadow:0 0 18px #6b0d04,0 0 8px #6b0d04,0 0 3px #6b0d04}
+#ask .solid{border-radius:6px}
 
 /* Below the meadow every section starts at the same left edge: words on the left, the thing itself on the right. */
 main{--page:1240px;--far:clamp(84px,15vh,150px)}
@@ -42,16 +37,15 @@ main h2{font-size:clamp(36px,3.9vw,56px)}
 .intro{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:12px clamp(36px,6vw,96px);align-items:start}
 .intro p{margin-top:6px}
 
-/* How long it is on paper: over the Eiffel Tower. */
-#size svg{display:block;width:100%;height:auto}
-#tower{max-width:560px}.typed{font-family:var(--set);fill:var(--ink)}#key{margin-top:14px;font-size:16px}
+/* How long it is on paper: over the Eiffel Tower. Its digits stand under the words. */
+#number{grid-template-rows:auto 1fr}#number .show{grid-area:1/2/3/3}#look{grid-area:2/1}
+#tower{display:block;width:100%;max-width:560px;height:auto;background:linear-gradient(#ffb7a3,#fff1ea 90%)}
+.typed{font-family:var(--set);fill:var(--ink)}#key{margin-top:14px;font-size:16px}
 
 /* The number, in rows that hold still and are large enough to read. */
-#begins{font-weight:600}
-#peek{margin-top:12px}
-#peek:not(.ringed) .cells{-webkit-mask:linear-gradient(#000 45%,#0000 98%);mask:linear-gradient(#000 45%,#0000 98%)}
+#peek{margin-top:16px;max-width:560px}
 #more{margin-top:10px}
-#find{display:block;border:0;margin-top:32px;width:min(420px,100%)}
+#find{display:block;border:0;width:min(420px,100%)}
 #find label{display:block;font-weight:600;margin-bottom:10px}
 .field{display:flex;gap:10px}
 .field input{padding:0 16px;height:52px;font:400 19px var(--plain);background:#fffaf7;border:1.5px solid var(--ink);border-radius:6px}
@@ -59,11 +53,8 @@ main h2{font-size:clamp(36px,3.9vw,56px)}
 .field input:focus-visible{outline:3px solid var(--red);outline-offset:1px}
 .field button{margin:0}
 #find:focus-within{box-shadow:none}
-#answer:empty{display:none}
+#answer{margin-top:12px}#answer:empty{display:none}
 
-/* Why a prime, with the picture of the search. */
-figure{margin:0}figure img{display:block;width:100%;height:auto}
-figcaption{margin-top:14px;font-size:16px;line-height:1.55;max-width:40em}
 
 /* The book of the full-size model, one square to a page. */
 #carry{padding-top:var(--far)}#carry .solid{margin-top:24px}
@@ -100,30 +91,20 @@ footer p a{color:inherit}
 /* Phones and small tablets: one column, few words, plain links. page.js puts the horizon (--level) under the poem. */
 @media(max-width:800px){
 #top #stage{--r:min(38vw,190px);background:radial-gradient(circle at 50% calc(var(--level,72%) - var(--r)*.9),#fff 0 var(--r),#fff9 calc(var(--r) + 2px),#fff0 calc(var(--r)*2.4)),linear-gradient(var(--high),var(--low) 60%)}
-#top #hero{height:auto;min-height:100vh;min-height:100svh;padding:max(36px,env(safe-area-inset-top)) var(--gap) clamp(112px,16vh,170px);display:flex;flex-direction:column;align-items:center}
+#top #hero{height:auto;min-height:100vh;min-height:100svh;padding:max(36px,env(safe-area-inset-top)) var(--gap) clamp(96px,13vh,170px);display:flex;flex-direction:column;align-items:center}
 #nav,#act{display:none}
 #tell{align-items:center;text-align:center;gap:16px;padding:0}
 #hero h1{font-size:clamp(42px,14vw,88px)}
 #gist{font-size:clamp(17px,4.6vw,23px);max-width:23em;text-wrap:balance}
-/* Her first word, in one plain row above the poem that begins with it. */
-#ask{order:1;margin:auto 0;padding-top:22px;gap:0;width:100%;scroll-margin-top:16px}
-#ask span{font-size:clamp(20px,5.6vw,25px);color:inherit;text-shadow:none}
-#ask button{padding:0 clamp(6px,2vw,15px);font-size:clamp(15px,4.75vw,23px);position:relative;background:none;border-radius:0;text-decoration:underline #2b0a1059 1px;text-underline-offset:6px}
-#ask button[aria-pressed=true]{color:var(--red);background:none;text-decoration:none}
-#ask button[aria-pressed=true]::after{content:"";position:absolute;inset:8px -1px 6px;border:2px solid var(--red);border-radius:50%;rotate:-4deg;pointer-events:none}
-#typed{margin-top:8px;padding:0;background:none;border-bottom:1.5px solid;border-radius:0}#typed:focus-within{box-shadow:none}
-#ask #typed button{color:inherit;background:none;font:600 16px/1 var(--plain)}
+#ask{order:1;margin:auto 0;padding:20px 0 18px}
+#ask label{font-size:clamp(21px,5.9vw,26px);color:inherit;text-shadow:none}
 #says{order:2;width:100%;gap:6px;scroll-margin-top:16px}
 #verse{width:100%;height:clamp(284px,75vw,380px);min-height:0;gap:clamp(4px,1.4vw,10px)}
 #verse.flow{display:flex;flex-wrap:wrap;justify-content:center;align-content:center}
 #verse b{font-size:calc(min(8.6vw,46px)*var(--fit,1))}#verse i{font-size:max(17px,min(5.2vw,27px)*var(--fit,1))}
 #by,#sent{font-size:15px}
-/* How long the number is, then the search for the full-size model, come right after the first screen. */
-main{--far:72px;display:grid;grid-template-columns:minmax(0,1fr)}#top,#size{order:-2}#carry{order:-1}
-#size{gap:24px}#size #tower{width:calc(100% + 2*var(--gap));max-width:none;margin-inline:calc(-1*var(--gap))}figcaption,#key{font-size:15px}
-.block,#carry,#doors,.intro,#notes{margin-inline:0}
-main h2,#notes h2{font-size:clamp(32px,9vw,44px)}
-main .solid,.field input{border-radius:6px}
+main{--far:72px}main h2,#notes h2{font-size:clamp(32px,9vw,44px)}main .solid,.field input{border-radius:6px}#key{font-size:15px}
+#number{gap:26px}#number .show,#look{grid-area:auto}#tower{width:calc(100% + 2*var(--gap));max-width:none;margin-inline:calc(-1*var(--gap))}
 .block,.intro{grid-template-columns:minmax(0,1fr)}.block{gap:28px}.intro{gap:0}
 .words p,.intro p{margin-top:12px}
 #still{color:inherit;font-weight:600;padding-inline:var(--gap)}
@@ -146,11 +127,11 @@ footer{height:240px}footer p{font-size:17px}
 #nav{display:none}
 #tell{justify-self:start;align-items:flex-start;text-align:left;gap:14px}#hero h1{font-size:clamp(34px,5.4vw,48px);white-space:normal}#gist{font-size:17px;text-wrap:pretty}#act{justify-content:flex-start}#act .solid{min-height:48px;font-size:17px}
 #says{margin-top:0}#verse{height:clamp(220px,62vh,290px)}#verse b{font-size:calc(32px*var(--fit,1))}#verse i{font-size:max(16px,19px*var(--fit,1))}
-#ask{grid-column:1/-1;max-width:none;margin:0;padding:34px 0 26px}#ask span{flex:none;align-self:center}
+#ask{grid-column:1/-1;margin:0;padding:26px 0}
 }
-/* The smaller of those: her first word goes under the title, on the sky. */
+/* The smaller of those: the box goes under the title, on the sky. */
 @media(max-height:480px) and (min-width:560px) and (max-width:800px){
 #top #hero{grid-template:auto auto/minmax(0,1.1fr) minmax(0,1fr);align-content:start;padding-bottom:84px}
-#says{order:0;grid-area:1/2/3/3}#ask{grid-area:2/1/3/2;padding:12px 0 0;justify-content:flex-start}#ask span{flex:0 0 100%;text-align:left}#ask button{padding:0 5px;font-size:17px}#ask button:first-of-type{padding-left:0}
+#says{order:0;grid-area:1/2/3/3}#ask{grid-area:2/1/3/2;padding:12px 0 0;place-self:start}#ask label{text-align:left;margin-bottom:8px}
 }
 @media(prefers-reduced-motion:reduce){#tale ol{scroll-snap-type:none}}
