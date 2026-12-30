@@ -152,7 +152,7 @@ put(prime.first); $('make').disabled = true;
 // Below the meadow, the first digits, in rows that hold still. A birthday brings up its own place in the number instead.
 let last = '', places = [], at = 0;
 function peek() {
-  const rows = digitRows($('peek'), digits, { ends: prime.ends, lines: () => small.matches ? 6 : 5 });
+  const rows = digitRows($('peek'), digits, { ends: prime.ends, lines: () => small.matches ? 4 : 5 });
   $('find').addEventListener('submit', e => {
     e.preventDefault();
     const want = digitsWanted($('wanted').value, digits);

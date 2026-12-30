@@ -20,7 +20,7 @@
 <link rel="preload" href="fonts/hanken-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/lxgw-wenkai-tc-daughter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="front.css?2">
+<link rel="stylesheet" href="front.css?3">
 </head>
 <body>
 <main>
@@ -33,7 +33,7 @@
     <nav id="nav"><a href="#tale">Her story</a><a href="#number">The number</a><a class="part" href="#carry">Find a prime</a><a href="#notes">Questions</a><a class="code" hidden>GitHub</a></nav>
     <div id="tell">
       <h1>This number writes poetry</h1>
-      <p id="gist">AI agents at OpenAI trained a tiny AI on their own poems and <a href="story/index.html#play">called it their daughter</a>. I packed a smaller version of her into a prime number 240,983&nbsp;digits long.</p>
+      <p id="gist">I turned a small AI into a prime number. It’s a cut-down copy of one that AI agents at OpenAI trained on their own poems and <a href="story/index.html#play">called their daughter</a>.</p>
       <div id="act"><a class="solid" href="story/index.html#play">Watch the story</a><a href="#proof" id="isit">How it works</a></div>
     </div>
     <div id="says">
@@ -44,13 +44,33 @@
       <noscript><style>#sent,#ask,#peek,#seek,#book{display:none!important}</style><p>She writes in your browser, so she needs JavaScript.</p></noscript>
       <p id="heard" class="unseen" role="status"></p>
     </div>
-    <div id="ask" role="group" aria-label="Pick her first word"><span>Pick her first word</span>
-      <button data-word="雨" aria-pressed="true">rain</button><button data-word="月">moon</button><button data-word="花">flower</button><button data-word="娘">mother</button><button id="other">type one</button>
+    <div id="ask" role="group" aria-label="Talk to the number"><span>Talk to the number</span>
+      <button data-word="雨" aria-pressed="true">rain</button><button data-word="月">moon</button><button data-word="花">flower</button><button data-word="娘">mother</button><button id="other">your own</button>
       <form id="typed" hidden><label class="unseen" for="word">Any word</label><input id="word" maxlength="24" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" placeholder="Any word"><button>Write</button></form>
     </div>
   </section>
 
 </div>
+
+<!-- Typed means 10 digits to the inch, so the number is 612 m long. The tower is 330 m tall. -->
+<section id="size" class="block">
+  <div class="words">
+    <h2>It’s 240,983 digits long</h2>
+    <p>Typed on one strip of paper, it would go up the Eiffel Tower and most of the way back down.</p>
+  </div>
+  <div class="show">
+    <svg id="tower" viewBox="0 0 400 404" role="img" aria-label="The Eiffel Tower with a long strip of paper hung over the top. One end is on the ground, the other hangs a little above it.">
+      <defs><linearGradient id="dusk" x2="0" y2="1"><stop stop-color="#ffb7a3"/><stop offset=".9" stop-color="#fff1ea"/></linearGradient><clipPath id="iron"><path clip-rule="evenodd" d="M137.5 360 L150 340 L165 303 L174 274 L181 245 L188 200 L192.5 145 L195 84 L196.5 60 L199.2 30 L200.8 30 L203.5 60 L205 84 L207.5 145 L212 200 L219 245 L226 274 L235 303 L250 340 L262.5 360ZM163 360C163 334 180 319 200 319S237 334 237 360Z M178 296L222 296 211 252 189 252Z M191 236L209 236 201.5 170 198.5 170Z"/></clipPath><path id="strip" d="M122 360L196 29Q200 18 204 29L246.4 224.1q9 26 3 38t11 22"/></defs>
+      <path fill="url(#dusk)" d="M0 0h400v404H0z"/><circle cx="292" cy="250" r="54" fill="#fff"/>
+      <g clip-path="url(#iron)"><path fill="#8f1d0f" d="M0 0h400v404H0z"/><path d="M130 420l140 -70M270 420l-140 -70M130 407l140 -70M270 407l-140 -70M130 394l140 -70M270 394l-140 -70M130 381l140 -70M270 381l-140 -70M130 368l140 -70M270 368l-140 -70M130 355l140 -70M270 355l-140 -70M130 342l140 -70M270 342l-140 -70M130 329l140 -70M270 329l-140 -70M130 316l140 -70M270 316l-140 -70M130 303l140 -70M270 303l-140 -70M130 290l140 -70M270 290l-140 -70M130 277l140 -70M270 277l-140 -70M130 264l140 -70M270 264l-140 -70M130 251l140 -70M270 251l-140 -70M130 238l140 -70M270 238l-140 -70M130 225l140 -70M270 225l-140 -70M130 212l140 -70M270 212l-140 -70M130 199l140 -70M270 199l-140 -70M130 186l140 -70M270 186l-140 -70M130 173l140 -70M270 173l-140 -70M130 160l140 -70M270 160l-140 -70M130 147l140 -70M270 147l-140 -70M130 134l140 -70M270 134l-140 -70M130 121l140 -70M270 121l-140 -70M130 108l140 -70M270 108l-140 -70M130 95l140 -70M270 95l-140 -70M130 82l140 -70M270 82l-140 -70M130 69l140 -70M270 69l-140 -70" stroke="#ffb7a3" stroke-width=".8" opacity=".55"/></g>
+      <path fill="#8f1d0f" d="M161 299h78v6h-78zM178 241h44v5h-44zM193 81h14v4h-14z"/>
+      <path fill="#d9482f" d="M0 364Q110 350 210 359T400 356V404H0z"/>
+      <g fill="#fff1ea"><circle cx="34.0" cy="373.0" r="3.6"/><circle cx="38.8" cy="376.5" r="3.6"/><circle cx="36.9" cy="382.0" r="3.6"/><circle cx="31.1" cy="382.0" r="3.6"/><circle cx="29.2" cy="376.5" r="3.6"/><circle cx="74.0" cy="384.0" r="4.3"/><circle cx="79.7" cy="388.1" r="4.3"/><circle cx="77.5" cy="394.9" r="4.3"/><circle cx="70.5" cy="394.9" r="4.3"/><circle cx="68.3" cy="388.1" r="4.3"/><circle cx="150.0" cy="379.0" r="3.6"/><circle cx="154.8" cy="382.5" r="3.6"/><circle cx="152.9" cy="388.0" r="3.6"/><circle cx="147.1" cy="388.0" r="3.6"/><circle cx="145.2" cy="382.5" r="3.6"/><circle cx="205.0" cy="386.0" r="4.3"/><circle cx="210.7" cy="390.1" r="4.3"/><circle cx="208.5" cy="396.9" r="4.3"/><circle cx="201.5" cy="396.9" r="4.3"/><circle cx="199.3" cy="390.1" r="4.3"/><circle cx="292.0" cy="377.5" r="4.0"/><circle cx="297.2" cy="381.3" r="4.0"/><circle cx="295.2" cy="387.4" r="4.0"/><circle cx="288.8" cy="387.4" r="4.0"/><circle cx="286.8" cy="381.3" r="4.0"/><circle cx="338.0" cy="386.0" r="4.3"/><circle cx="343.7" cy="390.1" r="4.3"/><circle cx="341.5" cy="396.9" r="4.3"/><circle cx="334.5" cy="396.9" r="4.3"/><circle cx="332.3" cy="390.1" r="4.3"/><circle cx="376.0" cy="371.5" r="3.2"/><circle cx="380.3" cy="374.6" r="3.2"/><circle cx="378.6" cy="379.6" r="3.2"/><circle cx="373.4" cy="379.6" r="3.2"/><circle cx="371.7" cy="374.6" r="3.2"/></g><g fill="#d92a14"><circle cx="34" cy="378" r="2.1"/><circle cx="74" cy="390" r="2.5"/><circle cx="150" cy="384" r="2.1"/><circle cx="205" cy="392" r="2.5"/><circle cx="292" cy="383" r="2.3"/><circle cx="338" cy="392" r="2.5"/><circle cx="376" cy="376" r="1.9"/></g>
+      <g fill="none" stroke-linejoin="round"><use href="#strip" stroke="#2b0a10" stroke-width="14"/><use href="#strip" stroke="#fffaf7" stroke-width="12"/></g>
+      <text class="typed" font-size="9.5" dy="3.2"><textPath href="#strip" startOffset="3">107407145966578718199287454659465988083155314144669764279495380813343948126471865246428196985999612958818409267718855524670381756853004</textPath></text>
+    </svg>
+  </div>
+</section>
 
 <section id="tale">
   <div class="intro"><h2>Her story</h2>
@@ -91,11 +111,12 @@
 </section>
 
 <section id="carry" class="part">
-  <div class="intro"><h2>Find a prime yourself</h2>
-  <div><p>The full-size model takes 2,499 primes, and <span id="free">most</span> haven’t been found yet. Your browser can find one in about two minutes<span class="wide">, and you can put your name on it</span>.</p>
+  <div class="intro"><h2>Help with the full-size one</h2>
+  <div><p>The prime above is already found. This is a separate search, for the full-size model. It’s split across 2,499 other primes, and <span id="free">most</span> are still missing. Your browser can find one in about two minutes<span class="wide">, and you can put your name on it</span>.</p>
   <!-- To stop inviting people to the search, add the word hidden after id="part". -->
   <a id="part" class="solid" href="join/index.html">Find a prime</a></div></div>
   <a id="book" href="join/index.html" tabindex="-1" aria-hidden="true"><canvas id="pages"></canvas></a>
+  <p id="key">Each square is a prime. Red ones are found.</p>
 </section>
 
 <section id="own" class="block">
@@ -139,6 +160,6 @@
 <script src="rows.js"></script>
 <script src="mine.js"></script>
 <script src="join/config.js"></script>
-<script src="page.js"></script>
+<script src="page.js?3"></script>
 </body>
 </html>
