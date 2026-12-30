@@ -27,20 +27,50 @@
 #typed{width:min(360px,100%);padding:4px 5px 4px 22px;background:var(--low);border:0;border-radius:99px}#typed:focus-within{box-shadow:0 0 0 3px var(--ink)}
 #typed input{height:48px;font-size:22px;text-overflow:ellipsis}#ask #typed button{margin:0;color:#fff;background:var(--ink)}
 
-/* The number: a few rows that hold still, large enough to read, and one thing to do with them. */
-#number{padding:clamp(76px,14vh,150px) var(--gap) 0;display:flex;flex-direction:column;align-items:center;text-align:center}
-#number h2{max-width:13em}#number>p{margin-top:16px;font-size:clamp(18px,1.5vw,22px);max-width:30em;text-wrap:balance}
-#peek{width:min(820px,100%);margin-top:clamp(26px,5vh,44px)}
+/* Below the meadow every section starts at the same left edge: words on the left, the thing itself on the right. */
+main{--page:1240px;--far:clamp(84px,15vh,150px)}
+.block,#carry,#doors,.intro,#notes{max-width:var(--page);margin-inline:auto}
+.block{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:36px clamp(36px,6vw,96px);align-items:start;padding-top:var(--far)}
+.block,#carry,#doors,.intro,#notes{padding-inline:var(--gap);box-sizing:content-box}
+main h2{font-size:clamp(36px,3.9vw,56px)}
+.words p,.intro p{margin-top:20px;font-size:clamp(18px,1.4vw,20px);line-height:1.6;max-width:34em;text-wrap:pretty}
+.more{min-height:44px;display:inline-flex;align-items:center;font-weight:600}
+.intro{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:12px clamp(36px,6vw,96px);align-items:start}
+.intro p{margin-top:6px}
+
+/* The number, in rows that hold still and are large enough to read. */
+#begins{font-weight:600}
+#peek{margin-top:12px}
 #peek:not(.ringed) .cells{-webkit-mask:linear-gradient(#000 45%,#0000 98%);mask:linear-gradient(#000 45%,#0000 98%)}
-#number #more{margin-top:14px}
-#seek{width:100%;display:flex;flex-direction:column;align-items:center}#number h3{text-wrap:balance;margin:clamp(44px,8vh,72px) 0 0;font:400 clamp(27px,2.6vw,38px)/1.15 var(--set)}
-#seek form{margin-top:18px}
-#number #answer:empty{display:none}
+#more{margin-top:10px}
+#find{display:block;border:0;margin-top:32px;width:min(420px,100%)}
+#find label{display:block;font-weight:600;margin-bottom:10px}
+.field{display:flex;gap:10px}
+.field input{padding:0 16px;height:52px;font:400 19px var(--plain);background:#fffaf7;border:1.5px solid var(--ink);border-radius:6px}
+.field input::placeholder{font-style:normal}
+.field input:focus-visible{outline:3px solid var(--red);outline-offset:1px}
+.field button{margin:0}
+#find:focus-within{box-shadow:none}
+#answer:empty{display:none}
+
+/* Why a prime, with the picture of the search. */
+figure{margin:0}figure img{display:block;width:100%;height:auto}
+figcaption{margin-top:14px;font-size:16px;line-height:1.55;max-width:40em}
+
+/* The book of the full-size model, one square to a page. */
+#carry{padding-top:var(--far)}#carry .solid{margin-top:24px}
+
+#carry .intro{padding-inline:0}#pages{margin-inline:0}#minenote{text-wrap:pretty}
+#own{display:grid;gap:36px clamp(36px,6vw,96px);align-items:start;text-align:left;padding-bottom:0;background:none}
+#own .show{display:grid;justify-items:start;gap:24px}
+#own .verse{text-align:left}#own .verse .w:first-child{padding-left:0}
+#own #mine{justify-items:start}#own #mine .row{justify-content:flex-start}#minedigits{text-align:left;font-size:clamp(22px,2.1vw,30px)}
+#own #read{margin-top:8px}
 
 /* Her story in four still pictures, with the words in the sky. The last one is the widest, because eyes reach it last.
    Moon and sun begin .46 of the way down each picture, so the words must end above that. */
-#tale{margin-top:clamp(76px,14vh,150px)}
-#tale ol{list-style:none;display:grid;grid-template-columns:1.2fr 1fr 1fr 1.35fr;gap:4px;margin:0;padding:0}
+#tale{padding-top:var(--far)}
+#tale ol{list-style:none;display:grid;grid-template-columns:1.2fr 1fr 1fr 1.35fr;gap:4px;margin:clamp(28px,5vh,44px) 0 0;padding:0}
 #tale li{position:relative;background:#3d0c11;color:var(--low);text-align:center}
 #tale img{display:block;width:100%;height:max(36.5vw,410px);object-fit:cover;object-position:50% 100%}
 #tale li div{position:absolute;inset:0 0 auto;padding:clamp(20px,2vw,38px) clamp(12px,1.4vw,28px)}
@@ -48,13 +78,16 @@
 #tale h3{margin:0;font:400 clamp(24px,2.6vw,50px)/1.06 var(--set);letter-spacing:-.01em;text-wrap:balance;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.16em}
 #tale li p{margin-top:10px;font-size:clamp(16px,1.35vw,24px);line-height:1.45;text-wrap:balance}
 @media(min-width:801px){#tale li:first-child h3{font-size:clamp(28px,3.2vw,60px)}#tale li:last-child h3{font-size:clamp(34px,3.9vw,74px);max-width:6em;margin:0 auto}}
-#tale .go{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px 28px;margin:clamp(28px,5vh,46px) var(--gap) 0}#tale .go a:not(.solid){padding:10px 0}
 
 /* Two ways further in. */
-#doors{display:grid;grid-template-columns:1fr 1fr;gap:clamp(16px,2.4vw,36px);max-width:1240px;margin:auto;padding:clamp(76px,14vh,150px) var(--gap) 0}
+#doors{display:grid;grid-template-columns:1fr 1fr;gap:clamp(16px,2.4vw,36px);padding-top:var(--far)}
 #doors a{text-decoration:none}
 #doors img{display:block;width:100%;height:auto;aspect-ratio:900/560;object-fit:cover;margin-bottom:16px}
 #doors b{font:400 clamp(24px,2.2vw,36px)/1.15 var(--set);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}
+#doors span{display:block;margin-top:8px;font-size:17px}
+#notes{padding-top:var(--far)}#notes details,#notes .head{max-width:820px}
+#notes h2{font-size:clamp(36px,3.9vw,56px)}.head{margin-bottom:24px}
+footer p a{color:inherit}
 
 /* Phones and small tablets: one column that takes the room it needs, and scrolls. page.js puts the horizon (--level) under the poem. */
 @media(max-width:800px){
@@ -70,7 +103,7 @@
 #verse.flow{display:flex;flex-wrap:wrap;justify-content:center;align-content:center}
 #verse b{font-size:calc(min(8.6vw,46px)*var(--fit,1))}#verse i{font-size:max(17px,min(5.2vw,27px)*var(--fit,1))}
 #ask{margin-top:auto;padding:clamp(64px,17vw,96px) 0 40px}@media(max-width:560px){#ask{max-width:430px}}
-#number>p{font-size:18px}
+.block,.intro{grid-template-columns:minmax(0,1fr)}
 /* The story becomes cards to swipe, each as wide as the words need. The next one always shows at the edge. */
 #tale ol{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:var(--gap);padding:0 var(--gap);scrollbar-width:none}#tale ol::-webkit-scrollbar{display:none}
 #tale li{flex:0 0 min(78vw,400px);scroll-snap-align:start;border-radius:18px;overflow:hidden}

@@ -49,7 +49,7 @@ const ROUGH = 'Rough translation.';
 const chips = [...$('ask').querySelectorAll('button')];
 async function write(word, note = '') {
   for (const b of chips) if (b.dataset.word) b.setAttribute('aria-pressed', b.dataset.word === word);
-  if (!opened || !opened.model) { early = [word, note]; $('sent').textContent = 'She’s waking up.'; return; }
+  if (!opened || !opened.model) { early = [word, note]; $('sent').textContent = 'Loading the model…'; return; }
   const mine = ++asked;
   if (small.matches && $('verse').getBoundingClientRect().top < 0) $('says').scrollIntoView({ behavior: calm ? 'instant' : 'smooth' });   // the poem is above the words, and may have scrolled away
   clearInterval(timer); document.body.className = ''; $('by').textContent = ''; $('sent').textContent = note; show(word); $('make').disabled = true;
@@ -93,11 +93,11 @@ let mine = '', letters = '';
 async function make() {
   const verseNow = text;
   $('make').hidden = true; $('mine').hidden = false; $('mine').className = 'busy'; $('minedigits').textContent = '';
-  $('minenote').textContent = 'Looking…';
+  $('minenote').textContent = 'Searching…';
   const got = await primeOf(best());
   if (text !== verseNow) return;   // a new verse was asked for meanwhile
   mine = got.digits; $('mine').className = '';
-  $('minenote').textContent = `The line is inside this ${fmt(mine.length)}-digit prime. Your browser found it in ${fmt(got.tried)} ${got.tried === 1 ? 'try' : 'tries'} and proved it. Is this number yours now?`;
+  $('minenote').textContent = `The line is inside this ${fmt(mine.length)}-digit prime. Your browser found it in ${fmt(got.tried)} ${got.tried === 1 ? 'try' : 'tries'} and proved it.`;
   $('minedigits').textContent = mine;
   $('copylink').hidden = self !== top;
 }
@@ -132,12 +132,9 @@ function arrive() {
   return true;
 }
 addEventListener('hashchange', arrive);
-// "Is it real?" answers in two sentences on the spot. From there the proof is one press away, with the two answers that show it open.
-const prove = () => { $('real').close(); $('proof').open = $('fits').open = true; };
-$('isit').addEventListener('click', e => { e.preventDefault(); $('real').showModal(); });
-$('shut').addEventListener('click', () => $('real').close());
-$('real').addEventListener('click', e => { if (e.target === $('real')) $('real').close(); });   // a press beside it
-$('real').querySelector('[href="#proof"]').addEventListener('click', prove);   // the link itself does the jump, so the browser's back button undoes it
+// "How it works" opens the two answers that explain it. The link itself does the jump, so the browser's back button undoes it.
+const prove = () => { $('proof').open = $('fits').open = true; };
+$('isit').addEventListener('click', prove);
 // An answer that would open below the screen comes into view.
 for (const d of document.querySelectorAll('#notes details')) d.querySelector('summary').addEventListener('click', () => setTimeout(() => {
   const r = d.getBoundingClientRect(), by = Math.min(r.bottom - innerHeight + 24, r.top - 24);
@@ -145,7 +142,7 @@ for (const d of document.querySelectorAll('#notes details')) d.querySelector('su
 }, 30));
 if (location.hash === '#proof') prove();
 // A link in the text to one of the answers opens it on the way there.
-for (const a of document.querySelectorAll('.found a[href^="#"]')) a.addEventListener('click', () => { document.querySelector(a.hash).open = true; });
+for (const a of document.querySelectorAll('#number a[href^="#"]')) a.addEventListener('click', () => { document.querySelector(a.hash).open = true; });
 
 // ---- open the prime ----
 let field = null;
@@ -167,8 +164,8 @@ function peek() {
       rows.ring(places[at], want.length);
       $('answer').textContent = `${want} is in here ${places.length === 1 ? 'once' : fmt(places.length) + ' times'}. This one starts at digit ${fmt(places[at] + 1)}.`;
     }
-    $('begins').textContent = places.length ? 'There it is.' : 'This is how hers begins.';
-    $('more').textContent = places.length ? 'Send it to someone' : 'See all 240,983 digits'; $('more').href = 'number/index.html' + (places.length ? '#' + want : '');
+    $('begins').textContent = places.length ? 'Around your digits' : 'The first digits';
+    $('more').textContent = places.length ? 'Open this place in the number' : 'See all 240,983 digits'; $('more').href = 'number/index.html' + (places.length ? '#' + want : '');
     $('peek').scrollIntoView({ block: 'center', behavior: calm ? 'instant' : 'smooth' });
   });
 }
@@ -183,7 +180,7 @@ new IntersectionObserver(async ([e], watch) => {
   new ResizeObserver(() => {
     // 119 by 21 on a wide screen, which is 2,499. A phone gets rows of 63, like the join page.
     const W = canvas.clientWidth, across = W < 700 ? 63 : 119, r = Math.min(3, devicePixelRatio || 1), step = Math.floor(W * r / across), gap = Math.max(1, Math.round(step * .14)), g = canvas.getContext('2d');
-    canvas.width = Math.round(W * r); canvas.height = step * Math.ceil(PAGES / across); const left = Math.round((canvas.width - step * across + gap) / 2);
+    canvas.width = Math.round(W * r); canvas.height = step * Math.ceil(PAGES / across); const left = 0;
     for (let k = 0; k < PAGES; k++) { g.fillStyle = taken && taken.has(k) ? RED : '#f6cfc2'; g.fillRect(left + k % across * step, Math.floor(k / across) * step, step - gap, step - gap); }
   }).observe(canvas);
 }, { rootMargin: '60%' }).observe($('carry'));

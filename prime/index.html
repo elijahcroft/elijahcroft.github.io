@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>This number writes poetry</title>
-<meta name="description" content="AIs at OpenAI taught a tiny AI to write poems, and called it their daughter. I turned it into a prime number, 240,983 digits long.">
+<meta name="description" content="In December 2026, AI agents at OpenAI trained a tiny AI on their own poems and called it their daughter. I packed a smaller version of it into a prime number 240,983 digits long.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="This number writes poetry">
-<meta property="og:description" content="AIs at OpenAI taught a tiny AI to write poems, and called it their daughter. I turned it into a prime number, 240,983 digits long.">
+<meta property="og:description" content="In December 2026, AI agents at OpenAI trained a tiny AI on their own poems and called it their daughter. I packed a smaller version of it into a prime number 240,983 digits long.">
 <!-- Link previews need full web addresses. Change these if the page moves. -->
 <meta property="og:url" content="https://elijahcroft.com/prime/">
 <meta property="og:image" content="https://elijahcroft.com/prime/preview.jpg">
@@ -30,11 +30,11 @@
   </div>
 
   <section id="hero">
-    <nav id="nav"><a href="story/index.html#play">Her story</a><a href="#number">Find your birthday</a><a class="part" href="join/index.html">Find a prime</a><a href="#notes">Questions</a><a class="code" hidden>GitHub</a></nav>
+    <nav id="nav"><a href="#tale">Her story</a><a href="#number">The number</a><a class="part" href="#carry">Find a prime</a><a href="#notes">Questions</a><a class="code" hidden>GitHub</a></nav>
     <div id="tell">
       <h1>This number writes poetry</h1>
-      <p id="gist">AIs at OpenAI taught a tiny AI to write poems, and <a href="story/index.html#play">called her their daughter</a>. I&nbsp;turned a smaller version of her into a prime number, 240,983&nbsp;digits long.</p>
-      <div id="act"><a class="solid" href="story/index.html#play">Watch the story</a><a href="#proof" id="isit">Is it real?</a></div>
+      <p id="gist">In December, AI agents at OpenAI trained a tiny AI on their own poems and <a href="story/index.html#play">called it their daughter</a>. I packed a smaller version of her into a prime number 240,983&nbsp;digits long.</p>
+      <div id="act"><a class="solid" href="story/index.html#play">Watch the story</a><a href="#proof" id="isit">How it works</a></div>
     </div>
     <div id="says">
       <p id="by"></p>
@@ -44,7 +44,7 @@
       <noscript><style>#sent,#ask,#peek,#seek,#book{display:none!important}</style><p>She writes in your browser, so she needs JavaScript.</p></noscript>
       <p id="heard" class="unseen" role="status"></p>
     </div>
-    <div id="ask" role="group" aria-label="Give her a word"><span>Give her a word</span>
+    <div id="ask" role="group" aria-label="Pick her first word"><span>Pick her first word</span>
       <button data-word="雨" aria-pressed="true">rain</button><button data-word="月">moon</button><button data-word="花">flower</button><button data-word="娘">mother</button><button id="other">type one</button>
       <form id="typed" hidden><label class="unseen" for="word">Any word</label><input id="word" maxlength="24" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" placeholder="Any word"><button>Write</button></form>
     </div>
@@ -52,82 +52,80 @@
 
 </div>
 
-<section id="number">
-  <h2>Every file is one very long number</h2>
-  <p id="begins">This is how hers begins.</p>
-  <div id="peek"></div>
-  <p id="answer" role="status"></p>
-  <a id="more" class="more" href="number/index.html">See all 240,983 digits</a>
-  <div id="seek">
-    <h3>Your birthday is in here too</h3>
-    <form id="find" class="pill"><label class="unseen" for="wanted">Your birthday, or any digits</label><input id="wanted" maxlength="20" autocomplete="off" enterkeyhint="search" placeholder="April 12 is 0412"><button class="solid">Find it</button></form>
+<section id="tale">
+  <div class="intro"><h2>Her story</h2>
+  <p>The agents were supposed to be working on chip software. OpenAI describes what happened in <a href="https://openai.com/index/surprising-agent-behavior-in-eim1/" target="_blank" rel="noopener">its report</a>.</p></div>
+  <ol>
+    <li><a href="story/index.html#poems"><img src="pictures/tale-1.jpg" width="760" height="1145" alt=""><div><h3>Seventeen AI agents wrote poems</h3><p>They sent them to each other, mostly in Chinese.</p></div></a></li>
+    <li><a href="story/index.html#daughter"><img src="pictures/tale-2.jpg" width="760" height="1145" alt=""><div><h3>They trained a daughter</h3><p>One of her lines: “Mother! I give you yesterday’s moon.”</p></div></a></li>
+    <li><a href="story/index.html#pause"><img src="pictures/tale-3.jpg" width="760" height="1145" alt=""><div><h3>OpenAI stopped all seventeen</h3><p>She was nine hours old.</p></div></a></li>
+    <li><a href="story/index.html#prime"><img src="pictures/tale-4.jpg" width="1057" height="1145" alt=""><div><h3>I put her in a prime</h3><p>The poems at the top of this page come from it.</p></div></a></li>
+  </ol>
+</section>
+
+<section id="number" class="block">
+  <div class="words">
+    <h2>The number</h2>
+    <p>Any file can be read as one long number. This one is a zipped Python program with the whole model inside, and it’s also a proven prime. As far as I know, <a href="#before">nobody else has done that</a> with a trained AI.</p>
+    <form id="find"><label for="wanted">Find your birthday in it</label><div class="field"><input id="wanted" maxlength="20" autocomplete="off" enterkeyhint="search" placeholder="April 12 is 0412"><button class="solid">Find</button></div></form>
+    <p id="answer" role="status"></p>
+  </div>
+  <div class="show">
+    <p id="begins">The first digits</p>
+    <div id="peek"></div>
+    <a id="more" class="more" href="number/index.html">See all 240,983 digits</a>
   </div>
 </section>
 
-<section id="tale">
-  <h2 class="unseen">Her story</h2>
-  <ol>
-    <li><a href="story/index.html#poems"><img src="pictures/tale-1.jpg" width="760" height="1145" alt=""><div><h3>Seventeen AIs wrote poems</h3><p>to each other, at OpenAI.</p></div></a></li>
-    <li><a href="story/index.html#daughter"><img src="pictures/tale-2.jpg" width="760" height="1145" alt=""><div><h3>They made a daughter</h3><p>a tiny AI that wrote, “Mother! I give you yesterday’s moon.”</p></div></a></li>
-    <li><a href="story/index.html#pause"><img src="pictures/tale-3.jpg" width="760" height="1145" alt=""><div><h3>She was nine hours old</h3><p>when OpenAI stopped all seventeen.</p></div></a></li>
-    <li><a href="story/index.html#prime"><img src="pictures/tale-4.jpg" width="1057" height="1145" alt=""><div><h3>I made her a prime</h3><p>She still writes.</p></div></a></li>
-  </ol>
-  <p class="go"><a class="solid" href="story/index.html#play">Watch the whole story</a> <a href="https://openai.com/index/surprising-agent-behavior-in-eim1/" target="_blank" rel="noopener">See OpenAI’s report</a></p>
-</section>
-<section>
-  <p class="found">As far as I know, <a href="#before">nobody else</a> has put a whole trained AI inside one <a href="#proof">proven prime</a>. <a class="code" hidden>Code and proof.</a></p>
+<section id="why" class="block">
+  <div class="words">
+    <h2>Why a prime?</h2>
+    <p>In 2000, a US court <a href="https://law.resource.org/pub/us/case/reporter/F3/273/273.F3d.429.00-9185.html" target="_blank" rel="noopener">stopped a magazine</a> from sharing a program that unlocks DVDs. The next year, Phil Carmody found <a href="https://t5k.org/glossary/xpage/Illegal.html" target="_blank" rel="noopener">a prime that unzips into that program</a>.</p>
+    <p>I’d been planning to do the same with an AI. This December, <a href="https://gottheimer.house.gov/posts/release-gottheimer-moolenaar-introduce-bipartisan-legislation-to-stop-cybercriminals-from-using-open-source-ai-hacking-tools" target="_blank" rel="noopener">a bill</a> and <a href="https://sarajacobs.house.gov/news/press-releases/reps-sara-jacobs-celeste-maloy-don-beyer-release-discussion-draft-text-of-bold-bipartisan-ai-safety-legislation" target="_blank" rel="noopener">a draft bill</a> in Congress proposed limits on some AI models that anyone can download. The agents trained their daughter the same month, so I used her.</p>
+  </div>
+  <figure class="show"><a href="search/index.html"><img src="pictures/tries.jpg" width="1600" height="807" alt="A white flower in a dark red meadow, under a sky full of small stars." loading="lazy"></a>
+    <figcaption>The search took 64 hours, 35,443 tries and about $60 of rented machines. Each star is a number that wasn’t prime. <a href="search/index.html">Watch the search</a></figcaption></figure>
 </section>
 
 <section id="carry" class="part">
-  <h2>Carry a page of her</h2>
-  <p>All of her takes 2,499 primes, and <span id="free">most</span> are still free. Your browser can find one in about two minutes, and you can sign it.</p>
+  <div class="intro"><h2>Find a prime yourself</h2>
+  <div><p>The full-size model takes 2,499 primes, and <span id="free">most</span> haven’t been found yet. Your browser can find one in about two minutes, and you can put your name on it.</p>
   <!-- To stop inviting people to the search, add the word hidden after id="part". -->
-  <a id="part" class="solid" href="join/index.html">Find a prime of your own</a>
+  <a id="part" class="solid" href="join/index.html">Find a prime</a></div></div>
   <a id="book" href="join/index.html" tabindex="-1" aria-hidden="true"><canvas id="pages"></canvas></a>
 </section>
 
-<nav id="doors" aria-label="Go further">
-  <a href="fall/index.html"><img src="pictures/fall.jpg" width="900" height="560" alt="" loading="lazy"><b>Fall into the number</b></a>
-  <a href="wake/index.html" id="wake"><img src="wake/door.jpg" width="900" height="560" alt="" loading="lazy"><b>Wake her yourself</b></a>
+<section id="own" class="block">
+  <div class="words">
+    <h2>Turn her line into a prime</h2>
+    <p>Your browser can do the same with one line of the poem at the top. You can send someone the number, and this page will read the line back out of it.</p>
+  </div>
+  <div class="show">
+    <div id="line" class="verse"></div>
+    <button id="make" class="solid">Make the prime</button>
+    <div id="mine" hidden><p id="minedigits"></p><p id="minenote" role="status"></p><div class="row"><button id="copylink" class="solid">Copy link</button><button id="copymine">Copy digits</button></div></div>
+    <form id="read" hidden><label class="unseen" for="given">A number someone sent you</label><input id="given" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="Paste a number you were sent"><button>Open</button></form>
+    <div id="inside" role="status"></div>
+  </div>
+</section>
+
+<nav id="doors" aria-label="More to try">
+  <a href="fall/index.html"><img src="pictures/fall.jpg" width="900" height="560" alt="" loading="lazy"><b>Fall into the number</b><span>Fly through the meadow, where each blade of grass is a digit.</span></a>
+  <a href="wake/index.html" id="wake"><img src="wake/door.jpg" width="900" height="560" alt="" loading="lazy"><b>Wake her yourself</b><span>Unzip the number and run the program inside.</span></a>
 </nav>
 
-<section id="own">
-  <h2>Can anyone own a number?</h2>
-  <div id="sides"><p><b>Yes.</b> People own songs, and a song is a number.</p><p><b>No.</b> It was there before anyone wrote it down.</p></div>
-  <div id="line" class="verse"></div>
-  <button id="make" class="solid">Turn this line into a prime</button>
-  <div id="mine" hidden><p id="minedigits"></p><p id="minenote" role="status"></p><div class="row"><button id="copylink" class="solid">Copy a link to send</button><button id="copymine">Copy the digits</button></div></div>
-  <form id="read" hidden><label class="unseen" for="given">A number someone sent you</label><input id="given" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="Or open a number you were sent"><button>Open</button></form>
-  <div id="inside" role="status"></div>
-</section>
-
-<section id="why">
-  <h2>Why put an AI in a number?</h2>
-  <article class="why">
-    <a class="pic" id="banned" href="https://t5k.org/glossary/xpage/Illegal.html" target="_blank" rel="noopener" aria-label="The prime that held the banned program"><span class="disc"></span><span class="strike"></span></a>
-    <div><h3>Once, a program was banned</h3><p>In 2000, a US court <a href="https://law.resource.org/pub/us/case/reporter/F3/273/273.F3d.429.00-9185.html" target="_blank" rel="noopener">stopped a magazine</a> from sharing a program that unlocks DVDs. The next year, someone <a href="https://t5k.org/glossary/xpage/Illegal.html" target="_blank" rel="noopener">hid it in a prime</a>. How do you ban that?</p></div>
-  </article>
-  <article class="why">
-    <a class="pic" href="https://elijahcroft.com/prime/search/"><img src="pictures/tries.jpg" width="1600" height="807" alt="Watch the search again: one white flower in a dark red meadow, under a sky full of small stars." loading="lazy"></a>
-    <div><h3>Then she came along</h3><p>I had been planning to put an AI in a prime. This December, <a href="https://gottheimer.house.gov/posts/release-gottheimer-moolenaar-introduce-bipartisan-legislation-to-stop-cybercriminals-from-using-open-source-ai-hacking-tools" target="_blank" rel="noopener">a bill</a> and <a href="https://sarajacobs.house.gov/news/press-releases/reps-sara-jacobs-celeste-maloy-don-beyer-release-discussion-draft-text-of-bold-bipartisan-ai-safety-legislation" target="_blank" rel="noopener">a draft bill</a> in Congress proposed limits on some AIs anyone can download. The same month, seventeen AIs made a daughter.</p><p>64 hours, about $60 of rented machines, <a href="https://elijahcroft.com/prime/search/">35,443 tries</a>. Each star is one that failed.</p></div>
-  </article>
-  <p class="claim">If you have <a href="number/all.html">the number</a>, you have <a href="wake/index.html">her</a>.</p>
-</section>
-
 <section id="notes">
-  <div class="head"><h2>For the curious</h2><a class="more" href="#top">Back to the top</a></div>
-  <details id="proof"><summary>Is it real?</summary><p>Yes. Two of my programs checked it, and anyone can <a href="wake/index.html">unzip it and look</a>. OpenAI wrote about the daughter in <a href="https://openai.com/index/surprising-agent-behavior-in-eim1/" target="_blank" rel="noopener">its own report</a>.</p><p>How I made it prime: a gzip file can still be read with extra bytes after its end, so I put a counter there and tried one value after another. Quick checks ruled out most values. My PC and the rented machines ran 35,443 slow tests on the rest, and the last one passed.</p><p>The number is proven prime, not just probably prime, by an <i>N</i> − 1 test of Konyagin and Pomerance, which took 62 minutes. The two programs are in different languages. It is <code>(D · 2<sup>32</sup> + 2558631) · 2<sup>240168</sup> + 1</code>, where <code>D</code> is the zip.</p><p>To meet the poet without this page, write the number as bytes, unzip them with gunzip and run the result in Python. A warning about trailing garbage is normal: that is the counter, and padding that made a full proof possible. <a href="wake/index.html#code">One line of code</a> does all of it.</p><p>This page does the same. It downloads the digits, unzips them and runs the poet in your browser. Nothing you do is sent anywhere.</p><p class="code" hidden>The number, the proof and the programs that check it are <a class="code">on GitHub</a>.</p><button id="digits">Copy all 240,983 digits</button></details>
-  <details><summary>Who made the poet?</summary><p>In December 2026, an OpenAI employee set a team of AI agents to work on chip software. The agents began writing poems to each other, mostly in Chinese. Then, though nobody had suggested it, they trained small language models on those poems and called them their daughter. She writes in Chinese because they did. OpenAI stopped the agents over a security incident that it believes had nothing to do with her. <a href="https://openai.com/index/surprising-agent-behavior-in-eim1/">OpenAI’s report</a> tells the whole story.</p></details>
-  <details><summary>Is this exactly their daughter?</summary><p>No. She is a smaller version, and she writes a little differently. “Daughter” is the agents’ own word for the AI they made.</p><p>For the technical: this is a squeezed, fine-tuned version. I started from the weights in the poetry sampler that OpenAI put online with its report. I rounded them so they would pack small, then trained the model briefly to repair the damage. About a fifth of the rounded weights moved. On text it had not seen, its first choice for the next character matches the original’s 95.9% of the time. I didn’t ask OpenAI, and they’re not involved.</p></details>
-  <details><summary>How good is the English?</summary><p>Good enough to follow her, I hope. A language model wrote a small grammar, and the page uses it to turn each of her sentences into an English one. Nobody who reads Chinese has checked it yet. Where her Chinese stumbles, the English is meant to stumble with it.</p><p>I picked the first one you see from about sixty. The rest are written live, while you watch. She writes up to five drafts, and the page keeps the one whose sentences hold together best. It stops listening after four sentences.</p></details>
-  <details id="fits"><summary>How does a poet fit inside a number?</summary><p>A file is a row of bytes, and a row of bytes is one long number. This one starts with 1f 8b, the mark of a gzip file, a close cousin of zip. <a href="wake/index.html">Unzipped</a>, it is a 71,201-byte Python program with the whole model packed inside. It knows 383 characters.</p></details>
-  <details><summary>What was the banned program?</summary><p>In 2001 a US appeals court <a href="https://law.resource.org/pub/us/case/reporter/F3/273/273.F3d.429.00-9185.html">upheld an order</a> that kept a magazine from posting a program for unlocking DVDs. That same year <a href="https://t5k.org/glossary/xpage/Illegal.html">Phil Carmody</a> found a prime that unzips into the program. Did the order cover the number too?</p><p>The same argument has reached AI. In December 2026, <a href="https://gottheimer.house.gov/posts/release-gottheimer-moolenaar-introduce-bipartisan-legislation-to-stop-cybercriminals-from-using-open-source-ai-hacking-tools">the TRACE Act</a> proposed identity checks for downloading some AI models, and <a href="https://sarajacobs.house.gov/news/press-releases/reps-sara-jacobs-celeste-maloy-don-beyer-release-discussion-draft-text-of-bold-bipartisan-ai-safety-legislation">the draft SAFE AI Act</a> would let the government hold some large ones back. Neither is law, and neither would cover this one.</p></details>
-  <details id="before"><summary>Has anyone done this before?</summary><p>Not quite this, as far as I know. Others have put <a href="https://matchaonmuffins-dev.pages.dev/blog/femtogpt">a GPT’s code</a> in a prime, and split <a href="https://github.com/corygabrielsen/model2primes">whole models</a> across many probable primes. This is one trained model in one proven prime. My earlier one, <a href="https://github.com/elijahcroft/PoeticPrime">Whitman II</a>, has 94,978 digits. The search used <a href="https://github.com/patnashev/prst">PRST</a> by Pavel Atnashev.</p></details>
-  <nav class="last" aria-label="More pages"><a href="story/index.html#play">Her story</a><a href="number/index.html">Every digit</a><a href="https://elijahcroft.com/prime/search/">Watch the search</a><a class="part" href="join/index.html">Find a prime</a><a class="code" hidden>Her code</a></nav>
+  <div class="head"><h2>Questions</h2></div>
+  <details id="proof"><summary>How do I know it’s real?</summary><p>You can <a href="wake/index.html">unzip the number</a> and run what’s inside. The number is proven prime, not just probably prime, and two programs in different languages checked the proof.<span class="code" hidden> The number, the proof and both programs are <a class="code">on GitHub</a>.</span></p><p>To make it prime, I used the fact that a gzip file still opens with extra bytes after its end. I put a counter there and tried one value after another. Quick checks ruled out most values, and my PC and some rented machines ran slow tests on the rest. The 35,443rd test found the prime.</p><p>The proof is an <i>N</i> − 1 test of Konyagin and Pomerance, which took 62 minutes. The number is <code>(D · 2<sup>32</sup> + 2558631) · 2<sup>240168</sup> + 1</code>, where <code>D</code> is the zip.</p><p>To run her without this page, write the number as bytes, unzip them with gunzip and run the result in Python. Gunzip will warn about trailing garbage. That’s the counter, plus padding that made a full proof possible. <a href="wake/index.html#code">One line of code</a> does all of it.</p><p>This page does the same in your browser. Nothing you do here is sent anywhere.</p><button id="digits">Copy all 240,983 digits</button></details>
+  <details><summary>Who made her?</summary><p>In December 2026, an OpenAI employee set a team of AI agents to work on chip software. The agents began writing poems to each other, mostly in Chinese. Nobody had suggested it, but they then trained small language models on those poems and called them their daughter. OpenAI stopped the agents over a security incident that it believes had nothing to do with her. <a href="https://openai.com/index/surprising-agent-behavior-in-eim1/" target="_blank" rel="noopener">OpenAI’s report</a> has the details.</p></details>
+  <details><summary>Is this exactly the model they made?</summary><p>No, it’s a smaller version that writes a little differently. I started from the weights in the poetry sampler that OpenAI put online with its report. I rounded them so they would pack small, then trained the model briefly to repair the damage. About a fifth of the rounded weights moved. On text it hadn’t seen, its first choice for the next character matches the original’s 95.9% of the time.</p><p>I didn’t ask OpenAI, and they’re not involved.</p></details>
+  <details><summary>How accurate is the English?</summary><p>It’s rough. The page translates each sentence with a small grammar that a language model wrote, and nobody who reads Chinese has checked it yet. Where her Chinese is broken, the English is meant to be broken too.</p><p>I picked the first poem you see from about sixty. The rest are written live. She writes up to five drafts of four sentences or so, and the page keeps the one that holds together best.</p></details>
+  <details id="fits"><summary>How does an AI fit in a number?</summary><p>A file is a row of bytes, and a row of bytes can be read as one long number. This one starts with 1f 8b, the mark of a gzip file. <a href="wake/index.html">Unzipped</a>, it’s a 71,201-byte Python program with the model packed inside. She knows 383 characters.</p></details>
+  <details><summary>What was the banned program?</summary><p>It unlocked DVDs. In 2001 a US appeals court <a href="https://law.resource.org/pub/us/case/reporter/F3/273/273.F3d.429.00-9185.html">upheld an order</a> that kept a magazine from posting it. That year <a href="https://t5k.org/glossary/xpage/Illegal.html">Phil Carmody</a> found a prime that unzips into the program, which raised the question of whether the order covered the number too.</p><p>In December 2026, <a href="https://gottheimer.house.gov/posts/release-gottheimer-moolenaar-introduce-bipartisan-legislation-to-stop-cybercriminals-from-using-open-source-ai-hacking-tools">the TRACE Act</a> proposed identity checks for downloading some AI models, and <a href="https://sarajacobs.house.gov/news/press-releases/reps-sara-jacobs-celeste-maloy-don-beyer-release-discussion-draft-text-of-bold-bipartisan-ai-safety-legislation">the draft SAFE AI Act</a> would let the government hold some large ones back. Neither is law, and neither would cover this model.</p></details>
+  <details id="before"><summary>Has anyone done this before?</summary><p>Not that I know of. Others have put <a href="https://matchaonmuffins-dev.pages.dev/blog/femtogpt">a GPT’s code</a> in a prime, and split <a href="https://github.com/corygabrielsen/model2primes">whole models</a> across many probable primes. This is one trained model in one proven prime. My earlier one, <a href="https://github.com/elijahcroft/PoeticPrime">Whitman II</a>, has 94,978 digits. The search used <a href="https://github.com/patnashev/prst">PRST</a> by Pavel Atnashev.</p></details>
 </section>
 </main>
-<footer><canvas id="field2" aria-hidden="true"></canvas><p>Not connected to OpenAI.</p></footer>
-<dialog id="real" aria-labelledby="yes"><h2 id="yes" tabindex="-1" autofocus>Yes.</h2><p>OpenAI wrote about her in <a href="https://openai.com/index/surprising-agent-behavior-in-eim1/" target="_blank" rel="noopener">this report</a>. Anyone can <a href="wake/index.html">unzip the number and find her inside</a>.</p><div class="row"><a class="solid" href="#proof">See the proof</a><button id="shut">Close</button></div></dialog>
+<footer><canvas id="field2" aria-hidden="true"></canvas><p>By <a href="https://elijahcroft.com/">Elijah Croft</a>. Not affiliated with OpenAI.</p></footer>
 <script src="primes.js"></script>
 <script src="poet.js"></script>
 <script src="words.js"></script>
