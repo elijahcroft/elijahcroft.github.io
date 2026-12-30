@@ -73,3 +73,12 @@ body{background:linear-gradient(var(--high),var(--low) 90vh) var(--low)}
 .line{display:inline-block;max-width:100%;padding:8px 14px;border-radius:10px;background:#fffc;font:500 17px/1.4 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere;user-select:all;unicode-bidi:isolate}
 #mine button.solid{color:#fff;background:var(--red);border-color:var(--red);border-radius:99px;padding:0 12px}
 #mine li{margin:6px 0}
+
+/* The same corners as the front page, and one thing on the screen at a time: the find replaces the invitation. */
+#head .solid,#leaf .solid,#name,#pre-name,.step,.line{border-radius:6px}
+#share{border-radius:6px}
+#head:has(#done:not([hidden]))>h1,#head:has(#done:not([hidden]))>.lead{display:none}
+#done h2{font-size:clamp(42px,6vw,72px)}
+#done>p{font-size:18px}#done .row{align-items:center}#done .row a,#done .row button{line-height:1.3;font-weight:600}
+#sign .row{flex-wrap:nowrap;width:min(420px,100%)}#name{flex:1;min-width:0}
+.step{border-width:1.5px}

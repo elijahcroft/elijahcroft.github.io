@@ -57,7 +57,7 @@ main h2{font-size:clamp(36px,3.9vw,56px)}
 
 
 /* The book of the full-size model, one square to a page. */
-#carry{padding-top:var(--far)}#carry .solid{margin-top:24px}
+#carry{padding-top:var(--far)}#carry .solid{margin-top:24px}#carry .busy{display:none}#carry #cost{margin-top:14px;font-size:16px}
 
 #carry .intro{padding-inline:0}#pages{margin-inline:0}#minenote{text-wrap:pretty}
 #own{display:grid;gap:36px clamp(36px,6vw,96px);align-items:start;text-align:left;padding-bottom:0;background:none}
@@ -105,7 +105,7 @@ footer p a{color:inherit}
 #by,#sent{font-size:15px}
 main{--far:72px}main h2,#notes h2{font-size:clamp(32px,9vw,44px)}main .solid,.field input{border-radius:6px}#key{font-size:15px}
 #number{gap:26px}#number .show,#look{grid-area:auto}#tower{width:calc(100% + 2*var(--gap));max-width:none;margin-inline:calc(-1*var(--gap))}
-.block,.intro{grid-template-columns:minmax(0,1fr)}.block{gap:28px}.intro{gap:0}
+.block,.intro{grid-template-columns:minmax(0,1fr)}.block{gap:28px}.intro,#why{gap:0}
 .words p,.intro p{margin-top:12px}
 #still{color:inherit;font-weight:600;padding-inline:var(--gap)}
 #still.phone{display:block}#still img{display:block;width:calc(100% + 2*var(--gap));height:auto;margin:26px calc(-1*var(--gap)) 16px}

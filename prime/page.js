@@ -143,6 +143,14 @@ function peek() {
     $(places.length ? 'peek' : 'answer').scrollIntoView({ block: 'center', behavior: calm ? 'instant' : 'smooth' });
   });
 }
+// The button starts the search right here, and it goes on while people read. See seek.js.
+const COST = $('cost').innerHTML;
+$('part').addEventListener('click', async e => {
+  if (e.ctrlKey || e.metaKey || e.shiftKey || !window.seek) return;
+  e.preventDefault(); if (!await seek()) location.href = $('part').href;
+});
+const searching = () => { const on = window.seeking?.(); $('part').classList.toggle('busy', !!on); $('cost').innerHTML = on === 'yes' ? 'Searching. Meanwhile, <a href="story/index.html#play">watch her story</a> or <a href="talk/index.html">talk to her</a>.' : on ? 'You found one. <a href="join/index.html#new-prime">See it</a>' : COST; };
+addEventListener('seeking', searching); searching();
 // The book of the full-size her: one square for each page, red once somebody has found its prime. The join page reads the same list.
 new IntersectionObserver(async ([e], watch) => {
   if (!e.isIntersecting) return;

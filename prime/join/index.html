@@ -20,7 +20,7 @@
 <link rel="preload" href="../fonts/hanken-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../fonts/hanken-grotesk-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../style.css">
-<link rel="stylesheet" href="join.css">
+<link rel="stylesheet" href="join.css?2">
 </head>
 <body>
 <a id="home" href="../index.html#carry">← Back</a>
@@ -41,8 +41,8 @@
   <p id="l-note" class="small" role="status"></p>
 </section>
 <header id="head">
-  <h1>Carry a page of her</h1>
-  <p class="lead">Your browser turns one page of her into a prime in about two minutes, and you can sign it.</p>
+  <h1>Find a prime</h1>
+  <p class="lead">Your browser turns one page of her into a prime, and you can put your name on it.</p>
 
   <div id="start-box">
     <div id="unsent" class="step" hidden>
@@ -53,12 +53,12 @@
       <p id="unsent-note" class="small" role="status"></p>
     </div>
     <noscript><p>Your browser does the searching, so this needs JavaScript.</p></noscript>
-    <p class="calm">Free. Nothing is installed. Close the tab and it stops.</p>
+    <p class="small">Usually a few minutes. Nothing is installed. You can look around the site while it runs, and it stops when you close the tab.</p>
     <div class="row"><input id="pre-name" class="name" maxlength="24" autocomplete="nickname" aria-label="Your name, to sign your page (optional)" placeholder="Your name (optional)"></div>
     <p id="pre-note" class="small" role="status"></p>
     <p class="small" id="auto-line" hidden>When it's found, it goes on the wall by itself.</p>
     <div class="row">
-      <button id="start" class="solid" disabled><span class="desk">Find my page</span><span class="phone">Find my page here</span></button>
+      <button id="start" class="solid" disabled><span class="desk">Find a prime</span><span class="phone">Find a prime here</span></button>
       <button id="share" class="solid phone">Send it to my laptop</button>
     </div>
     <p id="shared" class="small" role="status"></p>
@@ -69,16 +69,16 @@
     <p class="status" id="status">Opening your page…</p>
     <div class="meter"><div id="bar"></div></div>
     <p class="small" id="detail"></p>
-    <p class="small phone">Keep this page open. It pauses if you switch away.</p>
+    <p class="small phone">Keep this tab open. It pauses if you switch away.</p>
     <div class="row"><button id="show" class="phone">Show my square</button><button id="stop">Stop</button></div>
   </div>
 
   <div id="done" hidden>
-    <h2>Page <span id="d-page"></span> is a prime now.</h2>
-    <p>A <b id="d-digits"></b>-digit prime, proven in your browser.</p>
+    <h2>You found a prime</h2>
+    <p>It has <b id="d-digits"></b> digits and holds page <span id="d-page"></span> of her. Your browser proved it.</p>
     <p id="d-sent" role="status"></p>
     <form id="sign" hidden>
-      <div class="row"><input id="name" class="name" maxlength="24" autocomplete="nickname" aria-label="Your name or initials" placeholder="Your name or initials"><button id="sign-go" class="solid" type="submit">Sign it</button></div>
+      <div class="row"><input id="name" class="name" maxlength="24" autocomplete="nickname" aria-label="Your name or initials" placeholder="Your name"><button id="sign-go" class="solid" type="submit">Sign it</button></div>
       <p class="small" id="sign-small">Optional, and no account needed. Your name shows once it's approved.</p>
     </form>
     <div id="copy-box" class="step" hidden>
@@ -127,7 +127,7 @@
 </section>
 <footer class="plainfoot"><p>Not affiliated with OpenAI.</p></footer>
 <script src="config.js"></script>
-<script src="join.js"></script>
+<script src="join.js?3"></script>
 <script src="../back.js"></script>
 </body>
 </html>

@@ -20,7 +20,7 @@
 <link rel="preload" href="fonts/hanken-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/lxgw-wenkai-tc-daughter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="front.css?5">
+<link rel="stylesheet" href="front.css?6">
 </head>
 <body>
 <main>
@@ -80,9 +80,10 @@
 
 <section id="carry" class="part">
   <div class="intro"><h2>Help with the full-size one</h2>
-  <div><p>The prime above is already found. This is a separate search, for the full-size model. It’s split across 2,499 other primes, and <span id="free">most</span> are still missing. Your browser can find one in about two minutes<span class="wide">, and you can put your name on it</span>.</p>
+  <div><p>The prime above is already found. This is a separate search, for the full-size model. It’s split across 2,499 other primes, and <span id="free">most</span> are still missing. Your browser can find one while you look around, and you can put your name on it.</p>
   <!-- To stop inviting people to the search, add the word hidden after id="part". -->
-  <a id="part" class="solid" href="join/index.html">Find a prime</a></div></div>
+  <a id="part" class="solid" href="join/index.html">Find a prime</a>
+  <p id="cost" role="status">Usually a few minutes. It uses your processor, and you can stop it any time.</p></div></div>
   <a id="book" href="join/index.html" tabindex="-1" aria-hidden="true"><canvas id="pages"></canvas></a>
   <p id="key">Each square is a prime. Red ones are found.</p>
 </section>
@@ -153,6 +154,7 @@
 <script src="rows.js"></script>
 <script src="mine.js"></script>
 <script src="join/config.js"></script>
-<script src="page.js?4"></script>
+<script src="seek.js"></script>
+<script src="page.js?5"></script>
 </body>
 </html>

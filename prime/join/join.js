@@ -3,6 +3,8 @@
   const C = window.JOIN, $ = id => document.getElementById(id);
   const fmt = n => n.toLocaleString('en-US');
   const KEY = 'daughter-pages', NOW = 'daughter-pages-now', NAME = 'daughter-pages-name';
+  // Set in this tab while a search is on, so that ../seek.js carries it on when they go to look at something else.
+  const seeking = set => { try { if (set === undefined) return sessionStorage.getItem('daughter-seeking'); if (set) sessionStorage.setItem('daughter-seeking', 'yes'); else sessionStorage.removeItem('daughter-seeking'); } catch (e) { return null; } };
   // Some browsers block site storage; then nothing is remembered, but the search and the line still work.
   let kept = true;
   const mem = {};                                       // this visit's copy, for when storage is blocked
@@ -224,7 +226,7 @@
     stopAll();
     const me = run;                                      // this search's ticket; any newer click cancels it
     $('start-box').hidden = true; $('done').hidden = true; $('work').hidden = false;
-    document.querySelectorAll('#start span').forEach((s, i) => { s.textContent = i ? 'Find my page here' : 'Find my page'; });
+    document.querySelectorAll('#start span').forEach((s, i) => { s.textContent = i ? 'Find a prime here' : 'Find a prime'; });
     $('bar').style.width = '0'; $('detail').textContent = ''; $('status').textContent = 'Opening your page…';
     await loadFound();
     if (me !== run) return;
@@ -237,7 +239,7 @@
     let page;
     try { page = await pageBytes(k); } catch (e) { $('status').textContent = 'Could not open the page: ' + e.message; return; }
     if (me !== run) return;
-    current = k; paint();
+    current = k; paint(); seeking(true); store.set(NOW, JSON.stringify({ page: k, secs: before }));
     const n = Math.max(1, Math.min((navigator.hardwareConcurrency || 2) - 1, 8));
     const bitsN = Math.round(((page.byteLength + 3) * 8 + 32) * 1.5);
     const expect = Math.round(bitsN * Math.LN2 / (1.781 * Math.log(65536)));   // typical number of tries
@@ -275,7 +277,7 @@
     return `Longer than usual, but it could finish any moment. ${clock(shown)} so far.`;
   }
   function finish(r) {
-    stopAll(); store.del(NOW); last = r;
+    stopAll(); store.del(NOW); seeking(false); last = r;
     mine = loadMine();                                   // another tab may have saved a page meanwhile
     const name = tidy(store.get(NAME) || '') || '';
     if (!mine.some(m => m.page === r.page)) mine.push({ page: r.page, c: r.c, digits: r.digits, when: new Date().toISOString(), s1: secret(), s2: secret(), ...(name && { name }) });
@@ -290,7 +292,7 @@
     const easy = canSend(), yours = its(m.name);
     $('sign').hidden = !!m.name; $('gh-line').hidden = true; $('sign-note').textContent = ''; $('sign-go').disabled = false;
     $('sign-go').textContent = easy ? 'Sign it' : 'Add my name'; $('copy-box').hidden = true;
-    $('sign-small').textContent = easy ? "Optional, and no account needed. Your name shows once it's approved." : 'Optional. It goes in the line.';
+    $('sign-small').textContent = easy ? "Optional, and no account needed. Your name shows once it's approved." : 'Optional. It gets added to the line below.';
     $('d-sent').textContent = easy ? yours + ' Adding it to the wall…' : '';
     if (easy) post(m).then(why => {
       $('d-sent').textContent = why ? failed(why) : m.name ? `${yours} It goes on the wall within half an hour, and your name shows once it's approved.` : `${yours} It goes on the wall within half an hour.`;
@@ -359,7 +361,7 @@
     try { await navigator.clipboard.writeText(url); $('shared').textContent = 'Link copied. Open it on your laptop.'; }
     catch (e) { $('shared').textContent = 'Open this on your laptop: ' + url; }
   };
-  $('stop').onclick = () => { stopAll(); store.del(NOW); current = null; $('work').hidden = true; $('start-box').hidden = false; paint(); };
+  $('stop').onclick = () => { stopAll(); store.del(NOW); seeking(false); current = null; $('work').hidden = true; $('start-box').hidden = false; paint(); };
   $('backstop').textContent = C.backstop;
   $('auto-line').hidden = !canSend();
   $('q-on').hidden = !canSend(); $('q-off').hidden = canSend();
@@ -377,6 +379,9 @@
     const was = saved();
     if (was && !found.has(was.page)) document.querySelectorAll('#start span').forEach(s => { s.textContent = `Carry on with page ${fmt(was.page)}`; });
     $('start').disabled = false;
+    // Come from another page of the site: with a prime found there, or with a search still going.
+    if (location.hash === '#new-prime' && mine.length) { $('start-box').hidden = true; finish(mine.at(-1)); history.replaceState('', '', location.pathname); }
+    else if (seeking() === 'yes' && saved()) start();
     if (canSend()) (async () => {                          // in the background; the page is ready meanwhile
       for (const m of loadMine().filter(m => !found.has(m.page) && !m.sent)) await post(m, 1);
       paint();
