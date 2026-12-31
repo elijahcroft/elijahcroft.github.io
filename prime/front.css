@@ -93,7 +93,7 @@ main h2{font-size:clamp(36px,3.9vw,56px)}
 @media(min-width:801px){#tale li:first-child h3{font-size:clamp(28px,3.2vw,60px)}#tale li:last-child h3{font-size:clamp(34px,3.9vw,74px);max-width:6em;margin:0 auto}}
 
 /* Two ways further in. */
-#doors{display:grid;grid-template-columns:1fr 1fr;gap:clamp(16px,2.4vw,36px);padding-top:var(--far)}
+#doors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.4vw,36px);padding-top:var(--far)}
 #doors a{text-decoration:none}
 #doors img{display:block;width:100%;height:auto;aspect-ratio:900/560;object-fit:cover;margin-bottom:16px}
 #doors b{font:400 clamp(24px,2.2vw,36px)/1.15 var(--set);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}
