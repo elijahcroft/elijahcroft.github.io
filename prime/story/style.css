@@ -68,14 +68,14 @@ h2{font-size:clamp(32px,min(4.3vw,7.6vh),68px)}
 /* Starts the search for one of her primes while the story goes on. Its place goes to the bar in ../seek.js once it runs. */
 #seek{position:fixed;z-index:3;top:max(10px,env(safe-area-inset-top));left:calc(50% + 21px);transform:translateX(-50%);padding:0 16px;font-size:15px;white-space:nowrap;background:var(--low);color:var(--ink);text-decoration:none}
 @media(max-width:350px){#seek span{display:none}}
-body:has(#seeking,#seek:not([hidden])) #speed{top:calc(max(10px,env(safe-area-inset-top)) + 54px)}
 #music svg{fill:currentColor}#music .waves,#music .cross{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}#music:not(.on) .waves,#music.on .cross{display:none}#music.waiting{padding:0 12px 0 16px}
 #start span{margin-left:8px;font-size:1.1em}
 #bar{position:fixed;z-index:3;left:50%;translate:-50%;bottom:max(14px,env(safe-area-inset-bottom));display:flex;gap:8px}#bar button{padding:0 22px;background:var(--low);color:var(--ink);text-decoration:none;white-space:nowrap}#bar #skip{padding:0 18px;font-weight:400}#bar #fast{padding:0 16px}#bar #fast[aria-pressed=true]{background:var(--red);color:#fff}
 /* While it plays, a finger may rest on the picture: no menu, no selected words. */
 .playing{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #speed,#hint{position:fixed;z-index:3;left:50%;translate:-50%;padding:9px 18px;border-radius:99px;background:#2b0a10d9;color:#fff;font-size:16px;font-weight:600;line-height:1.3;white-space:nowrap;pointer-events:none}
-#speed{top:max(14px,env(safe-area-inset-top))}#hint{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 56px);font-weight:400}
+/* Both stand just over the buttons, in the grass, where a scene has no words. */
+#speed,#hint{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 56px)}#hint{font-weight:400}
 /* Where to go once she has written. They stand in the grass, like the buttons on the front page. */
 #doors{position:absolute;left:0;right:0;bottom:max(18px,env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;justify-content:center;gap:10px}#doors>*{min-height:48px;padding:0 20px;font-size:17px}#digit{min-width:9.8em}
 #far{position:fixed;z-index:3;left:0;bottom:0;height:4px;width:100%;background:var(--low);transform-origin:0 50%;transform:scaleX(0)}
