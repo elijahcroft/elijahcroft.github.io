@@ -20,7 +20,7 @@
 <link rel="preload" href="../fonts/hanken-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../fonts/hanken-grotesk-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../style.css">
-<link rel="stylesheet" href="join.css?6">
+<link rel="stylesheet" href="join.css?8">
 </head>
 <body>
 <a id="home" href="../index.html#carry">← Back</a>
@@ -41,7 +41,7 @@
 </section>
 <header id="head">
   <h1>Find a prime</h1>
-  <p class="lead">Your browser turns one page of her into a prime, and you can put your name on it.</p>
+  <p class="lead">Your browser turns one page of her into a prime. Then you can put your name on it.</p>
 
   <div id="start-box">
     <div id="unsent" class="step" hidden>
@@ -51,16 +51,10 @@
       <p id="unsent-note" class="small" role="status"></p>
     </div>
     <noscript><p>Your browser does the searching, so this needs JavaScript.</p></noscript>
-    <p class="small">Usually a few minutes. Nothing is installed. You can look around the site while it runs, and it stops when you close the tab.</p>
-    <div class="row"><input id="pre-name" class="name" maxlength="24" autocomplete="nickname" aria-label="Your name, to sign your page (optional)" placeholder="Your name (optional)"></div>
-    <p id="pre-note" class="small" role="status"></p>
-    <p class="small" id="auto-line" hidden>When it's found, it goes on the wall by itself.</p>
-    <div class="row">
-      <button id="start" class="solid" disabled><span class="desk">Find a prime</span><span class="phone">Find a prime here</span></button>
-      <button id="share" class="solid phone">Send it to my laptop</button>
-    </div>
+    <button id="start" class="solid" disabled>Find a prime</button>
+    <p class="small">Usually a few minutes, and you can look around the site meanwhile.<span id="auto-line" hidden> It goes on the wall by itself.</span></p>
+    <button id="share" class="phone">Send it to my laptop</button>
     <p id="shared" class="small" role="status"></p>
-    <p class="small"><a id="source" href="https://github.com/elijahcroft/daughter-pages">See the code</a></p>
   </div>
 
   <div id="work" hidden>
@@ -73,34 +67,32 @@
 
   <div id="done" hidden>
     <h2>You found a prime</h2>
-    <p><b id="d-digits"></b> digits. Your browser found it<span id="d-time"></span> and proved it.</p>
-    <p id="d-prime" class="digits"></p>
-    <button id="d-all">Show all of it</button>
-    <p id="d-holds"></p>
+    <p id="d-prime" class="digits" aria-hidden="true"></p>
     <p id="d-sent" role="status"></p>
     <form id="sign" hidden>
-      <div class="row"><input id="name" class="name" maxlength="24" autocomplete="nickname" aria-label="Your name or initials" placeholder="Your name"><button id="sign-go" class="solid" type="submit">Put my name on it</button></div>
-      <p class="small" id="sign-small">No account needed. Names are checked before they show.</p>
+      <div class="row"><input id="name" class="name" maxlength="24" autocomplete="nickname" aria-label="Your name or initials" placeholder="Your name"><button id="sign-go" class="solid" type="submit">Sign it</button></div>
+      <p class="small">No account needed, or <a id="sign-gh" target="_blank" rel="noopener">use GitHub</a>.</p>
     </form>
     <p id="sign-note" class="small" role="status"></p>
-    <a id="claim-gh" target="_blank" rel="noopener"></a>
-    <p id="gh-line" class="small"></p>
-    <a id="claim-mail" target="_blank" rel="noopener">Sign it by email</a>
-    <div class="row">
-      <button id="again">Find another</button>
-      <a id="d-link" href="#">Its own page</a>
-    </div>
+    <p id="d-name" role="status" hidden></p>
+    <p id="d-wait" class="small" hidden>Everyone else sees your name once it’s checked.</p>
+    <a id="claim-gh" class="solid" target="_blank" rel="noopener" hidden>Put it on the wall</a>
+    <p id="gh-line" class="small" hidden>Opens GitHub. Press Create there.</p>
+    <div class="row"><button id="again">Find another</button><a id="d-link" href="#">See all of it</a></div>
   </div>
 </header>
 
 <section id="shelf">
   <div id="book" role="img" aria-label="The book: one square for each page, red when found"></div>
   <p class="count"><b id="found">0</b> of <span id="total2">2,499</span> pages found<span id="yours"></span><span id="stale"></span>. Tap a red one to see who carries it.</p>
+  <p id="latest" role="status"></p>
   <div id="card" hidden role="status"><b id="c-title"></b> <span id="c-who"></span> · <a id="c-open" href="#">See its prime</a></div>
   <div id="signed-box">
-    <h2>Signed by</h2>
+    <h2 id="signed-by">Signed by</h2>
+    <p class="small">Newest first, with the page each one carries.</p>
     <p id="signed-none" class="small">No one yet. Find a page and sign it.</p>
     <ul id="signed"></ul>
+    <button id="everyone" hidden>Show everyone</button>
   </div>
   <div id="mine-box" hidden>
     <h2>Your pages</h2>
@@ -119,9 +111,11 @@
   <details><summary>What happens when the book is full?</summary><p>Anyone can rebuild her exact file from the primes alone, and check it against the fingerprint of OpenAI's: <code id="sha"></code></p></details>
   <details><summary>Did OpenAI agree to this?</summary><p>No. I didn't ask OpenAI, and they're not involved. The weights are theirs, copied exactly as their sampler page publishes them.</p></details>
 </section>
-<footer class="plainfoot"><p>Not affiliated with OpenAI.</p></footer>
-<script src="config.js?3"></script>
-<script src="join.js?6"></script>
+<footer class="plainfoot"><p><a href="https://github.com/elijahcroft/daughter-pages">See the code</a> · Not affiliated with OpenAI.</p></footer>
+<script src="config.js?4"></script>
+<script src="send.js?1"></script>
+<script src="live.js?1"></script>
+<script src="join.js?7"></script>
 <script src="../back.js"></script>
 </body>
 </html>

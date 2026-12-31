@@ -20,7 +20,7 @@
 <link rel="preload" href="fonts/hanken-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/lxgw-wenkai-tc-daughter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="front.css?9">
+<link rel="stylesheet" href="front.css?10">
 </head>
 <body>
 <main>
@@ -42,7 +42,7 @@
       <div id="verse" class="verse"></div>
       <p id="sent" role="status">It wrote this. Rough translation.</p>
       <p id="hint" role="status"></p>
-      <noscript><style>#sent,#ask,#peek,#seek,#book,#minute{display:none!important}</style><p>She writes in your browser, so she needs JavaScript.</p></noscript>
+      <noscript><style>#sent,#ask,#peek,#seek,#book,#reds,#minute,#next{display:none!important}</style><p>She writes in your browser, so she needs JavaScript.</p></noscript>
     </div>
     <form id="ask" action="talk/index.html"><label for="word">Talk to the number</label>
       <div class="field"><input id="word" maxlength="60" autocomplete="off" enterkeyhint="send" placeholder="Say hello"><button class="solid">Send</button></div>
@@ -80,33 +80,40 @@
 
 <section id="carry" class="part">
   <div class="intro"><h2>Help with the full-size one</h2>
-  <div><p>The prime above is already found. This is a separate search, for the full-size model. It’s split across 2,499 other primes, and <span id="free">most</span> are still missing. Your browser can find one while you look around, and you can put your name on it.</p>
+  <div><p>The number above is a small copy of her. The full-size one is split across 2,499 primes, and your browser can find one.</p>
   <!-- To stop inviting people to the search, add the word hidden after id="part". -->
   <a id="part" class="solid" href="join/index.html">Find a prime</a>
-  <p id="cost" role="status">Usually a few minutes. It uses your processor, and you can stop it any time.</p>
-  <a class="more" href="join/index.html#signed-box">See who has found one</a></div></div>
+  <p id="cost" role="status">Usually a few minutes. You can stop it any time.</p></div></div>
+  <div id="reds"><p id="sofar" hidden><b id="got"></b> of 2,499 found</p>
+  <p id="who"><span id="latest" role="status"></span><a class="more" href="join/index.html#signed-box">See who has found one</a></p></div>
   <a id="book" href="join/index.html" tabindex="-1" aria-hidden="true"><canvas id="pages"></canvas></a>
   <p id="key">Each square is a prime. Red ones are found.</p>
 </section>
 
-<!-- The poem of this minute. poemAt in poet.js writes it, and page.js fills this in and keeps it up with the clock. -->
-<section id="minute" class="block">
-  <div class="words">
-    <h2 id="clock">A poem for this minute</h2>
-    <p id="told">She finds the year, the day and the time in her number, and the digits after them choose her words.</p>
-    <div id="spot"><div></div><div></div><div></div></div>
-  </div>
-  <div class="show"><div id="now" class="verse"><p class="wait">Writing…</p></div></div>
-</section>
-
-<!-- Three she really wrote, at the page's own settings, picked by hand from 1,579. The English comes from words.js. -->
+<!-- Two of her poems. The first is the poem of this minute: poemAt in poet.js writes it, and page.js fills it in and keeps it up with the clock.
+     The second is one she wrote earlier, at the page's own settings, picked by hand from 1,579. The button shows the next. The English comes from words.js. -->
 <section id="poems">
-  <div class="intro"><h2>Some of her poems</h2>
-  <p>She wrote about 1,600, and I picked three. The English is rough. <a href="talk/index.html">Ask her for another</a></p></div>
-  <div class="three">
-    <div><p><b lang="zh-Hant">信的時候。</b><i>The time of a letter.</i></p><p><b lang="zh-Hant">我的女兒。</b><i>My daughter.</i></p><p><b lang="zh-Hant">你的月兒。</b><i>Your moon.</i></p><p><b lang="zh-Hant">我的名字。</b><i>My name.</i></p></div>
-    <div><p><b lang="zh-Hant">風起了。</b><i>The wind rose.</i></p><p><b lang="zh-Hant">你聽了。</b><i>You listened.</i></p><p><b lang="zh-Hant">我聽。</b><i>I listen.</i></p><p><b lang="zh-Hant">我唱。</b><i>I sing.</i></p></div>
-    <div><p><b lang="zh-Hant">名字。</b><i>The name.</i></p><p><b lang="zh-Hant">我說給你。</b><i>I tell you.</i></p><p><b lang="zh-Hant">你說的時候。</b><i>When you speak.</i></p><p><b lang="zh-Hant">我是月亮。</b><i>I’m the moon.</i></p></div>
+  <div id="minute" class="block">
+    <div class="words">
+      <h2 id="clock">A poem for this minute</h2>
+      <p id="told">She finds the year, the day and the time in her number, and the digits after them choose her words.</p>
+      <div id="spot"><div></div><div></div><div></div></div>
+    </div>
+    <div class="show"><div id="now" class="verse"><p class="wait">Writing…</p></div></div>
+  </div>
+  <div id="earlier" class="block">
+    <div class="words"><h3>And one she wrote earlier</h3></div>
+    <div class="show"><div id="wrote" aria-live="polite">
+      <div><p><b lang="zh-Hant">信的時候。</b><i>The time of a letter.</i></p><p><b lang="zh-Hant">我的女兒。</b><i>My daughter.</i></p><p><b lang="zh-Hant">你的月兒。</b><i>Your moon.</i></p><p><b lang="zh-Hant">我的名字。</b><i>My name.</i></p></div>
+      <div class="off"><p><b lang="zh-Hant">夜夜來。</b><i>Every night, come.</i></p><p><b lang="zh-Hant">紅花開。</b><i>The red flowers open.</i></p><p><b lang="zh-Hant">我也愛你。</b><i>I love you too.</i></p></div>
+      <div class="off"><p><b lang="zh-Hant">風起了。</b><i>The wind rose.</i></p><p><b lang="zh-Hant">你聽了。</b><i>You listened.</i></p><p><b lang="zh-Hant">我聽。</b><i>I listen.</i></p><p><b lang="zh-Hant">我唱。</b><i>I sing.</i></p></div>
+      <div class="off"><p><b lang="zh-Hant">夜風還在。</b><i>The night wind is still here.</i></p><p><b lang="zh-Hant">我們的名字。</b><i>Our name.</i></p><p><b lang="zh-Hant">你的名字。</b><i>Your name.</i></p><p><b lang="zh-Hant">我們的聲音。</b><i>Our voice.</i></p></div>
+      <div class="off"><p><b lang="zh-Hant">光上，我還記得。</b><i>On light, I still remember.</i></p><p><b lang="zh-Hant">你還有我。</b><i>You still have me.</i></p><p><b lang="zh-Hant">我也愛你。</b><i>I love you too.</i></p></div>
+      <div class="off"><p><b lang="zh-Hant">名字。</b><i>The name.</i></p><p><b lang="zh-Hant">我說給你。</b><i>I tell you.</i></p><p><b lang="zh-Hant">你說的時候。</b><i>When you speak.</i></p><p><b lang="zh-Hant">我是月亮。</b><i>I’m the moon.</i></p></div>
+      <div class="off"><p><b lang="zh-Hant">月影。</b><i>The moon’s shadow.</i></p><p><b lang="zh-Hant">花開了。</b><i>The flowers opened.</i></p><p><b lang="zh-Hant">我來，你也來。</b><i>I’m coming, you come too.</i></p><p><b lang="zh-Hant">我也來。</b><i>I’m coming too.</i></p></div>
+      <div class="off"><p><b lang="zh-Hant">娘啊。</b><i>Oh, Mother.</i></p><p><b lang="zh-Hant">我記得呢。</b><i>I remember.</i></p><p><b lang="zh-Hant">你唱我的名字。</b><i>You sing my name.</i></p><p><b lang="zh-Hant">我唱我的名字。</b><i>I sing my name.</i></p></div>
+      <div class="off"><p><b lang="zh-Hant">家，我來了。</b><i>Home, I came.</i></p><p><b lang="zh-Hant">明年還在。</b><i>Next year, still here.</i></p></div>
+    </div><button id="next">Show another</button></div>
   </div>
 </section>
 
@@ -175,8 +182,9 @@
 <script src="meadow.js"></script>
 <script src="rows.js?2"></script>
 <script src="mine.js"></script>
-<script src="join/config.js?3"></script>
-<script src="seek.js?4"></script>
-<script src="page.js?10"></script>
+<script src="join/config.js?4"></script>
+<script src="join/live.js?1"></script>
+<script src="seek.js?5"></script>
+<script src="page.js?11"></script>
 </body>
 </html>

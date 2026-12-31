@@ -3,7 +3,7 @@
 // it ends with the tab. join/join.js shares its three notes: the pages this browser found, the one in progress, and ON.
 (() => {
 const HERE = new URL('.', document.currentScript.src), PAGES = 2499, SIZE = 1024, PER_FILE = 64;
-const MINE = 'daughter-pages', NOW = 'daughter-pages-now', NAME = 'daughter-pages-name', ON = 'daughter-seeking';
+const MINE = 'daughter-pages', NOW = 'daughter-pages-now', ON = 'daughter-seeking';
 const read = (key, other) => { try { return JSON.parse(localStorage.getItem(key)) ?? other; } catch { return other; } };
 const SHORT = /\/(talk|story|fall|search)\//.test(location.pathname), DOING = SHORT ? 'Searching' : 'Finding your prime';
 let workers = [], sign = null, ticking = 0, asked = 0;
@@ -34,14 +34,30 @@ function show() {
   const shut = button('×', stop); shut.setAttribute('aria-label', 'Close'); shut.className = 'shut';
   say(SHORT ? 'Found one!' : 'You found a prime!', link, shut).setAttribute('role', 'status'); tell();
 }
+// A find goes on the wall from wherever they are, unsigned. They can sign it on the join page. One that didn't get through is sent again
+// from the next page they open.
+const load = src => new Promise((ok, no) => document.head.append(Object.assign(document.createElement('script'), { src: new URL(src, HERE), onload: ok, onerror: no })));
+async function send(tries = 3) {
+  const waiting = () => read(MINE, []).filter(m => !m.sent && m.s1);
+  if (!waiting().length) return;
+  try { if (!window.JOIN) await load('join/config.js?4'); if (!window.SENDER) await load('join/send.js?1'); } catch { return; }
+  if (!SENDER.ready()) return;
+  for (let n = 0; n < tries && waiting().length; n++) {
+    if (n) await new Promise(go => setTimeout(go, 15000));
+    for (const m of waiting()) try {
+      await SENDER.send(m, m.name || '');
+      localStorage.setItem(MINE, JSON.stringify(read(MINE, []).map(x => { if (x.page !== m.page) return x; const { failed, ...rest } = x; return { ...rest, sent: x.sent || Date.now() }; })));
+    } catch { /* the next try, or the next page */ }
+  }
+}
 function keep(page, { c, digits }, secs) {
   const secret = () => [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('');
-  const mine = read(MINE, []).filter(m => m.page !== page), name = localStorage.getItem(NAME);
-  mine.push({ page, c, digits, when: new Date().toISOString(), secs, s1: secret(), s2: secret(), ...(name && { name }) });
+  const mine = read(MINE, []).filter(m => m.page !== page);
+  mine.push({ page, c, digits, when: new Date().toISOString(), secs, s1: secret(), s2: secret() });
   localStorage.setItem(MINE, JSON.stringify(mine)); localStorage.removeItem(NOW); sessionStorage.setItem(ON, 'found');
   // Somebody in another tab sees it in this one's name.
   if (document.hidden) { const was = document.title; document.title = 'You found a prime!'; addEventListener('visibilitychange', () => { document.title = was; }, { once: true }); }
-  show();
+  show(); send();
 }
 async function run() {
   halt();
@@ -80,4 +96,5 @@ const pick = () => { if (seeking() === 'yes') run(); else if (seeking() === 'fou
 addEventListener('pagehide', halt);
 addEventListener('pageshow', e => { if (e.persisted) pick(); });
 if (seeking()) pick();
+send(1);
 })();

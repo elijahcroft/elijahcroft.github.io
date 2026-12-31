@@ -24,6 +24,9 @@ body{background:linear-gradient(var(--high),var(--low) 90vh) var(--low)}
 #book i.f{background:var(--red)}
 #book i.me{background:var(--ink)}
 #book i.now{position:relative;z-index:1;background:var(--red);box-shadow:0 0 0 3px #fff,0 0 0 6px var(--red),0 0 18px 8px #d92a1480;transform:scale(1.8)}
+#shelf{position:relative}#latest{text-align:center;font-size:16px;margin-top:10px;text-wrap:balance}#latest:empty{display:none}#found{display:inline-block}
+/* A name that has just come in. */
+#signed .new{animation:come .7s ease-out,glow 6s ease-out}@keyframes come{from{opacity:0;transform:translateY(-10px)}}@keyframes glow{0%,40%{background:#d92a1424}}@media(prefers-reduced-motion:reduce){#signed .new{animation:none}}
 .count{margin-top:12px;text-align:center;font-size:16px;min-height:1.6em}
 #mine-box{margin-top:40px;text-align:center}#mine-box h2{font-size:clamp(26px,2.4vw,36px);margin-bottom:10px}
 #mine{display:block;width:auto;list-style:none;padding:0;margin:0}
@@ -36,18 +39,16 @@ body{background:linear-gradient(var(--high),var(--low) 90vh) var(--low)}
 #card{margin:16px auto 0;max-width:34em;text-align:center;padding:14px 18px;background:#fff9;border-radius:10px;line-height:1.5}
 #card b{font:400 22px/1.2 var(--set)}
 .tip{text-align:center;margin:10px auto 0}
-#signed-box{margin-top:44px;scroll-margin-top:32px;text-align:center}#signed-box h2{font-size:clamp(26px,2.4vw,36px);margin-bottom:12px}
-#signed{list-style:none;padding:0;margin:0 auto;max-width:900px;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px}
-#signed span{font:400 19px/1.6 var(--set)}#signed small a{text-decoration-thickness:1px}
-#signed small{font:14px var(--plain);opacity:.7}
-@media(max-width:800px){
-/* The second button is the second choice. */
-#share{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
-/* One name to a row, with its page at the other end, big enough to tap. */
-#signed{display:grid;gap:0;max-width:420px;text-align:left}
-#signed li{display:flex;flex-wrap:wrap;align-items:center;column-gap:8px;min-height:48px;border-bottom:1px solid #2b0a1026}
-#signed small{font-size:15px;opacity:.85}#signed small a{display:inline-flex;align-items:center;min-height:44px}
-}
+#signed-box{margin-top:44px;scroll-margin-top:32px;text-align:center}#signed-box .small{margin-inline:auto}#signed-box h2{font-size:clamp(28px,2.8vw,40px);margin-bottom:8px}
+/* Everyone who signed, in columns: the name, and at the other end of its row the page it carries, as a small red square and its number. */
+#signed{list-style:none;padding:0;margin:26px auto 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(270px,100%),1fr));gap:0 clamp(28px,4vw,56px);text-align:left}
+#signed li{display:flex;align-items:center;gap:10px;min-height:62px;padding:7px 0;box-sizing:border-box;border-bottom:1px solid #2b0a1022}
+#signed div{min-width:0}#signed span{display:block;font:400 21px/1.2 var(--set);overflow-wrap:anywhere}
+#signed small{display:block;margin-top:3px;font:14px/1.3 var(--plain);opacity:.72}
+#signed a{flex:none;margin-left:auto;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding-left:12px;font:400 16px/1 var(--plain);font-variant-numeric:tabular-nums;color:inherit;text-decoration:none}
+#signed a::after{content:"";width:9px;height:9px;border-radius:1px;background:var(--red)}
+@media(hover:hover){#signed a:hover{text-decoration:underline;text-underline-offset:4px}}
+#signed .own span{color:#a8180a}
 #mine a{font-weight:600}
 #leaf{padding:clamp(72px,14vh,150px) var(--gap) clamp(40px,8vh,80px);display:flex;flex-direction:column;align-items:center;text-align:center;gap:18px}
 #leaf .kicker{font:italic 400 22px/1 var(--set);color:#a8180a}
@@ -63,7 +64,7 @@ body{background:linear-gradient(var(--high),var(--low) 90vh) var(--low)}
 #mine button{min-height:32px;padding:0 6px;font-size:15px}
 #review{max-width:640px;margin:auto;padding:clamp(48px,10vh,96px) var(--gap);display:flex;flex-direction:column;gap:14px}
 #r-list,#r-shown{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:6px}
-#r-list b,#r-shown b,#signed span{font:400 21px var(--set);unicode-bidi:isolate}
+#r-list b,#r-shown b{font:400 21px var(--set);unicode-bidi:isolate}
 #review button[aria-pressed=true]{color:#fff;background:var(--ink)}
 #r-keyin{height:48px;padding:0 14px;border:1.5px solid var(--ink);border-radius:12px;font:16px var(--plain)}
 
@@ -76,18 +77,16 @@ body{background:linear-gradient(var(--high),var(--low) 90vh) var(--low)}
 
 /* The same corners as the front page, and one thing on the screen at a time: the find replaces the invitation. */
 #head .solid,#leaf .solid,#name,#pre-name,.step,.line{border-radius:6px}
-#share{border-radius:6px}
 #head:has(#done:not([hidden]))>h1,#head:has(#done:not([hidden]))>.lead{display:none}
 #done h2{font-size:clamp(42px,6vw,72px)}
 #done>p{font-size:18px}#done .row{align-items:center}#done .row a,#done .row button{line-height:1.3;font-weight:600}
 #sign .row{flex-wrap:nowrap;width:min(420px,100%)}#name{flex:1;min-width:0}
 .step{border-width:1.5px}
-/* The prime itself, large. The first rows, then all of it when asked. */
+/* The prime itself, large: its first rows, fading out. All of it is on its own page. */
 #done #d-prime{max-width:min(760px,100%)!important;max-height:9em;overflow:hidden;font-size:clamp(20px,2vw,26px);line-height:1.5;text-align:center;text-wrap:wrap;mask-image:linear-gradient(#000 55%,#0000)}
-#done #d-prime.all{max-height:none;mask-image:none}#d-prime:empty{min-height:9em}
+#d-prime:empty{min-height:9em}
 #done button:not(.solid),#unsent button,#l-step button{font-weight:600}
-#claim-gh{margin-top:6px}#gh-line{margin-top:-2px}
-#done #claim-gh:not(.solid){font-weight:600}
+#sign{margin-top:8px}#sign-note:empty{display:none}#d-name{font:italic 400 clamp(32px,3.6vw,46px)/1.15 var(--set)!important;color:var(--red);overflow-wrap:anywhere}#done>.row{margin-top:14px;gap:8px 28px}#done>.row>*{display:inline-flex;align-items:center;min-height:44px;padding-inline:0;font-size:17px}#done>.row>.solid{min-height:52px;padding-inline:24px}
 #done.wait>:not(h2){display:none}
 /* While it searches, its three choices share a line. */
 #work .row{gap:0 16px;align-items:center}@media(max-width:480px){#work .row{gap:0 4px}#work .row a,#work .row button{padding:0 8px;font-size:15px}}

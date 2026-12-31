@@ -18,22 +18,33 @@
   let workers = [], current = null, run = 0, last = null;     // last: the prime on show
 
   async function json(url) { const r = await fetch(url, { cache: 'no-store' }); if (!r.ok) throw new Error(url + ' ' + r.status); return r.json(); }
+  let list = [], busy = 0;
+  function take(all) { list = all; found = new Set(all.map(f => f.page)); records = new Map(all.map(f => [f.page, f])); }
   async function loadFound() {
-    let list = null;
-    for (const url of [C.results, 'found.json']) { try { list = await json(url); break; } catch (e) { /* try the next */ } }
-    $('stale').textContent = list ? '' : ' (progress could not be loaded just now)';
-    if (list) { const all = Array.isArray(list) ? list : list.pages || []; found = new Set(all.map(f => f.page)); records = new Map(all.map(f => [f.page, f])); }
-    paint();
+    const got = await FEED.read();
+    $('stale').textContent = got || list.length ? '' : ' (progress could not be loaded just now)';
+    if (got) arrive(got.list, got.fresh); else paint();
   }
+  // Finds that came in while they were looking: a ring around each new square, a line that says who, and the name slides into the list.
+  function arrive(all, fresh) {
+    take(all);
+    const here = new Set(mine.map(m => m.page)), news = FEED.news(fresh, here);
+    if (news) { clearTimeout(busy); FEED.put($('latest'), news); busy = setTimeout(() => { busy = 0; paint(); }, 9000); }
+    paint(new Set(fresh.map(f => f.page))); if (last && records.has(last.page)) own(last, '');
+    fresh.filter(f => !here.has(f.page)).slice(0, 8).forEach((f, n) => ring(f.page, n));
+  }
+  const ring = (k, n = 0) => { const sq = $('book').children[k]; if (sq) FEED.ring($('shelf'), sq.offsetLeft, sq.offsetTop, sq.offsetWidth, n * 350); };
   // A find sent from this browser is on the wall here at once: this browser proved it, and the public list takes some
   // minutes to say so. After a day without it, something went wrong, and it stops counting.
   const DAY = 86400000, up = m => !found.has(m.page) && (m.sent ? Date.now() - m.sent < DAY : canSend() && !m.failed && last?.page === m.page);
-  function paint() {
+  const FEW = 90; let all = false;                        // everyone is laid out, until there are far too many
+  function paint(fresh = new Set()) {
     const book = $('book');
     if (!book.children.length) for (let k = 0; k < info.pages; k++) book.appendChild(document.createElement('i'));
     const me = new Set(mine.map(m => m.page)), mineUp = new Set(mine.filter(up).map(m => m.page));
     [...book.children].forEach((el, k) => { el.className = k === current || (last && k === last.page) ? 'now' : found.has(k) || mineUp.has(k) ? 'f' : me.has(k) ? 'me' : ''; el.title = 'Page ' + k; });
-    $('found').textContent = fmt(found.size + mineUp.size);
+    FEED.put($('found'), fmt(found.size + mineUp.size));
+    if (!busy) FEED.put($('latest'), FEED.latest([...list, ...mine.filter(m => m.name && up(m)).map(m => ({ by: m.name, t: Date.parse(m.when) / 1000 }))]));
     const unclaimed = mine.filter(m => !found.has(m.page) && !mineUp.has(m.page)).length;
     $('yours').textContent = unclaimed ? `, and ${unclaimed} more by you, not on the wall yet` : mineUp.size ? ', with yours' : '';
     $('mine-box').hidden = !mine.length;
@@ -60,22 +71,27 @@
       $('unsent-head').textContent = open.length > 1 ? `${open.length} of your pages aren't on the wall yet` : `Your page ${fmt(m.page)} isn't on the wall yet`;
       $('unsent-why').textContent = ways(m, $('unsent-go'), $('unsent-gh'), $('unsent-note')) + (open.length > 2 ? ' The others are under Your pages.' : open.length > 1 ? ' The other is under Your pages.' : '');
     }
-    // Everyone who signed a page, in page order. Names are plain text, never links; only the page number links.
+    // Everyone who signed a page, the newest first. Names are plain text, never links; only the page number links.
     // A GitHub name carries an @ and "GitHub ✓"; a typed name can hold neither, so it can't pass for one.
     const signed = [...records.values()].filter(f => f.by && f.by !== 'seed' && f.by !== 'visitor');
     for (const m of mine) {                              // only in the finder's own browser, until it's added
       const f = records.get(m.page);
-      if (m.name && (!f || (f.c === m.c && f.by === 'visitor'))) signed.push({ page: m.page, by: m.name, waiting: !up(m), sent: !!m.sent });
+      if (m.name && (!f || (f.c === m.c && f.by === 'visitor'))) signed.push({ page: m.page, by: m.name, t: Date.parse(m.when) / 1000, waiting: !up(m), sent: !!m.sent });
     }
     const own = f => mine.some(m => m.page === f.page && (!records.has(m.page) || records.get(m.page).c === m.c));
-    signed.sort((a, b) => own(b) - own(a) || a.page - b.page);           // the finder's own come first
+    signed.sort((a, b) => own(b) - own(a) || (b.t || 0) - (a.t || 0) || a.page - b.page);           // the finder's own come first
     $('signed-none').hidden = signed.length > 0; $('signed').innerHTML = '';
-    for (const f of signed) {
+    const few = all || signed.length <= FEW + 2 ? signed : signed.slice(0, FEW);
+    const people = new Set(signed.map(f => f.via + f.by)).size; $('signed-by').textContent = people > 1 ? `Signed by ${fmt(people)} people` : 'Signed by';
+    $('everyone').hidden = few.length === signed.length; $('everyone').textContent = `Show all ${fmt(signed.length)}`;
+    for (const f of few) {
       const li = document.createElement('li'), n = document.createElement('span'), s = document.createElement('small'), a = document.createElement('a');
       const gh = f.via === 'github';
-      n.textContent = gh ? '@' + f.by : f.by; s.textContent = (own(f) ? ' · you' : '') + (gh ? ' GitHub ✓ · ' : f.waiting ? (f.sent ? ' · shows for everyone once checked · ' : ' · not on the wall yet · ') : ' · ');
-      a.href = '#p' + f.page; a.textContent = 'page ' + fmt(f.page);
-      s.append(a); li.append(n, s); $('signed').appendChild(li);
+      n.textContent = gh ? '@' + f.by : f.by; s.textContent = [own(f) && 'you', gh && 'GitHub ✓', f.waiting && (f.sent ? 'being checked' : 'not on the wall yet'), f.t && FEED.ago(f.t, true)].filter(Boolean).join(' · ');
+      a.href = '#p' + f.page; a.textContent = fmt(f.page); a.setAttribute('aria-label', 'Page ' + fmt(f.page)); if (own(f)) li.classList.add('own');
+      if (fresh.has(f.page)) li.classList.add('new');
+      if (f.t) s.title = 'Found ' + new Date(f.t * 1000).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' });
+      const by = document.createElement('div'); by.append(n, s); li.append(by, a); $('signed').appendChild(li);
     }
   }
   function signer(k) {
@@ -88,35 +104,17 @@
     if (f.via === 'github') return 'signed by @' + f.by + ' on GitHub ✓';
     if (f.via === 'name') return 'signed by ' + f.by;
     if (f.by === 'seed') return 'found by the project';
-    if (f.by === 'visitor') return m && m.name ? 'found by you, your name shows once checked' : 'found by a visitor, unsigned';
+    if (f.by === 'visitor') return !m ? 'found by a visitor, unsigned' : m.name ? 'found by you, your name shows once checked' : 'found by you, unsigned';
     return 'signed by ' + f.by;
   }
-  // Signing without an account: the find goes to a public message topic, and a typed name goes sealed with the
-  // review key, so only the owner can read it until they approve it. Every find is proven again before it counts.
-  const canSend = () => !!(C.inbox && C.sealKey && window.crypto?.subtle);
+  // Signing without an account: see send.js. Every find is proven again before it counts.
+  const canSend = SENDER.ready;
   function tidy(raw) {
     const s = raw.normalize('NFKC').replace(/\s+/g, ' ').trim();        // same rules as names.py: Latin letters only
     return s.length <= 24 && /^[\p{Script=Latin}0-9 .'-]+$/u.test(s) && /\p{L}/u.test(s) && (s.match(/\d/g) || []).length <= 4 ? s : null;
   }
-  async function seal(page, c, name) {                    // the page and c go inside, so a name can't be moved
-    const der = Uint8Array.from(atob(C.sealKey), ch => ch.charCodeAt(0));
-    const key = await crypto.subtle.importKey('spki', der, { name: 'RSA-OAEP', hash: 'SHA-256' }, false, ['encrypt']);
-    const plain = new TextEncoder().encode(JSON.stringify({ p: page, c, n: name }));
-    return btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.encrypt({ name: 'RSA-OAEP' }, key, plain))));
-  }
-  // Two secrets stay in this browser. Their hashes go with the find: s1 later proves a name comes from the finder,
-  // s2 lets the finder move the find to GitHub. Nobody reading the public topic can do either.
-  const secret = () => [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('');
-  const hash = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2, '0')).join('');
   async function send(m, name) {
-    const msg = { page: m.page, c: m.c };
-    if (!m.sent && m.s1) { msg.h1 = await hash(m.s1); msg.h2 = await hash(m.s2); }
-    if (name && m.s1) { msg.sealed = await seal(m.page, m.c, name); msg.s1 = m.s1; }
-    let r;
-    let j = null;                                         // plain text body: a simple request, no preflight
-    try { r = await fetch(C.inbox, { method: 'POST', body: JSON.stringify(msg) }); j = await r.json(); }
-    catch (e) { throw Object.assign(new Error('blocked'), { why: 'the connection was blocked' }); }
-    if (!r.ok || !j || j.ok !== true) throw Object.assign(new Error('refused'), { why: j && j.why === 'busy' ? 'the wall is busy' : `the wall said ${(j && j.why) || r.status}` });
+    await SENDER.send(m, name);
     mine = loadMine();
     const e = mine.find(x => x.page === m.page);
     if (e) { e.sent = e.sent || Date.now(); delete e.failed; if (name) e.name = name; store.set(KEY, JSON.stringify(mine)); }
@@ -132,7 +130,6 @@
     return why;
   }
   const failed = why => `Couldn't put it on the wall just now (${why}). It's saved in this browser.`;
-  const its = name => name ? `It's yours, ${name}` + (name.endsWith('.') ? '' : '.') : "It's yours.";
   // A GitHub claim for a page; key: s2 lets it take over the finder's own unsigned find.
   const ghUrl = m => `https://github.com/${C.claimRepo}/issues/new?title=${encodeURIComponent('Page ' + m.page)}&body=${encodeURIComponent(`page: ${m.page}\nc: ${m.c}\n` + (m.s2 ? `key: ${m.s2}\n` : ''))}`;
   // The two ways up for a page that isn't on the wall: straight from here (go), or with a GitHub account (gh).
@@ -206,14 +203,10 @@
 
   async function start() {
     if (!info) return;
-    const raw = $('pre-name').value, name = tidy(raw);
-    if (raw.trim() && !name) { $('pre-note').textContent = "Use Latin letters, spaces and . ' - only, up to 24, with at most 4 digits."; $('pre-name').focus(); return; }
-    $('pre-note').textContent = '';
-    if (name) store.set(NAME, name); else store.del(NAME);
     stopAll(); last = null;
     const me = run;                                      // this search's ticket; any newer click cancels it
     $('start-box').hidden = true; $('done').hidden = true; $('work').hidden = false;
-    document.querySelectorAll('#start span').forEach((s, i) => { s.textContent = i ? 'Find a prime here' : 'Find a prime'; });
+    $('start').textContent = 'Find a prime';
     $('bar').style.width = '0'; $('detail').textContent = ''; $('status').textContent = 'Opening your page…';
     await loadFound();
     if (me !== run) return;
@@ -266,43 +259,41 @@
   function finish(r) {
     stopAll(); store.del(NOW); seeking(false); last = r;
     mine = loadMine();                                   // another tab may have saved a page meanwhile
-    const name = tidy(store.get(NAME) || '') || '';
-    if (!mine.some(m => m.page === r.page)) mine.push({ page: r.page, c: r.c, digits: r.digits, when: new Date().toISOString(), secs: Math.round(r.seconds || 0), s1: secret(), s2: secret(), ...(name && { name }) });
+    if (!mine.some(m => m.page === r.page)) mine.push({ page: r.page, c: r.c, digits: r.digits, when: new Date().toISOString(), secs: Math.round(r.seconds || 0), s1: SENDER.secret(), s2: SENDER.secret() });
     store.set(KEY, JSON.stringify(mine));
     const m = mine.find(x => x.page === r.page);
+    // On a phone the search shows its square further down. The find is at the top, so go there, unless they are reading below the squares.
+    const go = scrollY > 40 && scrollY < $('shelf').offsetTop + $('book').offsetHeight;
     $('work').hidden = true; $('done').hidden = false; $('done').classList.remove('wait');
-    $('d-digits').textContent = fmt(r.digits);
-    $('d-time').textContent = m.secs ? ` in ${m.secs < 60 ? m.secs + ' seconds' : `${Math.floor(m.secs / 60)} min ${m.secs % 60} s`}` : '';
-    $('d-holds').textContent = `It holds page ${fmt(r.page)} of ${fmt(info.pages)}: ${describe(r.page)}.`;
-    $('d-prime').textContent = ''; $('d-prime').classList.remove('all'); $('d-all').hidden = false; $('d-all').textContent = `Show all ${fmt(r.digits)} digits`;
-    pageBytes(r.page).then(bytes => { if (last === r) $('d-prime').textContent = pageNumber(r.page, bytes, r.c).toString(); }).catch(() => { $('d-all').hidden = true; });
-    const gh = $('claim-gh'), mail = $('claim-mail'), easy = canSend(), up = found.has(r.page), who = its(m.name);
-    gh.hidden = !C.claimRepo || up; mail.hidden = !C.claimEmail || up;
-    gh.classList.toggle('solid', !easy); gh.textContent = easy ? 'Or sign it with GitHub' : 'Put it on the wall'; gh.href = ghUrl(m);
-    $('gh-line').hidden = easy || up; $('gh-line').textContent = 'Opens GitHub. Press Create there, and it goes up as a commit in your GitHub name.' + (kept ? " It's already saved in this browser." : '');
-    $('sign').hidden = !easy || up || !!m.name; $('sign-note').textContent = ''; $('sign-go').disabled = false;
-    mail.href = `mailto:${C.claimEmail}?subject=${encodeURIComponent('Page ' + r.page)}&body=${encodeURIComponent(`page: ${r.page}\nc: ${r.c}\nName to credit (optional): `)}`;
-    const soon = `${who} It's on the wall. Everyone else sees it in about 10 minutes${m.name ? ", and your name once it's checked" : ''}.`;
-    if (up) { const s = signer(r.page); $('d-sent').textContent = s[0].toUpperCase() + s.slice(1) + '.'; }   // come back to see it
-    else if (!easy) $('d-sent').textContent = '';
-    else if (m.sent) $('d-sent').textContent = soon;
-    else {
-      $('d-sent').textContent = who + ' Adding it to the wall…';
-      post(m).then(why => { if (last === r) $('d-sent').textContent = why ? failed(why) + ' It tries again on your next visit.' : soon; paint(); });
-    }
-    $('d-link').href = '#p' + r.page;
-    current = null; paint();
+    $('d-prime').textContent = ''; $('d-link').href = '#p' + r.page; $('d-link').textContent = `See all ${fmt(r.digits)} digits`;
+    pageBytes(r.page).then(bytes => { if (last === r) $('d-prime').textContent = pageNumber(r.page, bytes, r.c).toString(); }).catch(() => {});
+    $('name').value = tidy(store.get(NAME) || '') || ''; $('sign-note').textContent = ''; $('sign-go').disabled = false;
+    if (canSend() && !m.sent && !records.has(r.page)) {
+      own(r, 'Adding it to the wall…');
+      post(m).then(why => { if (last === r) own(r, why ? failed(why) + ' It tries again on your next visit.' : ''); paint(); });
+    } else own(r, '');
+    current = null; paint(); if (go) requestAnimationFrame(() => scrollTo({ top: 0, behavior: 'instant' }));      // after the page has its new shape
   }
 
+  // The find on show: its size and where it stands, then one thing to do. That is to sign it, and once it's signed, to find another.
+  function own(r, note) {
+    const m = mine.find(x => x.page === r.page), rec = records.get(r.page), ours = !rec || rec.c === m.c, easy = canSend();
+    const name = !ours ? '' : rec && FEED.named(rec) ? (rec.via === 'github' ? '@' : '') + rec.by : m.name || '', ask = easy && ours && !name && !(rec && !m.s1), gh = !easy && !rec;
+    $('d-sent').textContent = `${fmt(r.digits)} digits long` + (!ours ? ', but someone else claimed it first.' : note ? '. ' + note : rec || m.sent ? ', and it’s on the wall.' : '.');
+    $('sign').hidden = !ask; $('sign-gh').href = $('claim-gh').href = ghUrl(m);
+    $('claim-gh').hidden = $('gh-line').hidden = !gh || !C.claimRepo;
+    $('d-name').hidden = !name; $('d-name').textContent = name ? 'Signed, ' + name : '';
+    $('d-wait').hidden = !name || !!(rec && FEED.named(rec));
+    $('again').classList.toggle('solid', !ask && !gh);
+  }
   async function signIt(name) {
     const r = last; if (!r) return;
     mine = loadMine();
     const m = mine.find(x => x.page === r.page); if (!m) return;
     $('sign-go').disabled = true; $('sign-note').textContent = 'Sending…';
     try {
-      await send(m, name);
-      $('sign').hidden = true; $('claim-gh').hidden = true;      // one name per find
-      $('sign-note').textContent = `Thank you, ${name}. Everyone else sees your name once it's checked.`;
+      await send(m, name); store.set(NAME, name);
+      $('sign-note').textContent = ''; own(r, '');               // one name per find
     } catch (e) {
       $('sign-go').disabled = false;
       $('sign-note').textContent = failed(e.why || e.message);
@@ -318,7 +309,6 @@
   };
   $('start').onclick = start;
   $('again').onclick = start;
-  $('d-all').onclick = () => { $('d-prime').classList.add('all'); $('d-all').hidden = true; };
   // On a phone a square is about 5 pixels wide, so a tap picks the nearest found square within a finger's reach.
   $('book').addEventListener('click', e => {
     if (!info) return;
@@ -348,9 +338,8 @@
   $('stop').onclick = () => { stopAll(); store.del(NOW); seeking(false); current = null; $('work').hidden = true; $('start-box').hidden = false; paint(); };
   $('backstop').textContent = C.backstop;
   $('auto-line').hidden = !canSend();
+  $('everyone').onclick = () => { all = true; paint(); };
   $('q-on').hidden = !canSend(); $('q-off').hidden = canSend();
-  $('pre-name').value = store.get(NAME) || '';
-  $('pre-name').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('start').click(); } });
   // A shared page link shows its own view at once, so the join page doesn't flash first while the book loads.
   if (/^#p\d+$/.test(location.hash)) { $('head').hidden = true; $('leaf').hidden = false; $('l-title').textContent = 'Page ' + fmt(+location.hash.slice(2)); }
 
@@ -363,7 +352,7 @@
     $('sha').textContent = info.sha256.weights;
     await loadFound();
     const was = saved();
-    if (was && !found.has(was.page)) document.querySelectorAll('#start span').forEach(s => { s.textContent = `Carry on with page ${fmt(was.page)}`; });
+    if (was && !found.has(was.page)) $('start').textContent = `Carry on with page ${fmt(was.page)}`;
     $('start').disabled = false;
     // Come from another page of the site: with a prime found there, or with a search still going.
     if (location.hash === '#new-prime' && mine.length) { $('start-box').hidden = true; finish(mine.at(-1)); history.replaceState('', '', location.pathname); }
@@ -373,6 +362,7 @@
       paint();
     })();
     showLeaf().catch(() => {});
-    setInterval(() => loadFound().catch(() => {}), 180000);
+    FEED.watch(arrive);
+    const newest = list.filter(f => f.t).sort((a, b) => b.t - a.t)[0]; if (newest && !workers.length && !last) ring(newest.page);
   })().catch(e => { info = null; $('done').hidden = true; $('done').classList.remove('wait'); $('start-box').hidden = false; $('stale').textContent = ' (the book could not be loaded: ' + e.message + ')'; });
 })();

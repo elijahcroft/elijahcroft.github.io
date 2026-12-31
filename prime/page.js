@@ -24,7 +24,7 @@ function fit() {
 }
 // The grass begins where the poem's space ends, so words never stand in it. The sun sits on the same line.
 function land() {
-  const says = $('says'), level = small.matches ? Math.min(.89, (says.offsetTop + says.offsetHeight + 26) / $('stage').offsetHeight) : .72;
+  const says = $('says'), level = small.matches ? Math.min(.93, (says.offsetTop + says.offsetHeight + 46) / $('stage').offsetHeight) : .72;
   $('stage').style.setProperty('--level', level * 100 + '%');
   if (field) field.rise(level);
   return level;
@@ -160,28 +160,41 @@ function minute() {
   new IntersectionObserver(seen => { near = seen.at(-1).isIntersecting; turn(); }, { rootMargin: '40%' }).observe($('minute'));
   setInterval(turn, 1000); document.addEventListener('visibilitychange', turn);
 }
+// Poems she wrote earlier, one at a time.
+$('next').addEventListener('click', () => { const all = [...$('wrote').children], k = all.findIndex(p => !p.className); all[k].className = 'off'; all[(k + 1) % all.length].className = ''; });
 // The button opens the join page. A search started there goes on while people read this page. See seek.js.
 let draw = () => {};                                    // the squares, once they are on the page
 const COST = $('cost').innerHTML, yours = () => { try { return JSON.parse(localStorage.getItem('daughter-pages')) || []; } catch { return []; } };
-const searching = () => { const on = window.seeking?.(); $('part').classList.toggle('busy', !!on); $('cost').innerHTML = on === 'yes' ? 'Searching. Meanwhile, <a href="story/index.html#play">watch her story</a> or <a href="talk/index.html">talk to her</a>.' : on ? 'You found one. <a href="join/index.html#new-prime">See it</a>' : yours().length ? `You found ${yours().length === 1 ? 'one' : yours().length}. <a href="join/index.html#new-prime">See your prime</a>` : COST; draw(); };
+const searching = () => { const on = window.seeking?.(); $('part').classList.toggle('busy', !!on); $('cost').innerHTML = on === 'yes' ? 'Searching. Meanwhile, <a href="story/index.html#play">watch her story</a> or <a href="talk/index.html">talk to her</a>.' : on ? 'You found one. <a href="join/index.html#new-prime">See it and sign it</a>' : yours().length ? `You found ${yours().length === 1 ? 'one' : yours().length}. <a href="join/index.html#new-prime">See your prime</a>` : COST; draw(); };
 addEventListener('seeking', searching); searching();
 // The book of the full-size her: one square for each page, red once somebody has found its prime. The join page reads the same list.
 new IntersectionObserver(async (seen, watch) => {
   if (!seen.some(e => e.isIntersecting)) return;   // a jump down the page can bring two reports at once
   watch.disconnect();
-  let taken = null; const PAGES = 2499;
-  for (const at of [JOIN.results, 'join/found.json']) try { const got = await fetch(at); if (got.ok) { const list = await got.json(); taken = new Set((Array.isArray(list) ? list : list.pages || []).map(f => f.page)); break; } } catch {}
+  const PAGES = 2499, first = await FEED.read(); let list = first?.list || [], taken = first && new Set(list.map(f => f.page)), side = 0, across = 1, busy = 0;
   const canvas = $('pages');
   draw = () => {
     const own = new Set(yours().map(m => m.page));       // a find of their own counts here at once
-    if (taken) $('free').textContent = (PAGES - new Set([...taken, ...own]).size).toLocaleString('en-US');
+    if (taken) {
+      FEED.put($('got'), fmt(new Set([...taken, ...own]).size)); $('sofar').hidden = false;
+      if (!busy) FEED.put($('latest'), FEED.latest([...list, ...yours().filter(m => m.name).map(m => ({ by: m.name, t: Date.parse(m.when) / 1000 }))]));
+    }
     $('key').textContent = own.size ? 'Each square is a prime. Red ones are found. The dark one is yours.'.replace('one is', own.size > 1 ? 'ones are' : 'one is') : 'Each square is a prime. Red ones are found.';
     // 119 by 21 on a wide screen, which is 2,499. A phone gets rows of 63, like the join page.
-    const W = canvas.clientWidth, across = W < 700 ? 63 : 119, r = Math.min(3, devicePixelRatio || 1), step = Math.floor(W * r / across), gap = Math.max(1, Math.round(step * .14)), g = canvas.getContext('2d');
-    canvas.width = Math.round(W * r); canvas.height = step * Math.ceil(PAGES / across); const left = 0;
-    for (let k = 0; k < PAGES; k++) { g.fillStyle = own.has(k) ? '#2b0a10' : taken && taken.has(k) ? RED : '#f6cfc2'; g.fillRect(left + k % across * step, Math.floor(k / across) * step, step - gap, step - gap); }
+    const W = canvas.clientWidth; across = W < 700 ? 63 : 119; const r = Math.min(3, devicePixelRatio || 1), step = Math.floor(W * r / across), gap = Math.max(1, Math.round(step * .14)), g = canvas.getContext('2d');
+    canvas.width = Math.round(W * r); canvas.height = step * Math.ceil(PAGES / across); side = step / r;
+    for (let k = 0; k < PAGES; k++) { g.fillStyle = own.has(k) ? '#2b0a10' : taken && taken.has(k) ? RED : '#f6cfc2'; g.fillRect(k % across * step, Math.floor(k / across) * step, step - gap, step - gap); }
   };
   new ResizeObserver(() => draw()).observe(canvas);
+  // A ring opens around a square: once around the newest when the squares come into view, then around each find as it arrives.
+  const ring = (k, n = 0) => FEED.ring($('book'), k % across * side, Math.floor(k / across) * side, side, n * 350);
+  new IntersectionObserver((seen, w) => { if (!seen.some(e => e.isIntersecting)) return; w.disconnect(); const f = list.filter(f => f.t).sort((a, b) => b.t - a.t)[0]; if (f) ring(f.page); }, { threshold: .5 }).observe(canvas);
+  FEED.watch((all, fresh) => {
+    list = all; taken = new Set(all.map(f => f.page));
+    const own = new Set(yours().map(m => m.page)), news = FEED.news(fresh, own);
+    if (news) { clearTimeout(busy); FEED.put($('latest'), news); busy = setTimeout(() => { busy = 0; draw(); }, 9000); }
+    draw(); fresh.filter(f => !own.has(f.page)).slice(0, 8).forEach((f, n) => ring(f.page, n));
+  });
 }, { rootMargin: '60%' }).observe($('carry'));
 (async () => {
   try {

@@ -59,6 +59,10 @@ main h2{font-size:clamp(36px,3.9vw,56px)}
 /* The book of the full-size model, one square to a page. */
 #carry{padding-top:var(--far)}#carry .solid{margin-top:24px}#carry .busy{display:none}#carry #cost{margin-top:14px;font-size:16px}
 
+/* How many are found, large, and the last few who signed. */
+#reds{margin-top:clamp(32px,5vh,48px)}#sofar{font:400 clamp(24px,2.2vw,32px)/1.1 var(--set)}#got{font-weight:400;font-size:clamp(60px,6.4vw,92px);line-height:1;letter-spacing:-.02em;color:var(--red);margin-right:.06em}
+#book{position:relative;display:block}#got,#latest{display:inline-block}#latest:empty{display:none}#latest{margin-right:.5em}
+#who{font-size:18px;line-height:1.5;margin-top:4px}
 #carry .intro{padding-inline:0}#pages{margin-inline:0}#minenote{text-wrap:pretty}
 #own{display:grid;gap:36px clamp(36px,6vw,96px);align-items:start;text-align:left;padding-bottom:0;background:none}
 #own .show{display:grid;justify-items:start;gap:24px}
@@ -70,11 +74,11 @@ main h2{font-size:clamp(36px,3.9vw,56px)}
 #spot{margin-top:28px;max-width:560px;min-height:130px;display:grid;gap:12px}
 #now{display:grid;align-content:center;gap:clamp(8px,1.4vh,16px);min-height:360px}#now .wait{font:italic 400 24px/1.2 var(--set)}
 
-/* Three of her poems, side by side; one under another on a phone. */
-#poems{padding-top:var(--far)}
-.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:56px clamp(24px,4vw,64px);max-width:var(--page);box-sizing:content-box;margin:clamp(40px,7vh,72px) auto 0;padding-inline:var(--gap)}
-.three p+p{margin-top:18px}.three b,.three i{display:block}
-.three b{font:400 clamp(30px,2.9vw,42px)/1.2 var(--hand)}.three i{margin-top:2px;font:italic 400 clamp(20px,1.6vw,24px)/1.3 var(--set);color:#a8180a}
+/* One she wrote earlier. They all share one space, as tall as the tallest, so the button under it never moves. */
+#earlier{padding-top:clamp(48px,8vh,80px)}#earlier h3{margin:0;font:400 clamp(26px,2.4vw,36px)/1.15 var(--set)}#earlier .show{text-align:center}
+#wrote{display:grid}#wrote>div{grid-area:1/1}#wrote>.off{visibility:hidden}
+#wrote p+p{margin-top:14px}#wrote b,#wrote i{display:block}#next{margin-top:16px}
+#wrote b{font:400 clamp(30px,2.9vw,42px)/1.2 var(--hand)}#wrote i{margin-top:2px;font:italic 400 clamp(20px,1.6vw,24px)/1.3 var(--set);color:#a8180a}
 
 /* Her story in four still pictures, with the words in the sky. The last one is the widest, because eyes reach it last.
    Moon and sun begin .46 of the way down each picture, so the words must end above that. */
@@ -118,7 +122,7 @@ main{--far:72px}main h2,#notes h2{font-size:clamp(32px,9vw,44px)}main .solid,.fi
 .block,.intro{grid-template-columns:minmax(0,1fr)}.block{gap:28px}.intro,#why{gap:0}
 .words p,.intro p{margin-top:12px}
 #now{min-height:300px}
-.three{grid-template-columns:minmax(0,1fr);gap:52px;text-align:center;margin-top:36px}
+#earlier{gap:20px}#earlier h3{text-align:center}
 #still{color:inherit;font-weight:600;padding-inline:var(--gap)}
 #still.phone{display:block}#still img{display:block;width:calc(100% + 2*var(--gap));height:auto;margin:26px calc(-1*var(--gap)) 16px}
 /* The page that turns a line into a prime opens from its link further down. */

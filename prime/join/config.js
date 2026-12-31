@@ -1,6 +1,7 @@
 // Where results live. The repository must be public for the progress and the claim button to work.
 window.JOIN = {
   results: 'https://raw.githubusercontent.com/elijahcroft/daughter-pages/main/found.json',  // falls back to ./found.json
+  fresh: 'https://api.github.com/repos/elijahcroft/daughter-pages/contents/found.json',      // the same list, at most a minute old; 60 reads an hour for each visitor
   claimRepo: 'elijahcroft/daughter-pages',   // GitHub issue claims; empty hides the button
   claimEmail: '',                            // an address the author reads; empty hides the button
   // Signing without an account. Empty inbox: finders send a line instead. sealKey is the PUBLIC half of the review key.
