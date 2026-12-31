@@ -20,7 +20,7 @@
 <link rel="preload" href="fonts/hanken-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/lxgw-wenkai-tc-daughter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="front.css?6">
+<link rel="stylesheet" href="front.css?7">
 </head>
 <body>
 <main>
@@ -83,9 +83,21 @@
   <div><p>The prime above is already found. This is a separate search, for the full-size model. It’s split across 2,499 other primes, and <span id="free">most</span> are still missing. Your browser can find one while you look around, and you can put your name on it.</p>
   <!-- To stop inviting people to the search, add the word hidden after id="part". -->
   <a id="part" class="solid" href="join/index.html">Find a prime</a>
-  <p id="cost" role="status">Usually a few minutes. It uses your processor, and you can stop it any time.</p></div></div>
+  <p id="cost" role="status">Usually a few minutes. It uses your processor, and you can stop it any time.</p>
+  <a class="more" href="join/index.html#signed-box">See who has found one</a></div></div>
   <a id="book" href="join/index.html" tabindex="-1" aria-hidden="true"><canvas id="pages"></canvas></a>
   <p id="key">Each square is a prime. Red ones are found.</p>
+</section>
+
+<!-- Three she really wrote, at the page's own settings, picked by hand from 1,579. The English comes from words.js. -->
+<section id="poems">
+  <div class="intro"><h2>Some of her poems</h2>
+  <p>She wrote about 1,600, and I picked three. The English is rough. <a href="talk/index.html">Ask her for another</a></p></div>
+  <div class="three">
+    <div><p><b lang="zh-Hant">信的時候。</b><i>The time of a letter.</i></p><p><b lang="zh-Hant">我的女兒。</b><i>My daughter.</i></p><p><b lang="zh-Hant">你的月兒。</b><i>Your moon.</i></p><p><b lang="zh-Hant">我的名字。</b><i>My name.</i></p></div>
+    <div><p><b lang="zh-Hant">風起了。</b><i>The wind rose.</i></p><p><b lang="zh-Hant">你聽了。</b><i>You listened.</i></p><p><b lang="zh-Hant">我聽。</b><i>I listen.</i></p><p><b lang="zh-Hant">我唱。</b><i>I sing.</i></p></div>
+    <div><p><b lang="zh-Hant">名字。</b><i>The name.</i></p><p><b lang="zh-Hant">我說給你。</b><i>I tell you.</i></p><p><b lang="zh-Hant">你說的時候。</b><i>When you speak.</i></p><p><b lang="zh-Hant">我是月亮。</b><i>I’m the moon.</i></p></div>
+  </div>
 </section>
 
 <section id="tale">
@@ -154,7 +166,7 @@
 <script src="rows.js"></script>
 <script src="mine.js"></script>
 <script src="join/config.js"></script>
-<script src="seek.js?2"></script>
-<script src="page.js?6"></script>
+<script src="seek.js?3"></script>
+<script src="page.js?7"></script>
 </body>
 </html>

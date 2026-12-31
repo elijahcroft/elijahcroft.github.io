@@ -66,6 +66,12 @@ main h2{font-size:clamp(36px,3.9vw,56px)}
 #own #mine{justify-items:start}#own #mine .row{justify-content:flex-start}#minedigits{text-align:left;font-size:clamp(22px,2.1vw,30px)}
 #own #read{margin-top:8px}
 
+/* Three of her poems, side by side; one under another on a phone. */
+#poems{padding-top:var(--far)}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:56px clamp(24px,4vw,64px);max-width:var(--page);box-sizing:content-box;margin:clamp(40px,7vh,72px) auto 0;padding-inline:var(--gap)}
+.three p+p{margin-top:18px}.three b,.three i{display:block}
+.three b{font:400 clamp(30px,2.9vw,42px)/1.2 var(--hand)}.three i{margin-top:2px;font:italic 400 clamp(20px,1.6vw,24px)/1.3 var(--set);color:#a8180a}
+
 /* Her story in four still pictures, with the words in the sky. The last one is the widest, because eyes reach it last.
    Moon and sun begin .46 of the way down each picture, so the words must end above that. */
 #tale{padding-top:var(--far)}
@@ -107,6 +113,7 @@ main{--far:72px}main h2,#notes h2{font-size:clamp(32px,9vw,44px)}main .solid,.fi
 #number{gap:26px}#number .show,#look{grid-area:auto}#tower{width:calc(100% + 2*var(--gap));max-width:none;margin-inline:calc(-1*var(--gap))}
 .block,.intro{grid-template-columns:minmax(0,1fr)}.block{gap:28px}.intro,#why{gap:0}
 .words p,.intro p{margin-top:12px}
+.three{grid-template-columns:minmax(0,1fr);gap:52px;text-align:center;margin-top:36px}
 #still{color:inherit;font-weight:600;padding-inline:var(--gap)}
 #still.phone{display:block}#still img{display:block;width:calc(100% + 2*var(--gap));height:auto;margin:26px calc(-1*var(--gap)) 16px}
 /* The page that turns a line into a prime opens from its link further down. */

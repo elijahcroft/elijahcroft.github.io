@@ -143,18 +143,14 @@ function peek() {
     $(places.length ? 'peek' : 'answer').scrollIntoView({ block: 'center', behavior: calm ? 'instant' : 'smooth' });
   });
 }
-// The button starts the search right here, and it goes on while people read. See seek.js.
+// The button opens the join page. A search started there goes on while people read this page. See seek.js.
 let draw = () => {};                                    // the squares, once they are on the page
 const COST = $('cost').innerHTML, yours = () => { try { return JSON.parse(localStorage.getItem('daughter-pages')) || []; } catch { return []; } };
-$('part').addEventListener('click', async e => {
-  if (e.ctrlKey || e.metaKey || e.shiftKey || !window.seek) return;
-  e.preventDefault(); if (!await seek()) location.href = $('part').href;
-});
 const searching = () => { const on = window.seeking?.(); $('part').classList.toggle('busy', !!on); $('cost').innerHTML = on === 'yes' ? 'Searching. Meanwhile, <a href="story/index.html#play">watch her story</a> or <a href="talk/index.html">talk to her</a>.' : on ? 'You found one. <a href="join/index.html#new-prime">See it</a>' : yours().length ? `You found ${yours().length === 1 ? 'one' : yours().length}. <a href="join/index.html#new-prime">See your prime</a>` : COST; draw(); };
 addEventListener('seeking', searching); searching();
 // The book of the full-size her: one square for each page, red once somebody has found its prime. The join page reads the same list.
-new IntersectionObserver(async ([e], watch) => {
-  if (!e.isIntersecting) return;
+new IntersectionObserver(async (seen, watch) => {
+  if (!seen.some(e => e.isIntersecting)) return;   // a jump down the page can bring two reports at once
   watch.disconnect();
   let taken = null; const PAGES = 2499;
   for (const at of [JOIN.results, 'join/found.json']) try { const got = await fetch(at); if (got.ok) { const list = await got.json(); taken = new Set((Array.isArray(list) ? list : list.pages || []).map(f => f.page)); break; } } catch {}
@@ -183,7 +179,7 @@ new IntersectionObserver(async ([e], watch) => {
     await new Promise(r => setTimeout(r, 60));   // let the meadow appear before the longer work
     opened.model = await readModel(opened, prime.reader); letters = opened.model.alphabet;
     // The page ends where it began.
-    new IntersectionObserver(([e], watch) => { if (e.isIntersecting) { watch.disconnect(); meadow({ canvas: $('field2'), ...grass, horizon: .2 }); } }, { rootMargin: '50%' }).observe($('field2'));
+    new IntersectionObserver((seen, watch) => { if (seen.some(e => e.isIntersecting)) { watch.disconnect(); meadow({ canvas: $('field2'), ...grass, horizon: .2 }); } }, { rootMargin: '50%' }).observe($('field2'));
     $('make').disabled = false; arrive();
   } catch (err) {
     console.error(err);

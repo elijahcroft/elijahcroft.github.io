@@ -1,4 +1,4 @@
-// Finds a visitor a prime for the full-size model while they look around. It starts only when they press the button on the front
+// Finds a visitor a prime for the full-size model while they look around. It starts only when they press the button on the join
 // page, shows the whole time that it is running, and has its own Stop. Each page of the site picks it up from the one before;
 // it ends with the tab. join/join.js shares its three notes: the pages this browser found, the one in progress, and ON.
 (() => {
@@ -59,15 +59,6 @@ async function run() {
     }
   } catch (err) { console.error(err); stop(); }
 }
-// Pick a page nobody has found yet and begin. False when this browser keeps nothing: then the join page does it all in one place.
-window.seek = async () => {
-  try { sessionStorage.setItem(ON, 'yes'); localStorage.setItem(NOW, localStorage.getItem(NOW) || 'null'); } catch { return false; }
-  let taken = []; for (const at of [window.JOIN?.results, new URL('join/found.json', HERE)]) try { const got = await fetch(at, { cache: 'no-store' }); if (!got.ok) continue; const list = await got.json(); taken = Array.isArray(list) ? list : list.pages || []; break; } catch {}
-  const gone = new Set([...taken, ...read(MINE, [])].map(m => m.page)), open = [...Array(PAGES).keys()].filter(k => !gone.has(k));
-  if (!open.length) { stop(); return false; }
-  if (!open.includes(read(NOW, {})?.page)) localStorage.setItem(NOW, JSON.stringify({ page: open[Math.floor(Math.random() * open.length)], secs: 0 }));
-  run(); return true;
-};
 window.seeking = () => { try { return sessionStorage.getItem(ON); } catch { return null; } };
 const pick = () => { if (seeking() === 'yes') run(); else if (seeking() === 'found') show(); else { halt(); sign?.remove(); sign = null; tell(); } };
 addEventListener('pagehide', halt);

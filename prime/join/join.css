@@ -36,7 +36,7 @@ body{background:linear-gradient(var(--high),var(--low) 90vh) var(--low)}
 #card{margin:16px auto 0;max-width:34em;text-align:center;padding:14px 18px;background:#fff9;border-radius:10px;line-height:1.5}
 #card b{font:400 22px/1.2 var(--set)}
 .tip{text-align:center;margin:10px auto 0}
-#signed-box{margin-top:44px;text-align:center}#signed-box h2{font-size:clamp(26px,2.4vw,36px);margin-bottom:12px}
+#signed-box{margin-top:44px;scroll-margin-top:32px;text-align:center}#signed-box h2{font-size:clamp(26px,2.4vw,36px);margin-bottom:12px}
 #signed{list-style:none;padding:0;margin:0 auto;max-width:900px;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px}
 #signed span{font:400 19px/1.6 var(--set)}#signed small a{text-decoration-thickness:1px}
 #signed small{font:14px var(--plain);opacity:.7}
