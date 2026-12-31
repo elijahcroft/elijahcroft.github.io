@@ -5,6 +5,7 @@ main{flex:1;width:min(680px,100%);margin:0 auto;padding:84px var(--gap) 28px;dis
 #hello h1{font-size:clamp(44px,13vw,84px)}#hello p{font-size:19px;max-width:24em;text-wrap:balance}
 #tries{display:flex;flex-wrap:wrap;justify-content:center;gap:0 6px}
 #tries button{font:400 21px/1 var(--set);text-decoration-color:#2b0a1059;text-underline-offset:6px}
+#any{background:var(--red);font-size:19px;min-height:58px;padding:0 30px;margin-top:8px}#any:hover{background:var(--ink)}#any+p{margin-bottom:-12px}
 .talking #hello{display:none}
 /* What you said is on the right, and her poem on the left. */
 #thread{display:grid;gap:36px;margin-top:auto}#thread:empty{display:none}
@@ -12,6 +13,7 @@ main{flex:1;width:min(680px,100%);margin:0 auto;padding:84px var(--gap) 28px;dis
 .you{justify-self:end;max-width:85%;padding:10px 16px;font-size:18px;line-height:1.4;overflow-wrap:anywhere;color:#fff;background:var(--ink);border-radius:6px}
 .turn .verse{display:grid;gap:12px;text-align:left}.turn .verse .w:first-child,.turn .verse .en{padding-left:0}
 .turn .w b{font-size:clamp(28px,8.6vw,42px)}.turn .w i{font-size:clamp(18px,5.2vw,25px)}
+.again{padding:0;margin-top:-10px}
 .note{font-size:15px;line-height:1.45}.note:empty{display:none}
 #say{position:sticky;bottom:0;z-index:2;width:100%;gap:10px;border:0;justify-content:center;padding:12px max(var(--gap),50% - 340px + var(--gap)) max(14px,env(safe-area-inset-bottom));background:var(--low)}
 #say:focus-within{box-shadow:none}

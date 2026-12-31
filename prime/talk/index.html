@@ -15,7 +15,7 @@
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
 <link rel="preload" href="../fonts/lxgw-wenkai-tc-daughter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../style.css">
-<link rel="stylesheet" href="../talk.css">
+<link rel="stylesheet" href="../talk.css?2">
 </head>
 <body>
 <a id="home" href="../index.html">←&nbsp;Back</a>
@@ -23,7 +23,9 @@
   <header id="hello">
     <h1>Talk to the number</h1>
     <p>There’s a small AI inside it. She writes back in short Chinese poems, with a rough translation.</p>
-    <noscript><style>#say,#tries{display:none!important}</style><p>It runs in your browser, so it needs JavaScript.</p></noscript>
+    <noscript><style>#say,#tries,#any,#any+p{display:none!important}</style><p>It runs in your browser, so it needs JavaScript.</p></noscript>
+    <button id="any" class="solid">Write me a poem</button>
+    <p>Or say something to her:</p>
     <div id="tries"><button>hello</button><button>I love you</button><button>do you miss your mother?</button></div>
   </header>
   <div id="thread"></div>
@@ -33,7 +35,7 @@
 <script src="../primes.js"></script>
 <script src="../poet.js"></script>
 <script src="../words.js"></script>
-<script src="../talk.js"></script>
+<script src="../talk.js?2"></script>
 <script src="../seek.js?5"></script>
 </body>
 </html>

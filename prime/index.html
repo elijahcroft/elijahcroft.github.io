@@ -20,7 +20,7 @@
 <link rel="preload" href="fonts/hanken-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/lxgw-wenkai-tc-daughter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="front.css?11">
+<link rel="stylesheet" href="front.css?12">
 </head>
 <body>
 <main>
@@ -30,12 +30,14 @@
   </div>
 
   <section id="hero">
-    <nav id="nav"><a href="talk/index.html">Talk to it</a><a href="#number">The number</a><a class="part" href="#carry">Find a prime</a><a href="#tale">Her story</a><a href="#notes">Questions</a><a class="code" hidden>GitHub</a></nav>
+    <nav id="nav"><a class="wide" href="talk/index.html">Get a poem</a><a class="wide" href="#tale">Her story</a><a class="phone" href="story/index.html#play">Her story</a><a href="#number"><span class="wide">The number</span><span class="phone">Number</span></a><a class="part" href="#carry">Find a prime</a><a href="#notes">Questions</a><a class="code" hidden>GitHub</a></nav>
     <div id="tell">
       <h1>This number writes poetry</h1>
       <p id="gist">I turned a small AI into a prime number. It’s a cut-down copy of one that AI agents at OpenAI trained on their own poems and <a href="story/index.html#play">called their daughter</a>.</p>
-      <a id="hers" class="phone" href="story/index.html#play">See her story</a>
-      <div id="act"><a class="solid" href="story/index.html#play">Watch the story</a><a href="#proof" id="isit">How it works</a></div>
+      <form id="ask" action="talk/index.html"><label class="unseen" for="word">Give it a word</label>
+        <div class="field"><input id="word" maxlength="60" autocomplete="off" enterkeyhint="send" placeholder="Give it a word"><button class="solid">Get a poem</button></div>
+      </form>
+      <div id="act"><a href="story/index.html#play">Watch her story</a><a href="#proof" id="isit">How it works</a></div>
     </div>
     <div id="says">
       <p id="by"></p>
@@ -44,9 +46,6 @@
       <p id="hint" role="status"></p>
       <noscript><style>#sent,#ask,#peek,#seek,#book,#reds,#minute,#next{display:none!important}</style><p>She writes in your browser, so she needs JavaScript.</p></noscript>
     </div>
-    <form id="ask" action="talk/index.html"><label for="word">Talk to the number</label>
-      <div class="field"><input id="word" maxlength="60" autocomplete="off" enterkeyhint="send" placeholder="Say hello"><button class="solid">Send</button></div>
-    </form>
   </section>
 
 </div>
@@ -185,6 +184,6 @@
 <script src="join/config.js?4"></script>
 <script src="join/live.js?1"></script>
 <script src="seek.js?5"></script>
-<script src="page.js?11"></script>
+<script src="page.js?12"></script>
 </body>
 </html>

@@ -8,23 +8,20 @@
 #top{position:relative}
 #top #stage{--sun:66%;position:absolute;inset:0;height:auto;margin:0}
 #top #hero{height:100vh;height:100svh;min-height:640px;padding:clamp(72px,12vh,120px) var(--gap) 0;display:grid;grid-template:minmax(0,1fr) 28%/minmax(0,1.12fr) minmax(0,.88fr);column-gap:4vw}
-#tell{align-self:center;display:flex;flex-direction:column;align-items:flex-start;gap:clamp(18px,3.4vh,34px);padding-bottom:4vh}
+#tell{align-self:center;display:flex;flex-direction:column;align-items:flex-start;gap:clamp(14px,2.7vh,30px);padding-bottom:6vh}
 #hero h1{font-size:clamp(44px,min(6.6vw,11.4vh),118px);line-height:.98}
 #gist{max-width:27em;font-size:clamp(19px,1.55vw,25px);line-height:1.5;text-wrap:pretty}
 #act{display:flex;flex-wrap:wrap;align-items:center;gap:8px 28px}
-#act a{white-space:nowrap}#act a:not(.solid){padding:12px 0;font-size:18px}
-#act .solid{min-height:clamp(56px,7.6vh,68px);padding:0 clamp(30px,2.6vw,42px);font-size:clamp(18px,1.45vw,22px);background:var(--red)}
-#act .solid:hover{background:var(--ink)}
+#act a{white-space:nowrap;padding:8px 0;font-size:18px}
 #nav{position:absolute;top:clamp(8px,2.4vh,24px);right:var(--gap);display:flex;gap:28px}
-#nav a{min-height:44px;display:flex;align-items:center;font-weight:600;font-size:16px}
+#nav a{min-height:44px;align-items:center;font-weight:600;font-size:16px;white-space:nowrap}#nav a:not(.phone){display:flex}
 /* The poem stands in front of the sun. */
 #says{align-self:center;justify-self:center;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
 #verse{display:grid;align-content:center;gap:clamp(4px,1.2vh,14px);min-height:min(43vh,20em)}
 #by,#sent{font-size:16px;text-wrap:balance}#hint{color:#a8180a}#hint:empty,#by:empty,#sent:empty{display:none}
-/* The box for talking to her. It opens a page of its own. */
-#ask{grid-column:2;place-self:center;display:block;border:0;width:min(400px,100%)}#ask:focus-within{box-shadow:none}
-#ask label{display:block;margin-bottom:12px;text-align:center;font:italic 400 27px/1.2 var(--set);color:#fff;text-shadow:0 0 18px #6b0d04,0 0 8px #6b0d04,0 0 3px #6b0d04}
-#ask .solid{border-radius:6px}
+/* The one thing to do first: a word in, a poem out. The poem comes on a page of its own, talk/. */
+#ask{display:block;border:0;width:min(520px,100%)}#ask:focus-within{box-shadow:none}
+#ask input,#ask .solid{height:clamp(56px,7.6vh,66px);border-radius:6px}#ask .solid{background:var(--red);font-size:clamp(17px,1.4vw,20px);white-space:nowrap}#ask .solid:hover{background:var(--ink)}
 
 /* Below the meadow every section starts at the same left edge: words on the left, the thing itself on the right. */
 main{--page:1240px;--far:clamp(84px,15vh,150px)}
@@ -105,14 +102,13 @@ footer p a{color:inherit}
 /* Phones and small tablets: one column, few words, plain links. page.js puts the horizon (--level) under the poem. */
 @media(max-width:800px){
 #top #stage{--r:min(38vw,190px);background:radial-gradient(circle at 50% calc(var(--level,72%) - var(--r)*.9),#fff 0 var(--r),#fff9 calc(var(--r) + 2px),#fff0 calc(var(--r)*2.4)),linear-gradient(var(--high),var(--low) 60%)}
-#top #hero{height:auto;min-height:100vh;min-height:100svh;padding:max(36px,env(safe-area-inset-top)) var(--gap) clamp(96px,13vh,170px);display:flex;flex-direction:column;align-items:center}
-#nav,#act{display:none}
-#tell{align-items:center;text-align:center;gap:16px;padding:0}
+#top #hero{height:auto;min-height:100vh;min-height:100svh;padding:max(10px,env(safe-area-inset-top)) var(--gap) clamp(96px,13vh,170px);display:flex;flex-direction:column;align-items:center}
+#act{display:none}#nav{position:static;width:100%;max-width:420px;gap:8px;justify-content:space-between;margin-bottom:clamp(10px,3vh,26px)}#nav a.phone{display:flex}#nav a.code{display:none}
+#tell{width:100%;align-items:center;text-align:center;gap:16px;padding:0}
 #hero h1{font-size:clamp(42px,14vw,88px)}
 #gist{font-size:clamp(17px,4.6vw,23px);max-width:23em;text-wrap:balance}
-#hers.phone{display:block;padding:6px 0;font-size:18px;font-weight:600}#ask{order:1;margin:auto 0;padding:14px 0 16px}
-#ask label{font-size:clamp(21px,5.9vw,26px);color:inherit;text-shadow:none}
-#says{order:2;width:100%;gap:6px;scroll-margin-top:16px}
+#ask{padding:8px 0 clamp(10px,2.6vh,22px)}#ask .solid{padding:0 20px}@media(max-width:350px){#nav a{font-size:14px}#ask .solid{padding:0 13px}#ask input{padding:0 11px;font-size:18px}}
+#says{width:100%;gap:6px;margin:auto 0 0;scroll-margin-top:16px}
 #verse{width:100%;height:clamp(284px,75vw,380px);min-height:0;gap:clamp(4px,1.4vw,10px)}
 #verse.flow{display:flex;flex-wrap:wrap;justify-content:center;align-content:center}
 #verse b{font-size:calc(min(8.6vw,46px)*var(--fit,1))}#verse i{font-size:max(17px,min(5.2vw,27px)*var(--fit,1))}
@@ -138,16 +134,10 @@ footer{height:240px}footer p{font-size:17px}
 }
 /* A phone on its side: the words on the left, the poem on the right. */
 @media(max-height:480px) and (min-width:560px){
-#top #hero{height:auto;min-height:100vh;min-height:100svh;padding-top:20px;display:grid;grid-template:auto auto/minmax(0,1.1fr) minmax(0,1fr);text-align:left}
+#top #hero{height:auto;min-height:100vh;min-height:100svh;padding-top:20px;padding-bottom:84px;display:grid;align-content:start;grid-template:auto auto/minmax(0,1.1fr) minmax(0,1fr);text-align:left}
 #top #stage{--r:24vh;background:radial-gradient(circle at 76% calc(var(--level,68%) - var(--r)*.9),#fff 0 var(--r),#fff9 calc(var(--r) + 2px),#fff0 calc(var(--r)*2.6)),linear-gradient(var(--high),var(--low) 60%)}
-#nav{display:none}
-#tell{justify-self:start;align-items:flex-start;text-align:left;gap:14px}#hero h1{font-size:clamp(34px,5.4vw,48px);white-space:normal}#gist{font-size:17px;text-wrap:pretty}#act{justify-content:flex-start}#act .solid{min-height:48px;font-size:17px}
-#says{margin-top:0}#verse{height:clamp(220px,62vh,290px)}#verse b{font-size:calc(32px*var(--fit,1))}#verse i{font-size:max(16px,19px*var(--fit,1))}
-#ask{grid-column:1/-1;margin:0;padding:26px 0}
-}
-/* The smaller of those: the box goes under the title, on the sky. */
-@media(max-height:480px) and (min-width:560px) and (max-width:800px){
-#top #hero{grid-template:auto auto/minmax(0,1.1fr) minmax(0,1fr);align-content:start;padding-bottom:84px}
-#says{order:0;grid-area:1/2/3/3}#ask{grid-area:2/1/3/2;padding:12px 0 0;place-self:start}#ask label{text-align:left;margin-bottom:8px}
+#nav{grid-column:1/-1;position:static;width:100%;max-width:none;justify-content:flex-start;gap:28px;margin:-12px 0 4px}
+#tell{justify-self:start;align-items:flex-start;text-align:left;gap:14px}#hero h1{font-size:clamp(34px,5.4vw,48px);white-space:normal}#gist{font-size:17px;text-wrap:pretty}#act{display:none}#ask{padding:0}#ask input,#ask .solid{height:50px}
+#says{margin:0}#verse{height:clamp(220px,62vh,290px)}#verse b{font-size:calc(32px*var(--fit,1))}#verse i{font-size:max(16px,19px*var(--fit,1))}
 }
 @media(prefers-reduced-motion:reduce){#tale ol{scroll-snap-type:none}}

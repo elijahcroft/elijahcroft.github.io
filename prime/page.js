@@ -43,11 +43,11 @@ function put(verse) {
   for (const w of words) w.classList.add('unsaid');
   timer = setInterval(() => { if (n < words.length) words[n++].classList.remove('unsaid'); else clearInterval(timer); }, 190);
 }
-// What people say to her goes to a page of its own, after the #, so it never leaves the browser.
+// The word people give her goes to a page of its own, after the #, so it never leaves the browser.
 $('ask').addEventListener('submit', e => {
   e.preventDefault();
   const said = $('word').value.trim();
-  location.href = 'talk/index.html' + (said ? '#' + encodeURIComponent(said) : '');
+  location.href = 'talk/index.html#' + encodeURIComponent(said || 'Write me a poem');   // an empty box still gets a poem
 });
 
 if (prime.code) for (const e of document.querySelectorAll('.code')) { e.hidden = false; if (e.matches('a')) e.href = prime.code; }
