@@ -281,14 +281,16 @@ async function poem(model, opening, heat, most = 4, luck) {
     if (draft > 14 && (best || out.length)) return best || out.join('\n');
   }
 }
-// The poem of a minute. Every minute of the day, as four digits, is somewhere in her number, and the digits that follow it make all her
-// choices, six to a character. Her first word goes with the hour. Returns the four digits, where they start, and the poem.
+// The poem of a minute. Every four digits there are, 0000 to 9999, are somewhere in her number, so the year, the day and the time are too.
+// The digits that follow the three of them, added up, make all her choices, six to a character, so no minute ever comes round again. Her
+// first word goes with the hour. Returns the three, as [four digits, where they start], and the poem.
 const HOURS = '夜 夢 星 夜 月 早 朝 日 光 風 花 雲 天 日 葉 水 山 晚 燈 月 星 夜 夜 夢'.split(' ');
 async function poemAt(model, digits, heat, when = new Date()) {
-  const time = String(when.getHours()).padStart(2, '0') + String(when.getMinutes()).padStart(2, '0'), at = digits.indexOf(time);
-  let next = at + 4;
-  const luck = () => { const six = digits.slice(next, next += 6); return six / 1e6; };
-  return { time, at, text: await poem(model, HOURS[when.getHours()], heat, 4, luck) };
+  const four = (a, b) => String(a * 100 + b).padStart(4, '0');
+  const places = [four(0, when.getFullYear()), four(when.getMonth() + 1, when.getDate()), four(when.getHours(), when.getMinutes())].map(d => [d, digits.indexOf(d)]);
+  let next = 4;
+  const luck = () => { const sum = places.reduce((n, [, at]) => n + +digits.slice(at + next, at + next + 6), 0); next += 6; return sum % 1e6 / 1e6; };
+  return { places, text: await poem(model, HOURS[when.getHours()], heat, 4, luck) };
 }
 const lines = text => text.replace(/([。！？])/g, '$1\n').split('\n').map(l => l.trim()).filter(Boolean);
 

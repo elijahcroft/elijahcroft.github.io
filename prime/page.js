@@ -143,19 +143,19 @@ function peek() {
     $(places.length ? 'peek' : 'answer').scrollIntoView({ block: 'center', behavior: calm ? 'instant' : 'smooth' });
   });
 }
-// The poem of this minute, with its place in the number. It keeps up with the clock while people can see it.
+// The poem of this minute, with the places of the year, the day and the time in the number. It keeps up with the clock while people can see it.
 function minute() {
-  const rows = digitRows($('spot'), digits, { ends: prime.ends, lines: () => 3 }); let shown = '', near = false;
+  const strips = [...$('spot').children].map(box => digitRows(box, digits, { ends: prime.ends, lines: () => 1, least: 1 })); let shown = '', near = false;
   async function turn() {
-    const when = new Date(), clock = when.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).replace(/\s/, '\u00a0');
-    if (!near || document.hidden || clock === shown) return;
-    shown = clock;
-    const { time, at, text } = await poemAt(opened.model, digits, prime.heat, when);
-    while (!rows.size) await new Promise(requestAnimationFrame);
-    if (shown !== clock) return;                          // the next minute has begun
-    $('clock').textContent = `Her ${clock} poem`;
-    $('told').textContent = `${clock} is ${time} on a 24-hour clock. She found that in her number, and the digits after it chose her words. The poem changes every minute.`;
-    rows.ring(at, 4); $('now').replaceChildren(...text.split('\n').map(row));
+    const when = new Date(), clock = when.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).replace(/\s/, '\u00a0'), day = when.toLocaleDateString('en-US', { month: 'long', day: 'numeric' }).replace(' ', '\u00a0');
+    if (!near || document.hidden || day + clock === shown) return;
+    shown = day + clock;
+    const { places, text } = await poemAt(opened.model, digits, prime.heat, when);
+    while (!strips.every(s => s.size)) await new Promise(requestAnimationFrame);
+    if (shown !== day + clock) return;                          // the next minute has begun
+    $('clock').textContent = `Her poem for ${day}, ${clock}`;
+    $('told').textContent = 'She found the year, the day and the time in her number, and the digits after them chose her words. Every minute has its own poem, and no minute comes twice.';
+    places.forEach(([, at], i) => strips[i].ring(at, 4)); $('now').replaceChildren(...text.split('\n').map(row));
   }
   new IntersectionObserver(seen => { near = seen.at(-1).isIntersecting; turn(); }, { rootMargin: '40%' }).observe($('minute'));
   setInterval(turn, 1000); document.addEventListener('visibilitychange', turn);

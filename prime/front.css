@@ -66,8 +66,8 @@ main h2{font-size:clamp(36px,3.9vw,56px)}
 #own #mine{justify-items:start}#own #mine .row{justify-content:flex-start}#minedigits{text-align:left;font-size:clamp(22px,2.1vw,30px)}
 #own #read{margin-top:8px}
 
-/* The poem of this minute: the time ringed in her digits on the left, the poem on the right. Its space is kept, so a new one moves nothing. */
-#spot{margin-top:28px;max-width:560px;min-height:100px}
+/* The poem of this minute: the year, the day and the time ringed in her digits on the left, the poem on the right. Its space is kept, so a new one moves nothing. */
+#spot{margin-top:28px;max-width:560px;min-height:130px;display:grid;gap:12px}
 #now{display:grid;align-content:center;gap:clamp(8px,1.4vh,16px);min-height:360px}#now .wait{font:italic 400 24px/1.2 var(--set)}
 
 /* Three of her poems, side by side; one under another on a phone. */

@@ -3,11 +3,12 @@
 //   const rows = digitRows(box, digits, { ends, lines, changed })
 //   ends: where the padding starts
 //   lines(cell)            how many rows to show when one row is `cell` pixels tall
+//   least                  the fewest rows to show, 3 unless told
 //   changed()              called after every change, also when the screen is turned
 //   rows.show(from)        the rows that begin at digit `from`, counted from 0
 //   rows.ring(at, length)  puts those digits in the middle, with a pencil ring round them
 //   rows.from, rows.size, rows.across
-function digitRows(box, digits, { ends = digits.length, lines = () => 6, changed = () => {} } = {}) {
+function digitRows(box, digits, { ends = digits.length, lines = () => 6, least = 3, changed = () => {} } = {}) {
   const grid = document.createElement('div'), rows = { from: 0, size: 0, across: 0, show, ring };
   let hit = null;
   grid.className = 'cells'; box.setAttribute('role', 'img'); box.replaceChildren(grid);
@@ -36,7 +37,7 @@ function digitRows(box, digits, { ends = digits.length, lines = () => 6, changed
   }
   // As many digits to a row as stand comfortably, so a narrow screen gets fewer of them, not smaller ones.
   new ResizeObserver(() => {
-    const W = grid.clientWidth, across = Math.max(8, Math.floor(W / (W < 520 ? 27 : 36))), cell = W / across, size = across * Math.max(3, lines(cell * 1.3));
+    const W = grid.clientWidth, across = Math.max(8, Math.floor(W / (W < 520 ? 27 : 36))), cell = W / across, size = across * Math.max(least, lines(cell * 1.3));
     if (!W) return;
     grid.style.setProperty('--cell', cell + 'px'); grid.style.setProperty('--across', across);
     if (across === rows.across && size === rows.size) return;
