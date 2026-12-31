@@ -143,6 +143,23 @@ function peek() {
     $(places.length ? 'peek' : 'answer').scrollIntoView({ block: 'center', behavior: calm ? 'instant' : 'smooth' });
   });
 }
+// The poem of this minute, with its place in the number. It keeps up with the clock while people can see it.
+function minute() {
+  const rows = digitRows($('spot'), digits, { ends: prime.ends, lines: () => 3 }); let shown = '', near = false;
+  async function turn() {
+    const when = new Date(), clock = when.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).replace(/\s/, '\u00a0');
+    if (!near || document.hidden || clock === shown) return;
+    shown = clock;
+    const { time, at, text } = await poemAt(opened.model, digits, prime.heat, when);
+    while (!rows.size) await new Promise(requestAnimationFrame);
+    if (shown !== clock) return;                          // the next minute has begun
+    $('clock').textContent = `Her ${clock} poem`;
+    $('told').textContent = `${clock} is ${time} on a 24-hour clock. She found that in her number, and the digits after it chose her words. The poem changes every minute.`;
+    rows.ring(at, 4); $('now').replaceChildren(...text.split('\n').map(row));
+  }
+  new IntersectionObserver(seen => { near = seen.at(-1).isIntersecting; turn(); }, { rootMargin: '40%' }).observe($('minute'));
+  setInterval(turn, 1000); document.addEventListener('visibilitychange', turn);
+}
 // The button opens the join page. A search started there goes on while people read this page. See seek.js.
 let draw = () => {};                                    // the squares, once they are on the page
 const COST = $('cost').innerHTML, yours = () => { try { return JSON.parse(localStorage.getItem('daughter-pages')) || []; } catch { return []; } };
@@ -180,10 +197,10 @@ new IntersectionObserver(async (seen, watch) => {
     opened.model = await readModel(opened, prime.reader); letters = opened.model.alphabet;
     // The page ends where it began.
     new IntersectionObserver((seen, watch) => { if (seen.some(e => e.isIntersecting)) { watch.disconnect(); meadow({ canvas: $('field2'), ...grass, horizon: .2 }); } }, { rootMargin: '50%' }).observe($('field2'));
-    $('make').disabled = false; arrive();
+    $('make').disabled = false; arrive(); minute();
   } catch (err) {
     console.error(err);
-    $('sent').textContent = ''; $('hint').textContent = 'The number did not load. Refresh the page to try again.';
+    $('minute').hidden = true; $('sent').textContent = ''; $('hint').textContent = 'The number did not load. Refresh the page to try again.';
   }
 })();
 }

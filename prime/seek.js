@@ -1,12 +1,12 @@
-// Finds a visitor a prime for the full-size model while they look around. It starts only when they press the button on the join
-// page, shows the whole time that it is running, and has its own Stop. Each page of the site picks it up from the one before;
+// Finds a visitor a prime for the full-size model while they look around. It starts only when they press a button, on the join
+// page or over the story, shows the whole time that it is running, and has its own Stop. Each page of the site picks it up from the one before;
 // it ends with the tab. join/join.js shares its three notes: the pages this browser found, the one in progress, and ON.
 (() => {
 const HERE = new URL('.', document.currentScript.src), PAGES = 2499, SIZE = 1024, PER_FILE = 64;
 const MINE = 'daughter-pages', NOW = 'daughter-pages-now', NAME = 'daughter-pages-name', ON = 'daughter-seeking';
 const read = (key, other) => { try { return JSON.parse(localStorage.getItem(key)) ?? other; } catch { return other; } };
 const SHORT = /\/(talk|story|fall|search)\//.test(location.pathname), DOING = SHORT ? 'Searching' : 'Finding your prime';
-let workers = [], sign = null, ticking = 0;
+let workers = [], sign = null, ticking = 0, asked = 0;
 
 function bar() {
   if (sign) return sign;
@@ -22,10 +22,11 @@ function bar() {
 }
 function say(text, ...acts) { const words = document.createElement('span'); words.textContent = text; bar().replaceChildren(words, ...acts); return words; }
 const button = (text, press) => Object.assign(document.createElement('button'), { type: 'button', textContent: text, onclick: press });
-const tell = () => dispatchEvent(new Event('seeking'));
+const ask = document.getElementById('seek');             // the story's own button: it gives its place to the bar
+const tell = () => { if (ask) ask.hidden = !!sign; dispatchEvent(new Event('seeking')); };
 
 function halt() { workers.forEach(w => w.terminate()); workers = []; clearInterval(ticking); }
-function stop() { halt(); sessionStorage.removeItem(ON); localStorage.removeItem(NOW); sign?.remove(); sign = null; tell(); }
+function stop() { asked++; halt(); try { sessionStorage.removeItem(ON); localStorage.removeItem(NOW); } catch {} sign?.remove(); sign = null; tell(); }
 function show() {
   halt();
   const link = Object.assign(document.createElement('a'), { href: new URL('join/index.html#new-prime', HERE), textContent: 'See it' });
@@ -59,6 +60,21 @@ async function run() {
     }
   } catch (err) { console.error(err); stop(); }
 }
+// Picks a prime nobody has found yet and starts, without leaving the page. A browser that keeps nothing goes to the join page, which
+// does it all in one place.
+async function begin() {
+  const me = ++asked; say(DOING, button('Stop', stop)); tell();
+  let taken = []; for (const at of [window.JOIN?.results, new URL('join/found.json', HERE)]) try { const got = await fetch(at, { cache: 'no-store' }); if (!got.ok) continue; const list = await got.json(); taken = Array.isArray(list) ? list : list.pages || []; break; } catch {}
+  if (me !== asked) return;                              // stopped meanwhile
+  const gone = new Set([...taken, ...read(MINE, [])].map(m => m.page)), open = [...Array(PAGES).keys()].filter(k => !gone.has(k));
+  if (!open.length) { location.href = new URL('join/index.html', HERE); return; }
+  try {
+    if (!open.includes(read(NOW, {}).page)) localStorage.setItem(NOW, JSON.stringify({ page: open[Math.floor(Math.random() * open.length)], secs: 0 }));
+    sessionStorage.setItem(ON, 'yes');
+  } catch { location.href = new URL('join/index.html', HERE); return; }
+  run();
+}
+ask?.addEventListener('click', begin);
 window.seeking = () => { try { return sessionStorage.getItem(ON); } catch { return null; } };
 const pick = () => { if (seeking() === 'yes') run(); else if (seeking() === 'found') show(); else { halt(); sign?.remove(); sign = null; tell(); } };
 addEventListener('pagehide', halt);

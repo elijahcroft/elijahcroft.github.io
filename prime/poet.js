@@ -253,15 +253,16 @@ const warm = (odds, heat) => odds.slice(0, -1).map(p => p ** (1 / heat));
 // One poem from the daughter, starting with `opening`, one sentence to a line. She ends a poem herself with ~, and after `most` sentences
 // the page stops listening. Drafts of a single line, or that mostly repeat themselves, are dropped. She writes up to five, or as many as
 // fit in the time. The page keeps the one whose sentences hold together best, by `broken` in words.js, and among equals the one she finds
-// likeliest. Pauses often, so the page keeps moving.
-async function poem(model, opening, heat, most = 4) {
+// likeliest. Pauses often, so the page keeps moving. With a `luck` of its own instead of chance, the same luck always gives the same
+// poem: she stops at the first draft that holds together, and never looks at the clock.
+async function poem(model, opening, heat, most = 4, luck) {
   const flaws = typeof broken === 'function' ? all => all.reduce((n, l) => n + broken(l), 0) : () => 0;
   const began = performance.now(); let best = '', likeliest = -Infinity, fewest = Infinity, kept = 0;
   for (let draft = 0; ; draft++) {
     const past = model.start(); let odds, text = opening, rest = performance.now(), likely = 0, count = 0;
     for (const c of '~' + opening) odds = model.step(model.alphabet.indexOf(c), past);
     while (text.length < 60) {
-      const p = warm(odds, heat); let r = Math.random() * p.reduce((a, b) => a + b, 0), t = 0;
+      const p = warm(odds, heat); let r = (luck || Math.random)() * p.reduce((a, b) => a + b, 0), t = 0;
       while (t < p.length - 1 && (r -= p[t]) > 0) t++;
       const c = model.alphabet[t];
       likely += Math.log(odds[t]); count++;
@@ -276,9 +277,18 @@ async function poem(model, opening, heat, most = 4) {
     const bad = good ? flaws(out) : 0;
     if (good && (bad < fewest || bad === fewest && likely / count > likeliest)) { best = out.join('\n'); likeliest = likely / count; fewest = bad; }
     if (good) kept++;
-    if (best && (kept > 4 || performance.now() - began > 600)) return best;
+    if (best && (kept > 4 || (luck ? !fewest : performance.now() - began > 600))) return best;
     if (draft > 14 && (best || out.length)) return best || out.join('\n');
   }
+}
+// The poem of a minute. Every minute of the day, as four digits, is somewhere in her number, and the digits that follow it make all her
+// choices, six to a character. Her first word goes with the hour. Returns the four digits, where they start, and the poem.
+const HOURS = '夜 夢 星 夜 月 早 朝 日 光 風 花 雲 天 日 葉 水 山 晚 燈 月 星 夜 夜 夢'.split(' ');
+async function poemAt(model, digits, heat, when = new Date()) {
+  const time = String(when.getHours()).padStart(2, '0') + String(when.getMinutes()).padStart(2, '0'), at = digits.indexOf(time);
+  let next = at + 4;
+  const luck = () => { const six = digits.slice(next, next += 6); return six / 1e6; };
+  return { time, at, text: await poem(model, HOURS[when.getHours()], heat, 4, luck) };
 }
 const lines = text => text.replace(/([。！？])/g, '$1\n').split('\n').map(l => l.trim()).filter(Boolean);
 
@@ -310,4 +320,4 @@ function verse(model, name, heat, lines = 3, most = 300) {
   }
 }
 
-if (typeof module !== 'undefined') module.exports = { openPrime, unzipPrime, readModel, poem, verse, digitsToBytes, gunzip, unkind };
+if (typeof module !== 'undefined') module.exports = { openPrime, unzipPrime, readModel, poem, poemAt, verse, digitsToBytes, gunzip, unkind };

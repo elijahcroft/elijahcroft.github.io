@@ -66,6 +66,10 @@ main h2{font-size:clamp(36px,3.9vw,56px)}
 #own #mine{justify-items:start}#own #mine .row{justify-content:flex-start}#minedigits{text-align:left;font-size:clamp(22px,2.1vw,30px)}
 #own #read{margin-top:8px}
 
+/* The poem of this minute: the time ringed in her digits on the left, the poem on the right. Its space is kept, so a new one moves nothing. */
+#spot{margin-top:28px;max-width:560px;min-height:100px}
+#now{display:grid;align-content:center;gap:clamp(8px,1.4vh,16px);min-height:360px}#now .wait{font:italic 400 24px/1.2 var(--set)}
+
 /* Three of her poems, side by side; one under another on a phone. */
 #poems{padding-top:var(--far)}
 .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:56px clamp(24px,4vw,64px);max-width:var(--page);box-sizing:content-box;margin:clamp(40px,7vh,72px) auto 0;padding-inline:var(--gap)}
@@ -113,6 +117,7 @@ main{--far:72px}main h2,#notes h2{font-size:clamp(32px,9vw,44px)}main .solid,.fi
 #number{gap:26px}#number .show,#look{grid-area:auto}#tower{width:calc(100% + 2*var(--gap));max-width:none;margin-inline:calc(-1*var(--gap))}
 .block,.intro{grid-template-columns:minmax(0,1fr)}.block{gap:28px}.intro,#why{gap:0}
 .words p,.intro p{margin-top:12px}
+#now{min-height:300px}
 .three{grid-template-columns:minmax(0,1fr);gap:52px;text-align:center;margin-top:36px}
 #still{color:inherit;font-weight:600;padding-inline:var(--gap)}
 #still.phone{display:block}#still img{display:block;width:calc(100% + 2*var(--gap));height:auto;margin:26px calc(-1*var(--gap)) 16px}

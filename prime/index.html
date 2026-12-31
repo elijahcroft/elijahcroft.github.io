@@ -20,7 +20,7 @@
 <link rel="preload" href="fonts/hanken-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/lxgw-wenkai-tc-daughter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="front.css?7">
+<link rel="stylesheet" href="front.css?8">
 </head>
 <body>
 <main>
@@ -42,7 +42,7 @@
       <div id="verse" class="verse"></div>
       <p id="sent" role="status">It wrote this. Rough translation.</p>
       <p id="hint" role="status"></p>
-      <noscript><style>#sent,#ask,#peek,#seek,#book{display:none!important}</style><p>She writes in your browser, so she needs JavaScript.</p></noscript>
+      <noscript><style>#sent,#ask,#peek,#seek,#book,#minute{display:none!important}</style><p>She writes in your browser, so she needs JavaScript.</p></noscript>
     </div>
     <form id="ask" action="talk/index.html"><label for="word">Talk to the number</label>
       <div class="field"><input id="word" maxlength="60" autocomplete="off" enterkeyhint="send" placeholder="Say hello"><button class="solid">Send</button></div>
@@ -87,6 +87,16 @@
   <a class="more" href="join/index.html#signed-box">See who has found one</a></div></div>
   <a id="book" href="join/index.html" tabindex="-1" aria-hidden="true"><canvas id="pages"></canvas></a>
   <p id="key">Each square is a prime. Red ones are found.</p>
+</section>
+
+<!-- The poem of this minute. poemAt in poet.js writes it, and page.js fills this in and keeps it up with the clock. -->
+<section id="minute" class="block">
+  <div class="words">
+    <h2 id="clock">A poem for this minute</h2>
+    <p id="told">She looks up the time in her number and lets the digits after it choose her words.</p>
+    <div id="spot"></div>
+  </div>
+  <div class="show"><div id="now" class="verse"><p class="wait">Writing…</p></div></div>
 </section>
 
 <!-- Three she really wrote, at the page's own settings, picked by hand from 1,579. The English comes from words.js. -->
@@ -159,14 +169,14 @@
 </main>
 <footer><canvas id="field2" aria-hidden="true"></canvas><p>By <a href="https://elijahcroft.com/">Elijah Croft</a>. Not affiliated with OpenAI.</p></footer>
 <script src="primes.js"></script>
-<script src="poet.js"></script>
+<script src="poet.js?2"></script>
 <script src="words.js"></script>
 <script src="colors.js"></script>
 <script src="meadow.js"></script>
 <script src="rows.js"></script>
 <script src="mine.js"></script>
 <script src="join/config.js"></script>
-<script src="seek.js?3"></script>
-<script src="page.js?7"></script>
+<script src="seek.js?4"></script>
+<script src="page.js?8"></script>
 </body>
 </html>

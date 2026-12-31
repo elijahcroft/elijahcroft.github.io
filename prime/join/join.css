@@ -89,3 +89,5 @@ body{background:linear-gradient(var(--high),var(--low) 90vh) var(--low)}
 #claim-gh{margin-top:6px}#gh-line{margin-top:-2px}
 #done #claim-gh:not(.solid){font-weight:600}
 #done.wait>:not(h2){display:none}
+/* While it searches, its three choices share a line. */
+#work .row{gap:0 16px;align-items:center}@media(max-width:480px){#work .row{gap:0 4px}#work .row a,#work .row button{padding:0 8px;font-size:15px}}
