@@ -12,12 +12,12 @@
 <meta property="og:image" content="https://elijahcroft.com/prime/search/preview.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#20060b">
+<meta name="theme-color" content="#17060d">
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
 <link rel="preload" href="../fonts/old-standard-tt-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../fonts/hanken-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="tries.json" as="fetch" crossorigin>
-<link rel="stylesheet" href="search.css">
+<link rel="stylesheet" href="search.css?2">
 </head>
 <body>
 <a id="home" href="../index.html#doors">← Back</a>
@@ -25,26 +25,29 @@
   <canvas id="stars" role="img" aria-label="A disc of 35,443 small stars, one for each try, around a white flower, the one that was prime."></canvas>
   <div id="tip" hidden></div>
   <div id="say">
-    <div id="now"><p id="when">December 24 to 26, 2026</p><p id="count" hidden></p></div>
     <div id="told">
+      <p id="when">December 24 to 26, 2026</p>
       <h1 id="line">64 hours in one minute</h1>
       <p id="more">I was putting a tiny AI in a prime number. I kept changing a small part of the number until the whole thing was prime. Each star is a try that wasn’t.</p>
     </div>
-    <div id="act"><button id="play" class="solid" disabled>Play the search</button><a id="meet" href="../index.html" hidden>Meet the AI inside</a></div>
+    <div id="act"><button id="go" class="solid" disabled>Play the search</button><button id="skip" class="link" hidden>Skip to the prime</button><a id="meet" class="link" href="../index.html" hidden>Meet the AI inside</a></div>
   </div>
-  <div id="time">
-    <ul id="key"><li class="g0">My computers</li><li class="g1">Google, free trial</li><li class="g2">Rented</li></ul>
-    <div id="track"><canvas id="hours" aria-hidden="true"></canvas><input id="at" type="range" min="0" max="1000" value="1000" step="1" aria-label="Time in the search" disabled></div>
+  <div id="player">
+    <button id="play" aria-label="Play" disabled><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path class="go" d="M8 5v14l11-7z"/><path class="wait" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg></button>
+    <p id="count">35,443 tries</p>
+    <ul id="key" aria-label="Show one kind of computer"><li><button class="g0" aria-pressed="false">My computers</button></li><li><button class="g1" aria-pressed="false">Google, free trial</button></li><li><button class="g2" aria-pressed="false">Rented</button></li></ul>
+    <div id="track"><canvas id="hours" aria-hidden="true"></canvas><input id="at" type="range" min="0" max="1000" value="1000" step="1" aria-label="Time in the search" disabled><span id="peek" aria-hidden="true" hidden></span></div>
     <div id="days" aria-hidden="true"><span>Thursday</span><span>Friday</span><span>Saturday</span></div>
+    <button id="speed" aria-label="Speed, 1 times" disabled>Speed 1×</button>
   </div>
 </main>
 <details id="how"><summary>Is this the real search?</summary>
-  <p>Yes. Every star is a try from the search’s own log, placed by when it finished, from the rim to the middle. Point at or tap one to see which computer ran it and for how long.</p>
+  <p>Yes. Every star is a try from the search’s own log, placed by when it finished, from the rim to the middle. Point at or tap one to see which computer ran it and for how long. Some shine brighter than others only for looks.</p>
   <p>The speed is not even. The quiet stretch goes by faster, and the last 90 minutes go slower. The prime was the 35,386th try to finish. Another 57 were already running, and they are the thin ring outside. The times of 16 early tries, from one computer that was too slow to keep, are approximate. The laptop’s log ends on Friday afternoon.</p>
   <p>The bars show how many tries finished in each half hour.</p>
 </details>
 <noscript><p>The replay needs JavaScript.</p></noscript>
-<script src="search.js"></script>
+<script src="search.js?2"></script>
 <script src="../back.js"></script>
 <script src="../seek.js?5"></script>
 </body>
