@@ -171,10 +171,10 @@ new IntersectionObserver(async (seen, watch) => {
   watch.disconnect();
   let taken = null; const PAGES = 2499;
   for (const at of [JOIN.results, 'join/found.json']) try { const got = await fetch(at); if (got.ok) { const list = await got.json(); taken = new Set((Array.isArray(list) ? list : list.pages || []).map(f => f.page)); break; } } catch {}
-  if (taken) $('free').textContent = (PAGES - taken.size).toLocaleString('en-US');
   const canvas = $('pages');
   draw = () => {
-    const own = new Set(yours().map(m => m.page));
+    const own = new Set(yours().map(m => m.page));       // a find of their own counts here at once
+    if (taken) $('free').textContent = (PAGES - new Set([...taken, ...own]).size).toLocaleString('en-US');
     $('key').textContent = own.size ? 'Each square is a prime. Red ones are found. The dark one is yours.'.replace('one is', own.size > 1 ? 'ones are' : 'one is') : 'Each square is a prime. Red ones are found.';
     // 119 by 21 on a wide screen, which is 2,499. A phone gets rows of 63, like the join page.
     const W = canvas.clientWidth, across = W < 700 ? 63 : 119, r = Math.min(3, devicePixelRatio || 1), step = Math.floor(W * r / across), gap = Math.max(1, Math.round(step * .14)), g = canvas.getContext('2d');

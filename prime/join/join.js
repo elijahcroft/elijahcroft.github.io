@@ -25,14 +25,17 @@
     if (list) { const all = Array.isArray(list) ? list : list.pages || []; found = new Set(all.map(f => f.page)); records = new Map(all.map(f => [f.page, f])); }
     paint();
   }
+  // A find sent from this browser is on the wall here at once: this browser proved it, and the public list takes some
+  // minutes to say so. After a day without it, something went wrong, and it stops counting.
+  const DAY = 86400000, up = m => !found.has(m.page) && (m.sent ? Date.now() - m.sent < DAY : canSend() && !m.failed && last?.page === m.page);
   function paint() {
     const book = $('book');
     if (!book.children.length) for (let k = 0; k < info.pages; k++) book.appendChild(document.createElement('i'));
-    const me = new Set(mine.map(m => m.page));
-    [...book.children].forEach((el, k) => { el.className = k === current || (last && k === last.page) ? 'now' : found.has(k) ? 'f' : me.has(k) ? 'me' : ''; el.title = 'Page ' + k; });
-    $('found').textContent = fmt(found.size);
-    const unclaimed = mine.filter(m => !found.has(m.page)).length;
-    $('yours').textContent = unclaimed ? `, ${unclaimed} by you, not yet signed` : '';
+    const me = new Set(mine.map(m => m.page)), mineUp = new Set(mine.filter(up).map(m => m.page));
+    [...book.children].forEach((el, k) => { el.className = k === current || (last && k === last.page) ? 'now' : found.has(k) || mineUp.has(k) ? 'f' : me.has(k) ? 'me' : ''; el.title = 'Page ' + k; });
+    $('found').textContent = fmt(found.size + mineUp.size);
+    const unclaimed = mine.filter(m => !found.has(m.page) && !mineUp.has(m.page)).length;
+    $('yours').textContent = unclaimed ? `, and ${unclaimed} more by you, not on the wall yet` : mineUp.size ? ', with yours' : '';
     $('mine-box').hidden = !mine.length;
     $('mine').innerHTML = '';
     for (const m of mine) {
@@ -62,21 +65,22 @@
     const signed = [...records.values()].filter(f => f.by && f.by !== 'seed' && f.by !== 'visitor');
     for (const m of mine) {                              // only in the finder's own browser, until it's added
       const f = records.get(m.page);
-      if (m.name && (!f || (f.c === m.c && f.by === 'visitor'))) signed.push({ page: m.page, by: m.name, waiting: true, sent: !!m.sent });
+      if (m.name && (!f || (f.c === m.c && f.by === 'visitor'))) signed.push({ page: m.page, by: m.name, waiting: !up(m), sent: !!m.sent });
     }
-    signed.sort((a, b) => a.page - b.page);
+    const own = f => mine.some(m => m.page === f.page && (!records.has(m.page) || records.get(m.page).c === m.c));
+    signed.sort((a, b) => own(b) - own(a) || a.page - b.page);           // the finder's own come first
     $('signed-none').hidden = signed.length > 0; $('signed').innerHTML = '';
     for (const f of signed) {
       const li = document.createElement('li'), n = document.createElement('span'), s = document.createElement('small'), a = document.createElement('a');
       const gh = f.via === 'github';
-      n.textContent = gh ? '@' + f.by : f.by; s.textContent = gh ? ' GitHub ✓ · ' : f.waiting ? (f.sent ? ' · shows for everyone once checked · ' : ' · not on the wall yet · ') : ' · ';
+      n.textContent = gh ? '@' + f.by : f.by; s.textContent = (own(f) ? ' · you' : '') + (gh ? ' GitHub ✓ · ' : f.waiting ? (f.sent ? ' · shows for everyone once checked · ' : ' · not on the wall yet · ') : ' · ');
       a.href = '#p' + f.page; a.textContent = 'page ' + fmt(f.page);
       s.append(a); li.append(n, s); $('signed').appendChild(li);
     }
   }
   function signer(k) {
     const f = records.get(k), m = mine.find(x => x.page === k);
-    if (!f) return !m ? 'not found yet' : m.sent ? 'sent, waiting to be checked' : canSend() ? 'found here, not sent yet'
+    if (!f) return !m ? 'not found yet' : up(m) ? 'found by you' + (m.name ? ', ' + m.name : '') : m.sent ? 'sent, waiting to be checked' : canSend() ? 'found here, not sent yet'
       : 'not on the wall yet';
     if (m && m.c !== f.c) return 'someone else claimed it first';
     if (m && f.via === 'name') return 'on the wall, signed by you, ' + f.by;    // the finder, once it's added
@@ -139,7 +143,7 @@
     go.onclick = async () => {
       go.disabled = true; note.textContent = 'Sending…';
       const why = await post(m, 1);
-      note.textContent = why ? failed(why) : 'Sent. It goes on the wall within half an hour.'; go.disabled = false; paint();
+      note.textContent = why ? failed(why) : 'It\'s on the wall. Everyone else sees it in about 10 minutes.'; go.disabled = false; paint();
     };
     return easy ? "It's saved in this browser, but it couldn't be sent before." : "It's saved in this browser. The button opens GitHub: press Create there.";
   }
@@ -278,7 +282,7 @@
     $('gh-line').hidden = easy || up; $('gh-line').textContent = 'Opens GitHub. Press Create there, and it goes up as a commit in your GitHub name.' + (kept ? " It's already saved in this browser." : '');
     $('sign').hidden = !easy || up || !!m.name; $('sign-note').textContent = ''; $('sign-go').disabled = false;
     mail.href = `mailto:${C.claimEmail}?subject=${encodeURIComponent('Page ' + r.page)}&body=${encodeURIComponent(`page: ${r.page}\nc: ${r.c}\nName to credit (optional): `)}`;
-    const soon = `${who} It goes on the wall within half an hour${m.name ? ", and your name shows once it's checked" : ''}.`;
+    const soon = `${who} It's on the wall. Everyone else sees it in about 10 minutes${m.name ? ", and your name once it's checked" : ''}.`;
     if (up) { const s = signer(r.page); $('d-sent').textContent = s[0].toUpperCase() + s.slice(1) + '.'; }   // come back to see it
     else if (!easy) $('d-sent').textContent = '';
     else if (m.sent) $('d-sent').textContent = soon;
@@ -298,7 +302,7 @@
     try {
       await send(m, name);
       $('sign').hidden = true; $('claim-gh').hidden = true;      // one name per find
-      $('sign-note').textContent = `Thank you, ${name}. Your name shows once it's checked.`;
+      $('sign-note').textContent = `Thank you, ${name}. Everyone else sees your name once it's checked.`;
     } catch (e) {
       $('sign-go').disabled = false;
       $('sign-note').textContent = failed(e.why || e.message);

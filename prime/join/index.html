@@ -54,7 +54,7 @@
     <p class="small">Usually a few minutes. Nothing is installed. You can look around the site while it runs, and it stops when you close the tab.</p>
     <div class="row"><input id="pre-name" class="name" maxlength="24" autocomplete="nickname" aria-label="Your name, to sign your page (optional)" placeholder="Your name (optional)"></div>
     <p id="pre-note" class="small" role="status"></p>
-    <p class="small" id="auto-line" hidden>When it's found, it goes on the wall by itself. DeepSeek, an AI service, checks your name first.</p>
+    <p class="small" id="auto-line" hidden>When it's found, it goes on the wall by itself.</p>
     <div class="row">
       <button id="start" class="solid" disabled><span class="desk">Find a prime</span><span class="phone">Find a prime here</span></button>
       <button id="share" class="solid phone">Send it to my laptop</button>
@@ -80,7 +80,7 @@
     <p id="d-sent" role="status"></p>
     <form id="sign" hidden>
       <div class="row"><input id="name" class="name" maxlength="24" autocomplete="nickname" aria-label="Your name or initials" placeholder="Your name"><button id="sign-go" class="solid" type="submit">Put my name on it</button></div>
-      <p class="small" id="sign-small">No account needed. An AI service, DeepSeek, checks names before they show.</p>
+      <p class="small" id="sign-small">No account needed. Names are checked before they show.</p>
     </form>
     <p id="sign-note" class="small" role="status"></p>
     <a id="claim-gh" target="_blank" rel="noopener"></a>
@@ -115,13 +115,13 @@
   <details><summary>How does a page become a prime?</summary><p>Page <i>k</i> becomes <code>N = (D · 2<sup>32</sup> + c) · 2<sup>M</sup> + 1</code>, where <code>D</code> is the page and <code>c</code> is a counter your browser tries until <i>N</i> is prime. Most values of <code>c</code> are ruled out by quick checks. A page needs about 430 real tests on average, and luck decides.</p></details>
   <details><summary>Is each one really proven?</summary><p>Yes, by Theorem 5 of Brillhart, Lehmer and Selfridge’s <i>N</i> − 1 test. Because 2<sup><i>M</i></sup> is bigger than the cube root of <i>N</i>, it takes one test and one quick check. The test finds a small <i>a</i> with <i>a</i><sup>(<i>N</i>−1)/2</sup> ≡ −1 (mod <i>N</i>). The check writes (<i>N</i> − 1)/2<sup><i>M</i></sup> as <i>s</i> · 2<sup><i>M</i>+1</sup> + <i>r</i> and confirms that <i>r</i><sup>2</sup> − 8<i>s</i> is not a perfect square, which matters because 2<sup><i>M</i></sup> is below the square root of <i>N</i>. (The theorem’s size condition also holds, with room to spare, and is checked too.) Your browser does both. When you claim a page, a program rebuilds the number from OpenAI’s file and proves it again.</p></details>
   <details><summary>Do you need my computer?</summary><p>No. My own PC could finish every page in about a day, but I'd rather have a thousand people each carry one. Any page nobody finds by <span id="backstop">January 10</span> gets finished by my PC.</p></details>
-  <details><summary>What does it do on my computer?</summary><p>Only arithmetic, inside this tab: it tries numbers until one is prime. Nothing is installed. <span id="q-off">When your page is found, nothing leaves this tab until you press the button. Then the page and its number go to GitHub, under your GitHub name.</span><span id="q-on" hidden>When your page is found, only the page and its number go to the site's inbox, a Google Sheet. Your name, if you give one, goes locked. The site opens it and an outside AI service, DeepSeek, checks that it's fit to show.</span> Before it goes on the wall, the number is proven again. It is not a cryptominer; there is no money in primes. While it runs it keeps the processor busy, so a laptop may warm up and its fan may spin, and a phone uses battery faster.</p></details>
+  <details><summary>What does it do on my computer?</summary><p>Only arithmetic, inside this tab: it tries numbers until one is prime. Nothing is installed. <span id="q-off">When your page is found, nothing leaves this tab until you press the button. Then the page and its number go to GitHub, under your GitHub name.</span><span id="q-on" hidden>When your page is found, only the page and its number go to the site's inbox, a Google Sheet. Your name, if you give one, goes locked, and is checked automatically before it shows.</span> Before it goes on the wall, the number is proven again. It is not a cryptominer; there is no money in primes. While it runs it keeps the processor busy, so a laptop may warm up and its fan may spin, and a phone uses battery faster.</p></details>
   <details><summary>What happens when the book is full?</summary><p>Anyone can rebuild her exact file from the primes alone, and check it against the fingerprint of OpenAI's: <code id="sha"></code></p></details>
   <details><summary>Did OpenAI agree to this?</summary><p>No. I didn't ask OpenAI, and they're not involved. The weights are theirs, copied exactly as their sampler page publishes them.</p></details>
 </section>
 <footer class="plainfoot"><p>Not affiliated with OpenAI.</p></footer>
 <script src="config.js?3"></script>
-<script src="join.js?5"></script>
+<script src="join.js?6"></script>
 <script src="../back.js"></script>
 </body>
 </html>
