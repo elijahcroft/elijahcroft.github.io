@@ -20,7 +20,7 @@
 <link rel="preload" href="fonts/hanken-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/lxgw-wenkai-tc-daughter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="front.css?12">
+<link rel="stylesheet" href="front.css?13">
 </head>
 <body>
 <main>
@@ -30,25 +30,36 @@
   </div>
 
   <section id="hero">
-    <nav id="nav"><a class="wide" href="talk/index.html">Get a poem</a><a class="wide" href="#tale">Her story</a><a class="phone" href="story/index.html#play">Her story</a><a href="#number"><span class="wide">The number</span><span class="phone">Number</span></a><a class="part" href="#carry">Find a prime</a><a href="#notes">Questions</a><a class="code" hidden>GitHub</a></nav>
+    <nav id="nav"><a class="wide" href="#tale">Her story</a><a class="phone" href="story/index.html#play">Her story</a><a class="wide" href="#number">The number</a><a class="part" href="#carry">Find a prime</a><a href="#notes">Questions</a><a class="code" hidden>GitHub</a></nav>
     <div id="tell">
       <h1>This number writes poetry</h1>
-      <p id="gist">I turned a small AI into a prime number. It’s a cut-down copy of one that AI agents at OpenAI trained on their own poems and <a href="story/index.html#play">called their daughter</a>.</p>
-      <form id="ask" action="talk/index.html"><label class="unseen" for="word">Give it a word</label>
-        <div class="field"><input id="word" maxlength="60" autocomplete="off" enterkeyhint="send" placeholder="Give it a word"><button class="solid">Get a poem</button></div>
-      </form>
+      <p id="gist">There’s a small AI inside it. Say anything, and she answers with a short poem in Chinese, with English under it.</p>
       <div id="act"><a href="story/index.html#play">Watch her story</a><a href="#proof" id="isit">How it works</a></div>
     </div>
+    <!-- One exchange: what was said, and her poem. It opens on a real one, and the next takes its place. -->
     <div id="says">
       <p id="by"></p>
+      <p id="you" class="you"><span class="unseen">Someone said: </span><span id="asked">rain</span></p>
       <div id="verse" class="verse"></div>
-      <p id="sent" role="status">It wrote this. Rough translation.</p>
+      <p id="sent" role="status">She wrote this from the word “rain”. Your turn.</p>
       <p id="hint" role="status"></p>
-      <noscript><style>#sent,#ask,#peek,#seek,#book,#reds,#minute,#next{display:none!important}</style><p>She writes in your browser, so she needs JavaScript.</p></noscript>
+      <p id="heard" class="unseen" role="status"></p>
+      <div id="tries"><button>write me a poem</button><button>hello</button><button>are you lonely?</button></div>
+      <button id="again" hidden>Write another</button>
+      <form id="ask" action="talk/index.html"><label class="unseen" for="word">Say something to her</label>
+        <div class="field"><input id="word" maxlength="60" autocomplete="off" enterkeyhint="send" placeholder="Say something to her"><button class="solid">Send</button></div>
+      </form>
+      <noscript><style>#sent,#you,#tries,#ask,#peek,#seek,#book,#reds,#minute,#next{display:none!important}</style><p>She writes in your browser, so she needs JavaScript.</p></noscript>
     </div>
   </section>
 
 </div>
+
+<section id="who-is" class="block">
+  <div class="words"><h2>Who is she?</h2></div>
+  <div class="words"><p>In December 2026, AI agents at OpenAI trained a small AI on their own poems and called it their daughter. I turned a smaller copy of her into a prime number.</p>
+  <a class="more" href="story/index.html#play">Watch her story</a></div>
+</section>
 
 <!-- Typed means 10 digits to the inch, so the number is 612 m long. The tower is 330 m tall. -->
 <section id="number" class="block">
@@ -95,7 +106,7 @@
   <div id="minute" class="block">
     <div class="words">
       <h2 id="clock">A poem for this minute</h2>
-      <p id="told">She finds the year, the day and the time in her number, and the digits after them choose her words.</p>
+      <p>The digits after today’s date and time in her number pick the words.</p>
       <div id="spot"><div></div><div></div><div></div></div>
     </div>
     <div class="show"><div id="now" class="verse"><p class="wait">Writing…</p></div></div>
@@ -177,6 +188,7 @@
 <script src="primes.js"></script>
 <script src="poet.js?3"></script>
 <script src="words.js"></script>
+<script src="hear.js"></script>
 <script src="colors.js"></script>
 <script src="meadow.js"></script>
 <script src="rows.js?2"></script>
@@ -184,6 +196,6 @@
 <script src="join/config.js?4"></script>
 <script src="join/live.js?1"></script>
 <script src="seek.js?5"></script>
-<script src="page.js?12"></script>
+<script src="page.js?13"></script>
 </body>
 </html>

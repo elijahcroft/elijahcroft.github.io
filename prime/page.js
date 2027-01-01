@@ -24,18 +24,20 @@ function fit() {
 }
 // The grass begins where the poem's space ends, so words never stand in it. The sun sits on the same line.
 function land() {
-  const says = $('says'), level = small.matches ? Math.min(.93, (says.offsetTop + says.offsetHeight + 46) / $('stage').offsetHeight) : .72;
+  const says = $('says'), level = Math.min(.95, (says.offsetTop + says.offsetHeight + 30) / $('stage').offsetHeight);
   $('stage').style.setProperty('--level', level * 100 + '%');
   if (field) field.rise(level);
   return level;
 }
 // The longest sentence is the one that gets its own prime.
 const best = () => text.split('\n').reduce((a, b) => b.length > a.length ? b : a);
-function put(verse) {
+function put(verse, note) {
   clearInterval(timer); text = verse;
+  if (note) $('sent').textContent = note;
+  settle();
   while (!show(text) && text.includes('\n')) text = text.slice(0, text.lastIndexOf('\n'));
   $('make').disabled = false;
-  document.body.className = ''; $('by').textContent = ''; $('sent').textContent = 'It wrote this. Rough translation.'; $('mine').hidden = true; $('make').hidden = false;
+  $('mine').hidden = true; $('make').hidden = false;
   $('line').replaceChildren(row(best()));
   if (calm) return;
   // The words come up one after another, as if she were writing them.
@@ -43,12 +45,39 @@ function put(verse) {
   for (const w of words) w.classList.add('unsaid');
   timer = setInterval(() => { if (n < words.length) words[n++].classList.remove('unsaid'); else clearInterval(timer); }, 190);
 }
-// The word people give her goes to a page of its own, after the #, so it never leaves the browser.
+// ---- talking to her ----
+// Her answer takes the place of the poem on the screen. Nothing typed here is sent anywhere.
+let woke, slept, busy = false, asked = '';
+const awake = new Promise((ok, no) => { woke = ok; slept = no; });
+awake.catch(() => {});                                    // told to the visitor in talk()
+async function talk(said) {
+  if (busy) return;
+  busy = true; asked = said; clearInterval(timer);
+  document.body.className = 'talking'; $('asked').textContent = said; $('by').textContent = '';
+  $('tries').hidden = true; $('again').hidden = false;
+  for (const b of [$('again'), $('ask').querySelector('button')]) b.disabled = true;
+  $('verse').replaceChildren(); $('sent').textContent = 'She’s writing…';
+  settle(); scrollTo({ top: 0, behavior: calm ? 'instant' : 'smooth' });
+  try {
+    const model = await awake, [word, heard, means] = HEAR.opening(said), told = HEAR.why(heard, means);
+    const verse = await poem(model, word, prime.heat);
+    put(verse, heard === null && !verse.includes(word) ? 'Rough translation.' : told);
+    $('heard').textContent = text.split('\n').map(english).join(' ');
+  } catch (err) {
+    console.error(err); $('sent').textContent = 'The number did not load. Refresh the page to try again.';
+  }
+  busy = false; for (const b of [$('again'), $('ask').querySelector('button')]) b.disabled = false;
+}
 $('ask').addEventListener('submit', e => {
   e.preventDefault();
-  const said = $('word').value.trim();
-  location.href = 'talk/index.html#' + encodeURIComponent(said || 'Write me a poem');   // an empty box still gets a poem
+  if (busy) return;
+  const said = $('word').value.trim() || 'write me a poem';   // an empty box still gets a poem
+  $('word').value = '';
+  if (matchMedia('(pointer: coarse)').matches) $('word').blur();   // puts the keyboard away, so the poem can be seen
+  talk(said);
 });
+$('tries').addEventListener('click', e => { if (e.target.matches('button')) talk(e.target.textContent); });
+$('again').addEventListener('click', () => talk(asked));
 
 if (prime.code) for (const e of document.querySelectorAll('.code')) { e.hidden = false; if (e.matches('a')) e.href = prime.code; }
 
@@ -98,7 +127,7 @@ function arrive() {
   if (!/^\s*\d{8}/.test(part)) return false;
   $('read').hidden = false;
   const got = unseal(part);
-  put(prime.first); clearInterval(timer); scrollTo(0, 0); document.body.className = 'gift';
+  put(prime.first); clearInterval(timer); scrollTo(0, 0); $('tries').hidden = false; $('again').hidden = true; document.body.className = 'gift';
   $('by').textContent = 'Someone sent you a prime. Inside it:'; show(got ? got.line : '');
   $('sent').textContent = got ? got.note : NOTHING;
   if (!got) $('by').textContent = 'Someone sent you a number.';
@@ -154,7 +183,6 @@ function minute() {
     while (!strips.every(s => s.size)) await new Promise(requestAnimationFrame);
     if (shown !== day + clock) return;                          // the next minute has begun
     $('clock').textContent = `Her poem for ${day}, ${clock}`;
-    $('told').textContent = 'She found the year, the day and the time in her number, and the digits after them chose her words. Every minute has its own poem, and no minute comes twice.';
     places.forEach(([, at], i) => strips[i].ring(at, 4)); $('now').replaceChildren(...text.split('\n').map(row));
   }
   new IntersectionObserver(seen => { near = seen.at(-1).isIntersecting; turn(); }, { rootMargin: '40%' }).observe($('minute'));
@@ -165,7 +193,7 @@ $('next').addEventListener('click', () => { const all = [...$('wrote').children]
 // The button opens the join page. A search started there goes on while people read this page. See seek.js.
 let draw = () => {};                                    // the squares, once they are on the page
 const COST = $('cost').innerHTML, yours = () => { try { return JSON.parse(localStorage.getItem('daughter-pages')) || []; } catch { return []; } };
-const searching = () => { const on = window.seeking?.(); $('part').classList.toggle('busy', !!on); $('cost').innerHTML = on === 'yes' ? 'Searching. Meanwhile, <a href="story/index.html#play">watch her story</a> or <a href="talk/index.html">talk to her</a>.' : on ? 'You found one. <a href="join/index.html#new-prime">See it and sign it</a>' : yours().length ? `You found ${yours().length === 1 ? 'one' : yours().length}. <a href="join/index.html#new-prime">See your prime</a>` : COST; draw(); };
+const searching = () => { const on = window.seeking?.(); $('part').classList.toggle('busy', !!on); $('cost').innerHTML = on === 'yes' ? 'Searching. Meanwhile, <a href="story/index.html#play">watch her story</a> or <a href="#top">talk to her</a>.' : on ? 'You found one. <a href="join/index.html#new-prime">See it and sign it</a>' : yours().length ? `You found ${yours().length === 1 ? 'one' : yours().length}. <a href="join/index.html#new-prime">See your prime</a>` : COST; draw(); };
 addEventListener('seeking', searching); searching();
 // The book of the full-size her: one square for each page, red once somebody has found its prime. The join page reads the same list.
 new IntersectionObserver(async (seen, watch) => {
@@ -207,12 +235,12 @@ new IntersectionObserver(async (seen, watch) => {
     if (!field) { $('field').remove(); document.documentElement.className = 'bare'; }
     peek();
     await new Promise(r => setTimeout(r, 60));   // let the meadow appear before the longer work
-    opened.model = await readModel(opened, prime.reader); letters = opened.model.alphabet;
+    opened.model = await readModel(opened, prime.reader); letters = opened.model.alphabet; woke(opened.model);
     // The page ends where it began.
     new IntersectionObserver((seen, watch) => { if (seen.some(e => e.isIntersecting)) { watch.disconnect(); meadow({ canvas: $('field2'), ...grass, horizon: .2 }); } }, { rootMargin: '50%' }).observe($('field2'));
     $('make').disabled = false; arrive(); minute();
   } catch (err) {
-    console.error(err);
+    console.error(err); slept(err);
     $('minute').hidden = true; $('sent').textContent = ''; $('hint').textContent = 'The number did not load. Refresh the page to try again.';
   }
 })();

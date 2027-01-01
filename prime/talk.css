@@ -5,7 +5,6 @@ main{flex:1;width:min(680px,100%);margin:0 auto;padding:84px var(--gap) 28px;dis
 #hello h1{font-size:clamp(44px,13vw,84px)}#hello p{font-size:19px;max-width:24em;text-wrap:balance}
 #tries{display:flex;flex-wrap:wrap;justify-content:center;gap:0 6px}
 #tries button{font:400 21px/1 var(--set);text-decoration-color:#2b0a1059;text-underline-offset:6px}
-#any{background:var(--red);font-size:19px;min-height:58px;padding:0 30px;margin-top:8px}#any:hover{background:var(--ink)}#any+p{margin-bottom:-12px}
 .talking #hello{display:none}
 /* What you said is on the right, and her poem on the left. */
 #thread{display:grid;gap:36px;margin-top:auto}#thread:empty{display:none}
@@ -19,4 +18,4 @@ main{flex:1;width:min(680px,100%);margin:0 auto;padding:84px var(--gap) 28px;dis
 #say:focus-within{box-shadow:none}
 #say input{height:52px;padding:0 16px;font:400 19px var(--plain);background:#fffaf7;border:1.5px solid var(--ink);border-radius:6px}
 #say input::placeholder{font-style:normal}#say input:focus-visible{outline:3px solid var(--red);outline-offset:1px}
-#say button{margin:0;border-radius:6px}
+#say button{margin:0;border-radius:6px;background:var(--red)}#say button:hover{background:var(--ink)}
